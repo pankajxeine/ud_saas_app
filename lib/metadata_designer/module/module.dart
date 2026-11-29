@@ -4,8 +4,11 @@ import 'package:go_router/go_router.dart';
 
 import 'package:ud_sass_app/core/config/environment.dart';
 import 'package:ud_sass_app/core/theme/app_theme.dart';
+import 'package:ud_sass_app/core/widgets/page_responsive_layout.dart';
 import 'package:ud_sass_app/core/widgets/components/app_grid_card.dart';
 import 'package:ud_sass_app/core/widgets/components/loading.dart';
+import 'package:ud_sass_app/core/widgets/components/title_header.dart';
+
 import 'package:ud_sass_app/routes/app_routes_constants.dart';
 
 import '../bloc/metadata_bloc.dart';
@@ -44,36 +47,13 @@ class MetadataModule extends StatelessWidget {
             return const Center(child: Text('Module is empty'));
           }
 
-          return Container(
-            color: Theme.of(context).colorScheme.surfaceContainer,
-            child: SafeArea(
-              child: Column(
-                children: [
-                  const _Header(),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: _buildDesignerBody(context, module),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+          return PageResponsiveLayout(
+            header: const _Header(),
+            desktopChild: _DesktopModuleLayout(module: module),
+            mobileChild: _MobileModuleLayout(module: module),
           );
         },
       ),
-    );
-  }
-
-  Widget _buildDesignerBody(BuildContext context, MetaModule module) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isDesktop = constraints.maxWidth >= _desktopBreakpoint;
-
-        return isDesktop
-            ? _DesktopModuleLayout(module: module)
-            : _MobileModuleLayout(module: module);
-      },
     );
   }
 }
@@ -199,51 +179,12 @@ class _ModuleSummaryCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Module identity
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: scheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(
-                    _moduleIcon(module.icon),
-                    color: scheme.onPrimaryContainer,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        module.moduleName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        module.moduleCode,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                _ModuleStatus(isActive: module.isActive),
-              ],
+            TitleHeader(
+              title: module.moduleName,
+              subTitle: module.moduleCode,
+              status: module.isActive,
+              icon: _moduleIcon(module.icon),
             ),
-
             if (description != null && description.isNotEmpty) ...[
               const SizedBox(height: 12),
               Text(
@@ -254,7 +195,6 @@ class _ModuleSummaryCard extends StatelessWidget {
                 ),
               ),
             ],
-
             const SizedBox(height: 12),
             Divider(
               height: 1,

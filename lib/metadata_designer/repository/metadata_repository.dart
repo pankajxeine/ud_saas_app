@@ -7,6 +7,7 @@ import '../models/metadata_module.dart';
 import '../models/metadata_module_version.dart';
 import '../models/metadata_schema.dart';
 import '../utils/metadata_utils.dart';
+import '../meta_endpoints.dart';
 
 abstract class MetadataRepository {
   Future<Map<String, dynamic>> load();
@@ -39,7 +40,7 @@ abstract class MetadataRepository {
 class LocalMetadataRepository implements MetadataRepository {
   MetaModuleVersion? _document;
   final RestApi api;
-  final log = AppLogger.getLogger('AuthRepository');
+  final log = AppLogger.getLogger('MetadataRepository');
 
   LocalMetadataRepository({
     required String baseUrl,
@@ -66,7 +67,7 @@ class LocalMetadataRepository implements MetadataRepository {
   @override
   Future<ApiOperationResponse<List<MetaModule>>> fetchAllMetadata() async {
     try {
-      const endpointPath = '/meta-module';
+      const endpointPath = MetadataApiPaths.modules;
 
       log.info('Calling GET $endpointPath');
 
@@ -113,7 +114,7 @@ class LocalMetadataRepository implements MetadataRepository {
     MetaModuleVersion metadata,
   ) async {
     try {
-      const endpointPath = '/meta-module';
+      const endpointPath = MetadataApiPaths.modules;
 
       log.info('Calling POST $endpointPath with metadata: $metadata');
 
@@ -241,8 +242,7 @@ class LocalMetadataRepository implements MetadataRepository {
   Future<ApiOperationResponse<MetaModuleVersion>> updateModuleVersion(
     MetaModuleVersion metadata,
   ) async {
-    if (metadata.moduleVersionId == null ||
-        metadata.moduleVersionId!.isEmpty) {
+    if (metadata.moduleVersionId == null || metadata.moduleVersionId!.isEmpty) {
       return ApiOperationResponse.error('Module version id is required');
     }
     return _writeModuleVersion(metadata, method: 'PUT');
@@ -277,7 +277,10 @@ class LocalMetadataRepository implements MetadataRepository {
         response.data,
         (json) => MetaModuleVersion.fromJson(Map<String, dynamic>.from(json)),
       );
-      return ApiOperationResponse.success(body, message: 'Module version saved');
+      return ApiOperationResponse.success(
+        body,
+        message: 'Module version saved',
+      );
     } catch (e, stack) {
       log.error('Error saving metadata module version: $e\n$stack');
       return ApiOperationResponse.error('Exception occurred: $e');
@@ -383,85 +386,4 @@ class LocalMetadataRepository implements MetadataRepository {
       return ApiOperationResponse.error('Exception occurred: $e');
     }
   }
-}
-
-// class MetadataRepository {
-//   // Keep your existing constructor and RestApi dependency.
-//   // Example:
-//   // MetadataRepository({required this.restApi});
-//   // final RestApi restApi;
-
-//   Future<List<MetaModule>> getModules() async {
-//     final response = await restApi.requestWithResponse<dynamic>(
-//       endpointPath: MetadataApiPaths.modules,
-//       method: 'GET',
-//     );
-
-//     final payload = _unwrapResponse(response.data);
-
-//     if (payload is! List) {
-//       throw const FormatException('Invalid metadata modules response.');
-//     }
-
-//     return payload
-//         .whereType<Map<String, dynamic>>()
-//         .map(MetaModule.fromJson)
-//         .toList();
-//   }
-
-//   Future<MetaModule> getModuleById(String moduleId) async {
-//     final response = await restApi.requestWithResponse<dynamic>(
-//       endpointPath: MetadataApiPaths.moduleById(moduleId),
-//       method: 'GET',
-//     );
-
-//     final payload = _unwrapResponse(response.data);
-
-//     if (payload is! Map<String, dynamic>) {
-//       throw const FormatException('Invalid metadata module response.');
-//     }
-
-//     return MetaModule.fromJson(payload);
-//   }
-
-//   Future<MetaModuleVersion> getVersionById({
-//     required String moduleId,
-//     required String versionId,
-//   }) async {
-//     final response = await restApi.requestWithResponse<dynamic>(
-//       endpointPath: MetadataApiPaths.versionById(moduleId, versionId),
-//       method: 'GET',
-//     );
-
-//     final payload = _unwrapResponse(response.data);
-
-//     if (payload is! Map<String, dynamic>) {
-//       throw const FormatException('Invalid metadata version response.');
-//     }
-
-//     return MetaModuleVersion.fromJson(payload);
-//   }
-
-//   dynamic _unwrapResponse(dynamic value) {
-//     if (value is Map<String, dynamic>) {
-//       // Supports { data: ... } and { body: ... } API envelopes.
-//       if (value.containsKey('data')) return value['data'];
-//       if (value.containsKey('body')) return value['body'];
-//     }
-
-//     return value;
-//   }
-// }
-
-class MetadataApiPaths {
-  MetadataApiPaths._();
-
-  static const modules = '/meta-module';
-  static const moduleVersions = '/meta-module-version';
-
-  static String moduleById(String moduleId) =>
-      '/meta-module/${Uri.encodeComponent(moduleId)}';
-
-  static String versionById(String versionId) =>
-      '/meta-module-version/${Uri.encodeComponent(versionId)}';
 }

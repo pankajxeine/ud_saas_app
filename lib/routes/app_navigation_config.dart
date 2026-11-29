@@ -2,12 +2,18 @@
 // import 'package:go_router/go_router.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:ud_sass_app/features/catalog/bloc/catalog_event.dart';
+import '../features/catalog/bloc/catalog_bloc.dart';
 
 import '../core/navigation/app_route_definition.dart';
 import '../core/navigation/app_route_registry.dart';
+import 'package:ud_sass_app/core/config/environment.dart';
 
 import '../features/auth/login_page.dart';
 import '../features/settings/settings_page.dart';
+import '../features/catalog/pages/application/application.dart';
+import '../features/catalog/pages/application/application_view.dart';
 import '../features/products/product_list_page.dart';
 import '../features/example/data_grid_page.dart';
 import '../features/example/generic_crud_demo_page.dart';
@@ -19,6 +25,7 @@ import '../metadata_designer/modules/add_module_page.dart';
 import '../metadata_designer/module/module.dart';
 import '../metadata_designer/module/add_module_version_page.dart';
 import '../metadata_designer/module_version/module_version.dart';
+import '../features/catalog/services/catalog_service.dart';
 
 class AppNavigationConfig {
   AppNavigationConfig._();
@@ -28,6 +35,7 @@ class AppNavigationConfig {
   // ---------------------------------------------------------------------------
 
   static const dashboard = 'dashboard';
+  static const application = 'application';
   static const contacts = 'contacts';
   static const contactDetail = 'contact-detail';
   static const orders = 'orders';
@@ -43,7 +51,14 @@ class AppNavigationConfig {
     AppRouteDefinition(
       name: dashboard,
       path: '/dashboard',
-      builder: (context, state) => const DataGridPage(),
+      builder: (context, state) {
+        return BlocProvider<CatalogBloc>(
+          create: (_) => CatalogBloc(
+            CatalogRepositoryImpl(baseUrl: ProfileConstants.api.toString()),
+          )..add(LoadApplications()),
+          child: const ApplicationsPage(),
+        );
+      },
       localizationKey: 'dashboard',
       label: 'Dashboard',
       icon: 0xe871,
@@ -51,6 +66,39 @@ class AppNavigationConfig {
       showInRail: true,
       showInBottomBar: true,
       bottomBarOrder: 1,
+    ),
+    AppRouteDefinition(
+      name: application,
+      path: '/applications',
+      builder: (context, state) {
+        return BlocProvider<CatalogBloc>(
+          create: (_) => CatalogBloc(
+            CatalogRepositoryImpl(baseUrl: ProfileConstants.api.toString()),
+          )..add(LoadApplications()),
+          child: const ApplicationsPage(),
+        );
+      },
+      localizationKey: 'application',
+      label: 'Applications',
+      icon: 0xe871,
+      showInSidebar: true,
+      showInRail: true,
+      showInBottomBar: true,
+      bottomBarOrder: 1,
+    ),
+
+    AppRouteDefinition(
+      name: 'application_detail',
+      path: '/applications/:application_id',
+      builder: (context, state) {
+        final applicationId = state.pathParameters['application_id']!;
+        return ApplicationDetailPage(applicationId: applicationId);
+      },
+      localizationKey: 'application_detail',
+      label: 'Application Details',
+      showInSidebar: false,
+      showInRail: false,
+      showInBottomBar: false,
     ),
 
     // AppRouteDefinition(

@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ud_sass_app/core/config/environment.dart';
 import 'package:ud_sass_app/features/auth/service/auth_service.dart';
+import 'package:ud_sass_app/features/catalog/bloc/catalog_bloc.dart';
 import 'package:ud_sass_app/routes/route_repository.dart';
 
 import '../core/layouts/bloc/navigation/navigation_cubit.dart';
@@ -29,6 +30,7 @@ Future<void> configureDependencies() async {
   sl.registerSingleton<LayoutCubit>(LayoutCubit());
 
   sl.registerSingleton<RouteRepository>(RouteRepository());
+  // sl.registerSingleton<CatalogBloc>(CatalogBloc());
 
   // Auth
   // sl.registerSingleton<LoginBloc>(LoginBloc());

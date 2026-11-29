@@ -158,6 +158,16 @@ class _AppFilterSheetState extends State<AppFilterSheet>
     );
   }
 
+  AppFilterSheetMode _resolveMode(double screenWidth) {
+    if (widget.mode != AppFilterSheetMode.auto) {
+      return widget.mode;
+    }
+
+    return screenWidth < widget.mobileBreakpoint
+        ? AppFilterSheetMode.bottom
+        : AppFilterSheetMode.right;
+  }
+
   Widget _buildSplitLayout() {
     final scheme = Theme.of(context).colorScheme;
 
@@ -270,14 +280,12 @@ class _AppFilterSheetState extends State<AppFilterSheet>
     return LayoutBuilder(
       builder: (context, constraints) {
         final screenWidth = constraints.maxWidth;
-
         if (_useSplit(screenWidth)) {
           return _buildSplitLayout();
         }
+        final resolvedMode = _resolveMode(screenWidth);
 
-        // `auto` uses a right-side drawer at every non-desktop size. A bottom
-        // sheet remains available as an explicit presentation via `mode`.
-        if (widget.mode == AppFilterSheetMode.bottom) {
+        if (resolvedMode == AppFilterSheetMode.bottom) {
           return _buildBottomOverlay();
         }
 

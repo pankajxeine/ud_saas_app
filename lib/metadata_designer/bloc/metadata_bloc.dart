@@ -14,7 +14,8 @@ import '../models/metadata_sections.dart';
 
 class MetadataBloc extends Bloc<MetadataEvent, MetadataState> {
   final MetadataRepository repository;
-  final log = AppLogger.getLogger('AuthLoginBloc');
+  final log = AppLogger.getLogger('MetadataBloc');
+
   MetadataBloc({required this.repository}) : super(const MetadataState()) {
     on<LoadMetadata>(_onLoad);
     on<SelectSection>(_onSelectSection);
