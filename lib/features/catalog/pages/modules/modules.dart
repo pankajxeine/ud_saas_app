@@ -1,117 +1,239 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
-import '../bloc/catalog_bloc.dart';
-import '../bloc/catalog_event.dart';
-import '../bloc/catalog_state.dart';
-import '../widgets/catalog_page_header.dart';
-import '../widgets/catalog_crud_dialog.dart';
-import '../widgets/catalog_status_badge.dart';
-import 'module_detail_page.dart';
+import 'package:ud_sass_app/core/widgets/components/loading.dart';
+import 'package:ud_sass_app/core/widgets/components/retry_page_state.dart';
+import 'package:ud_sass_app/core/widgets/components/search_empty_state.dart';
+import 'package:ud_sass_app/core/widgets/list/list.dart';
+import 'package:ud_sass_app/features/catalog/models/catalog_module.dart';
 
-class ModulesPage extends StatelessWidget {
+import '../../bloc/catalog_bloc.dart';
+import '../../bloc/catalog_event.dart';
+import '../../bloc/catalog_state.dart';
+
+class ModulesPage extends StatefulWidget {
   const ModulesPage({super.key});
+
+  @override
+  State<ModulesPage> createState() => _ModulesPageState();
+}
+
+class _ModulesPageState extends State<ModulesPage> {
+  final TextEditingController _searchController = TextEditingController();
+
+  String _searchQuery = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<CatalogBloc, CatalogState>(
       builder: (context, state) {
+        final modules = state.modules;
+
+        final filteredModules = modules.where((module) {
+          final query = _searchQuery.toLowerCase();
+
+          return module.name.toLowerCase().contains(query) ||
+              module.moduleCode.toLowerCase().contains(query);
+        }).toList();
+
         return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            CatalogPageHeader(
-              title: 'Modules',
-              subtitle: 'Manage application modules and configuration',
-              action: FilledButton.icon(
-                onPressed: state.selectedApplicationId == null
-                    ? null
-                    : () => _showForm(context),
-                icon: const Icon(Icons.add),
-                label: const Text('Add Module'),
-              ),
-            ),
-            const SizedBox(height: 16),
-            if (state.selectedApplicationId == null)
-              const Text('Select an application first.')
-            else if (state.loading)
-              const LinearProgressIndicator()
-            else
-              Expanded(
-                child: ListView.builder(
-                  itemCount: state.modules.length,
-                  itemBuilder: (context, index) {
-                    final module = state.modules[index];
-                    return Card(
-                      child: ListTile(
-                        leading: const Icon(Icons.extension_outlined),
-                        title: Text(module.name),
-                        subtitle: Text(module.moduleCode),
-                        trailing: Wrap(
-                          spacing: 8,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            CatalogStatusBadge(active: module.isActive),
-                            IconButton(
-                              icon: const Icon(Icons.edit_outlined),
-                              onPressed: () =>
-                                  _showForm(context, module: module),
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.delete_outline),
-                              onPressed: () => context.read<CatalogBloc>().add(
-                                DeleteModule(module.moduleId),
-                              ),
-                            ),
-                            const Icon(Icons.chevron_right),
-                          ],
-                        ),
-                        onTap: () {
-                          context.read<CatalogBloc>().add(
-                            SelectModule(module.moduleId),
-                          );
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  ModuleDetailPage(moduleId: module.moduleId),
-                            ),
-                          );
-                        },
-                      ),
-                    );
-                  },
-                ),
-              ),
+            // _buildHeader(context),
+
+            // _buildToolbar(context),
+            if (state.loading && modules.isNotEmpty) const Loading(),
+            Expanded(child: _buildContent(context, state, filteredModules)),
           ],
         );
       },
     );
   }
+  // ---------------------------------------------------------------------------
+  // Content states
+  // ---------------------------------------------------------------------------
 
-  void _showForm(BuildContext context, {dynamic module}) {
-    final appId = context.read<CatalogBloc>().state.selectedApplicationId!;
+  Widget _buildContent(BuildContext context, CatalogState state, List modules) {
+    if (state.loading && state.modules.isEmpty) {
+      return const Center(child: Loading());
+    }
 
-    showDialog(
-      context: context,
-      builder: (_) => CatalogCrudDialog(
-        title: module == null ? 'Create Module' : 'Edit Module',
-        initialValues: {
-          'module_code': module?.moduleCode ?? '',
-          'name': module?.name ?? '',
-          'description': module?.description ?? '',
-          'category_id': module?.categoryId ?? '',
-        },
-        fields: ['module_code', 'name', 'description', 'category_id'],
-        onSave: (data) => context.read<CatalogBloc>().add(
-          SaveModule({
-            ...data,
-            'application_id': appId,
-            'category_id': data['category_id']?.toString().isEmpty == true
-                ? null
-                : data['category_id'],
-          }, id: module?.moduleId),
+    if (state.error != null && state.modules.isEmpty) {
+      return RetryPageState(
+        icon: Icons.error_outline,
+        title: 'Unable to load Modules',
+        message: state.error!,
+        action: FilledButton.icon(
+          onPressed: () {
+            context.read<CatalogBloc>().add(LoadModules());
+          },
+          icon: const Icon(Icons.refresh),
+          label: const Text('Retry'),
         ),
-      ),
+      );
+    }
+
+    final activeModules = state.modules.where((app) => app.isActive).toList();
+
+    final inactiveModules = state.modules
+        .where((app) => !app.isActive)
+        .toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_searchQuery.isNotEmpty && modules.isEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+            child: SearchEmptyState(
+              query: _searchQuery,
+              onClear: () {
+                _searchController.clear();
+                setState(() {
+                  _searchQuery = '';
+                });
+              },
+            ),
+          ),
+
+        Expanded(
+          child: EntityListPage<CatalogModule>(
+            title: 'Modules',
+            description: 'Explore and manage catalog modules',
+
+            items: state.modules,
+
+            titleBuilder: (module) => module.name,
+
+            subtitleBuilder: (module) => module.description ?? '',
+
+            iconBuilder: (module) => Icons.apps_outlined,
+
+            statusBuilder: (module) =>
+                module.isActive ? EntityStatus.active : EntityStatus.inactive,
+            // metadataBuilder: (module) => [
+            //   EntityMetadata(
+            //     label: '${app.catalogModuleCategory.length} Categories',
+            //     icon: Icons.category_outlined,
+            //     color: Colors.blue,
+            //   ),
+            //   EntityMetadata(
+            //     label: '${app.catalogModule.length} Modules',
+            //     icon: Icons.widgets_outlined,
+            //     color: Colors.green,
+            //   ),
+            // ],
+            stats: [
+              EntityStat(
+                label: 'Total Modules',
+                value: state.modules.length.toString(),
+                icon: Icons.apps_rounded,
+                color: Colors.blue,
+              ),
+              EntityStat(
+                label: 'Active',
+                value: activeModules.length.toString(),
+                icon: Icons.check_circle_outline,
+                color: Colors.green,
+              ),
+              EntityStat(
+                label: 'Inactive',
+                value: inactiveModules.length.toString(),
+                icon: Icons.pause_circle_outline,
+                color: Colors.orange,
+              ),
+            ],
+
+            // extraFilters: ApplicationFilters(
+            //   categories: state.categories
+            //       .map((category) => category.name)
+            //       .toList(),
+
+            //   modules: state.modules.map((module) => module.name).toList(),
+
+            //   // selectedCategory: state.selectedCategory,
+            //   // selectedModule: state.selectedModule,
+            //   onCategoryChanged: (value) {
+            //     context.read<CatalogBloc>().add(
+            //       FilterApplicationByCategory(value),
+            //     );
+            //   },
+
+            //   onModuleChanged: (value) {
+            //     context.read<CatalogBloc>().add(FilterApplicationByModule(value));
+            //   },
+            // ),
+
+            // appliedFilterCount: state.activeFilterCount,
+            onClearFilters: () {
+              context.read<CatalogBloc>().add(ClearApplicationFilters());
+            },
+
+            onCreate: () {
+              // Open create application page
+            },
+
+            onTap: (app) {
+              print("app;ication Id: app.applicationId ");
+              context.go('/catalog-modules/${app.moduleId}');
+            },
+
+            onEdit: (app) {
+              // Open edit application
+            },
+
+            onDelete: (app) {
+              // Delete application
+            },
+
+            showStatistics: true,
+            showSearch: true,
+            showStatusFilter: true,
+            showGrid: true,
+            showPagination: true,
+
+            pageSize: 8,
+            maxGridColumns: 4,
+            gridItemHeight: 110,
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _confirmDelete(BuildContext context, String id) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          icon: const Icon(Icons.warning_amber_outlined),
+          title: const Text('Delete application?'),
+          content: const Text(
+            'Are you sure you want to delete this application? '
+            'This action cannot be undone.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            FilledButton.icon(
+              onPressed: () {
+                context.read<CatalogBloc>().add(DeleteApplication(id));
+                Navigator.pop(dialogContext);
+              },
+              icon: const Icon(Icons.delete_outline),
+              label: const Text('Delete'),
+            ),
+          ],
+        );
+      },
     );
   }
 }

@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import 'package:ud_sass_app/core/widgets/components/loading.dart';
 import 'package:ud_sass_app/core/widgets/list/list.dart';
+import 'package:ud_sass_app/core/widgets/components/retry_page_state.dart';
+import 'package:ud_sass_app/core/widgets/components/search_empty_state.dart';
 
 import '../../bloc/catalog_bloc.dart';
 import '../../bloc/catalog_event.dart';
@@ -47,8 +49,7 @@ class _ApplicationsPageState extends State<ApplicationsPage> {
             // _buildHeader(context),
 
             // _buildToolbar(context),
-            if (state.loading && applications.isNotEmpty)
-              const LinearProgressIndicator(),
+            if (state.loading && applications.isNotEmpty) const Loading(),
             Expanded(
               child: _buildContent(context, state, filteredApplications),
             ),
@@ -71,7 +72,7 @@ class _ApplicationsPageState extends State<ApplicationsPage> {
     }
 
     if (state.error != null && state.applications.isEmpty) {
-      return _MessageState(
+      return RetryPageState(
         icon: Icons.error_outline,
         title: 'Unable to load applications',
         message: state.error!,
@@ -98,7 +99,7 @@ class _ApplicationsPageState extends State<ApplicationsPage> {
         if (_searchQuery.isNotEmpty && applications.isEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-            child: _SearchEmptyState(
+            child: SearchEmptyState(
               query: _searchQuery,
               onClear: () {
                 _searchController.clear();
@@ -247,74 +248,6 @@ class _ApplicationsPageState extends State<ApplicationsPage> {
           ],
         );
       },
-    );
-  }
-}
-
-class _SearchEmptyState extends StatelessWidget {
-  final String query;
-  final VoidCallback onClear;
-
-  const _SearchEmptyState({required this.query, required this.onClear});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Row(
-      children: [
-        Icon(Icons.search_off, color: theme.colorScheme.onSurfaceVariant),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            'No applications found for "$query".',
-            style: theme.textTheme.bodyMedium,
-          ),
-        ),
-        TextButton(onPressed: onClear, child: const Text('Clear search')),
-      ],
-    );
-  }
-}
-
-class _MessageState extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String message;
-  final Widget? action;
-
-  const _MessageState({
-    required this.icon,
-    required this.title,
-    required this.message,
-    this.action,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 48, color: theme.colorScheme.onSurfaceVariant),
-            const SizedBox(height: 16),
-            Text(title, style: theme.textTheme.titleLarge),
-            const SizedBox(height: 8),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            if (action != null) ...[const SizedBox(height: 20), action!],
-          ],
-        ),
-      ),
     );
   }
 }

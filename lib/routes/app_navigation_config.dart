@@ -26,6 +26,7 @@ import '../metadata_designer/module/module.dart';
 import '../metadata_designer/module/add_module_version_page.dart';
 import '../metadata_designer/module_version/module_version.dart';
 import '../features/catalog/services/catalog_service.dart';
+import '../features/catalog/catalog_routes.dart';
 
 class AppNavigationConfig {
   AppNavigationConfig._();
@@ -67,63 +68,6 @@ class AppNavigationConfig {
       showInBottomBar: true,
       bottomBarOrder: 1,
     ),
-    AppRouteDefinition(
-      name: application,
-      path: '/applications',
-      builder: (context, state) {
-        return BlocProvider<CatalogBloc>(
-          create: (_) => CatalogBloc(
-            CatalogRepositoryImpl(baseUrl: ProfileConstants.api.toString()),
-          )..add(LoadApplications()),
-          child: const ApplicationsPage(),
-        );
-      },
-      localizationKey: 'application',
-      label: 'Applications',
-      icon: 0xe871,
-      showInSidebar: true,
-      showInRail: true,
-      showInBottomBar: true,
-      bottomBarOrder: 1,
-    ),
-
-    AppRouteDefinition(
-      name: 'application_detail',
-      path: '/applications/:application_id',
-      builder: (context, state) {
-        final applicationId = state.pathParameters['application_id']!;
-        return ApplicationDetailPage(applicationId: applicationId);
-      },
-      localizationKey: 'application_detail',
-      label: 'Application Details',
-      showInSidebar: false,
-      showInRail: false,
-      showInBottomBar: false,
-    ),
-
-    // AppRouteDefinition(
-    //   name: contacts,
-    //   path: '/crm/contacts',
-    //   builder: (context, state) => const ContactsPage(),
-    //   label: 'Contacts',
-    //   localizationKey: 'contacts',
-    //   section: 'CRM',
-    //   icon: "people_outline",
-    //   showInSidebar: true,
-    //   showInRail: true,
-    //   showInBottomBar: true,
-    //   bottomBarOrder: 2,
-    // ),
-
-    // AppRouteDefinition(
-    //   name: contactDetail,
-    //   path: '/crm/contacts/:contactId',
-    //   builder: (context, state) =>
-    //       ContactDetailPage(contactId: state.pathParameters['contactId']!),
-    //   label: 'Contact Details',
-    //   localizationKey: 'contacts_details',
-    //   parentName: contacts,
-    // ),
     AppRouteDefinition(
       name: login,
       path: '/login',
@@ -178,6 +122,7 @@ class AppNavigationConfig {
       showInRail: false,
       showInBreadcrumb: false,
     ),
+    ...CatalogRoutes.staticRoutes,
   ];
 
   // ---------------------------------------------------------------------------

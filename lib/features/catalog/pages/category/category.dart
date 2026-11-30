@@ -1,104 +1,245 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
-import '../bloc/catalog_bloc.dart';
-import '../bloc/catalog_event.dart';
-import '../bloc/catalog_state.dart';
-import '../widgets/catalog_page_header.dart';
-import '../widgets/catalog_crud_dialog.dart';
-import '../widgets/catalog_status_badge.dart';
+import 'package:ud_sass_app/core/widgets/components/loading.dart';
+import 'package:ud_sass_app/core/widgets/components/retry_page_state.dart';
+import 'package:ud_sass_app/core/widgets/components/search_empty_state.dart';
+import 'package:ud_sass_app/core/widgets/list/list.dart';
+import 'package:ud_sass_app/features/catalog/models/catalog_category.dart';
 
-class ModuleCategoriesPage extends StatelessWidget {
-  const ModuleCategoriesPage({super.key});
+import '../../bloc/catalog_bloc.dart';
+import '../../bloc/catalog_event.dart';
+import '../../bloc/catalog_state.dart';
+
+class CategoryPage extends StatefulWidget {
+  const CategoryPage({super.key});
+
+  @override
+  State<CategoryPage> createState() => _CategoryPageState();
+}
+
+class _CategoryPageState extends State<CategoryPage> {
+  final TextEditingController _searchController = TextEditingController();
+
+  String _searchQuery = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<CatalogBloc, CatalogState>(
       builder: (context, state) {
+        final categories = state.categories;
+
+        final filteredCategories = categories.where((category) {
+          final query = _searchQuery.toLowerCase();
+
+          return category.name.toLowerCase().contains(query) ||
+              category.categoryCode.toLowerCase().contains(query);
+        }).toList();
+
         return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            CatalogPageHeader(
-              title: 'Module Categories',
-              subtitle: 'Organize modules within an application',
-              action: FilledButton.icon(
-                onPressed: state.selectedApplicationId == null
-                    ? null
-                    : () => _showForm(context),
-                icon: const Icon(Icons.add),
-                label: const Text('Add Category'),
-              ),
-            ),
-            if (state.selectedApplicationId == null)
-              const Padding(
-                padding: EdgeInsets.all(24),
-                child: Text('Select an application first.'),
-              )
-            else if (state.loading)
-              const LinearProgressIndicator()
-            else
-              Expanded(
-                child: ListView.builder(
-                  itemCount: state.categories.length,
-                  itemBuilder: (context, index) {
-                    final category = state.categories[index];
-                    return Card(
-                      child: ListTile(
-                        leading: const Icon(Icons.category_outlined),
-                        title: Text(category.name),
-                        subtitle: Text(category.categoryCode),
-                        trailing: Wrap(
-                          spacing: 8,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            CatalogStatusBadge(active: category.isActive),
-                            IconButton(
-                              icon: const Icon(Icons.edit_outlined),
-                              onPressed: () =>
-                                  _showForm(context, category: category),
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.delete_outline),
-                              onPressed: () => context.read<CatalogBloc>().add(
-                                DeleteCategory(category.categoryId),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
+            // _buildHeader(context),
+
+            // _buildToolbar(context),
+            if (state.loading && categories.isNotEmpty) const Loading(),
+            Expanded(child: _buildContent(context, state, filteredCategories)),
           ],
         );
       },
     );
   }
+  // ---------------------------------------------------------------------------
+  // Content states
+  // ---------------------------------------------------------------------------
 
-  void _showForm(BuildContext context, {dynamic category}) {
-    final applicationId = context
-        .read<CatalogBloc>()
-        .state
-        .selectedApplicationId!;
+  Widget _buildContent(
+    BuildContext context,
+    CatalogState state,
+    List categories,
+  ) {
+    if (state.loading && state.modules.isEmpty) {
+      return const Center(child: Loading());
+    }
 
-    showDialog(
-      context: context,
-      builder: (_) => CatalogCrudDialog(
-        title: category == null ? 'Create Category' : 'Edit Category',
-        initialValues: {
-          'category_code': category?.categoryCode ?? '',
-          'name': category?.name ?? '',
-          'description': category?.description ?? '',
-        },
-        fields: ['category_code', 'name', 'description'],
-        onSave: (data) => context.read<CatalogBloc>().add(
-          SaveCategory({
-            ...data,
-            'application_id': applicationId,
-          }, id: category?.categoryId),
+    if (state.error != null && state.modules.isEmpty) {
+      return RetryPageState(
+        icon: Icons.error_outline,
+        title: 'Unable to load application category',
+        message: state.error!,
+        action: FilledButton.icon(
+          onPressed: () {
+            context.read<CatalogBloc>().add(LoadCategories());
+          },
+          icon: const Icon(Icons.refresh),
+          label: const Text('Retry'),
         ),
-      ),
+      );
+    }
+
+    final activeCategory = state.categories
+        .where((app) => app.isActive)
+        .toList();
+
+    final inactiveCategory = state.categories
+        .where((app) => !app.isActive)
+        .toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_searchQuery.isNotEmpty && categories.isEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+            child: SearchEmptyState(
+              query: _searchQuery,
+              onClear: () {
+                _searchController.clear();
+                setState(() {
+                  _searchQuery = '';
+                });
+              },
+            ),
+          ),
+
+        Expanded(
+          child: EntityListPage<CatalogModuleCategory>(
+            title: 'Category',
+            description: 'Explore and manage catalog category',
+
+            items: state.categories,
+
+            titleBuilder: (category) => category.name,
+
+            subtitleBuilder: (category) => category.description ?? '',
+
+            iconBuilder: (category) => Icons.apps_outlined,
+
+            statusBuilder: (category) =>
+                category.isActive ? EntityStatus.active : EntityStatus.inactive,
+            // metadataBuilder: (module) => [
+            //   EntityMetadata(
+            //     label: '${app.catalogModuleCategory.length} Categories',
+            //     icon: Icons.category_outlined,
+            //     color: Colors.blue,
+            //   ),
+            //   EntityMetadata(
+            //     label: '${app.catalogModule.length} Modules',
+            //     icon: Icons.widgets_outlined,
+            //     color: Colors.green,
+            //   ),
+            // ],
+            stats: [
+              EntityStat(
+                label: 'Total Category',
+                value: state.categories.length.toString(),
+                icon: Icons.apps_rounded,
+                color: Colors.blue,
+              ),
+              EntityStat(
+                label: 'Active',
+                value: activeCategory.length.toString(),
+                icon: Icons.check_circle_outline,
+                color: Colors.green,
+              ),
+              EntityStat(
+                label: 'Inactive',
+                value: inactiveCategory.length.toString(),
+                icon: Icons.pause_circle_outline,
+                color: Colors.orange,
+              ),
+            ],
+
+            // extraFilters: ApplicationFilters(
+            //   categories: state.categories
+            //       .map((category) => category.name)
+            //       .toList(),
+
+            //   modules: state.modules.map((module) => module.name).toList(),
+
+            //   // selectedCategory: state.selectedCategory,
+            //   // selectedModule: state.selectedModule,
+            //   onCategoryChanged: (value) {
+            //     context.read<CatalogBloc>().add(
+            //       FilterApplicationByCategory(value),
+            //     );
+            //   },
+
+            //   onModuleChanged: (value) {
+            //     context.read<CatalogBloc>().add(FilterApplicationByModule(value));
+            //   },
+            // ),
+
+            // appliedFilterCount: state.activeFilterCount,
+            onClearFilters: () {
+              context.read<CatalogBloc>().add(ClearApplicationFilters());
+            },
+
+            onCreate: () {
+              // Open create application page
+            },
+
+            onTap: (app) {
+              print("category Id: $app.categoryId ");
+              context.go('/catalog-modules/${app.categoryId}');
+            },
+
+            onEdit: (app) {
+              // Open edit application
+            },
+
+            onDelete: (app) {
+              // Delete application
+            },
+
+            showStatistics: true,
+            showSearch: true,
+            showStatusFilter: true,
+            showGrid: true,
+            showPagination: true,
+
+            pageSize: 8,
+            maxGridColumns: 4,
+            gridItemHeight: 110,
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _confirmDelete(BuildContext context, String id) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          icon: const Icon(Icons.warning_amber_outlined),
+          title: const Text('Delete application?'),
+          content: const Text(
+            'Are you sure you want to delete this application? '
+            'This action cannot be undone.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            FilledButton.icon(
+              onPressed: () {
+                context.read<CatalogBloc>().add(DeleteApplication(id));
+                Navigator.pop(dialogContext);
+              },
+              icon: const Icon(Icons.delete_outline),
+              label: const Text('Delete'),
+            ),
+          ],
+        );
+      },
     );
   }
 }

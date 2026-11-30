@@ -20,25 +20,20 @@ class ApplicationDetailPage extends StatelessWidget {
   final String applicationId;
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<CatalogBloc>(
-      create: (_) => CatalogBloc(
-        CatalogRepositoryImpl(baseUrl: ProfileConstants.api.toString()),
-      )..add(LoadApplicationDetail(applicationId)),
-      child: BlocBuilder<CatalogBloc, CatalogState>(
-        builder: (context, state) {
-          if (state.loading) {
-            return const Center(child: Loading());
-          }
+    return BlocBuilder<CatalogBloc, CatalogState>(
+      builder: (context, state) {
+        if (state.loading) {
+          return const Center(child: Loading());
+        }
 
-          final application = state.selectedApplication;
+        final application = state.selectedApplication;
 
-          if (application == null) {
-            return const Center(child: Text('Application is empty'));
-          }
+        if (application == null) {
+          return const Center(child: Text('Application is empty'));
+        }
 
-          return _ApplicationWorkspace(application: application);
-        },
-      ),
+        return _ApplicationWorkspace(application: application);
+      },
     );
   }
 }
@@ -120,148 +115,6 @@ class _ApplicationWorkspace extends StatelessWidget {
     );
   }
 }
-
-// class _ApplicationHeader extends StatelessWidget {
-//   final CatalogApplication application;
-
-//   const _ApplicationHeader({required this.application});
-
-//   @override
-//   Widget build(BuildContext context) {
-//     final theme = Theme.of(context);
-
-//     // Industry is dynamic and therefore accessed as a Map.
-//     final industry = application.industry;
-
-//     final industryName =
-//         industry?['name']?.toString() ??
-//         industry?['industry_name']?.toString() ??
-//         industry?['industry_code']?.toString() ??
-//         'Industry not specified';
-
-//     return Container(
-//       padding: const EdgeInsets.all(24),
-//       decoration: BoxDecoration(
-//         color: theme.colorScheme.surface,
-//         borderRadius: BorderRadius.circular(14),
-//         border: Border.all(color: theme.dividerColor.withValues(alpha: 0.3)),
-//       ),
-//       child: Row(
-//         children: [
-//           Container(
-//             width: 112,
-//             height: 112,
-//             decoration: BoxDecoration(
-//               color: const Color(0xFFFFEEE6),
-//               borderRadius: BorderRadius.circular(18),
-//             ),
-//             child: const Icon(
-//               Icons.web_asset_rounded,
-//               color: Colors.deepOrange,
-//               size: 58,
-//             ),
-//           ),
-//           const SizedBox(width: 26),
-//           Expanded(
-//             child: Column(
-//               crossAxisAlignment: CrossAxisAlignment.start,
-//               children: [
-//                 Text(
-//                   application.name,
-//                   style: theme.textTheme.headlineMedium?.copyWith(
-//                     fontWeight: FontWeight.bold,
-//                   ),
-//                 ),
-//                 const SizedBox(height: 6),
-//                 Text(
-//                   application.description ?? '',
-//                   style: theme.textTheme.bodyLarge,
-//                 ),
-//                 const SizedBox(height: 18),
-//                 Wrap(
-//                   spacing: 16,
-//                   runSpacing: 10,
-//                   crossAxisAlignment: WrapCrossAlignment.center,
-//                   children: [
-//                     _StatusBadge(label: 'Active', color: Colors.green),
-//                     _InfoItem(
-//                       icon: Icons.apartment_outlined,
-//                       label: industryName,
-//                     ),
-//                     const _InfoItem(
-//                       icon: Icons.language,
-//                       label: 'https://cpanel.example.com',
-//                     ),
-//                     const _InfoItem(
-//                       icon: Icons.layers_outlined,
-//                       label: 'Multi-Tenant',
-//                     ),
-//                   ],
-//                 ),
-//               ],
-//             ),
-//           ),
-//           const SizedBox(width: 16),
-//           OutlinedButton.icon(
-//             onPressed: () {
-//               // Open application edit page.
-//             },
-//             icon: const Icon(Icons.edit_outlined),
-//             label: const Text('Edit'),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-// }
-
-// class _StatusBadge extends StatelessWidget {
-//   final String label;
-//   final Color color;
-
-//   const _StatusBadge({required this.label, required this.color});
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return Container(
-//       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-//       decoration: BoxDecoration(
-//         color: color.withValues(alpha: 0.12),
-//         borderRadius: BorderRadius.circular(30),
-//       ),
-//       child: Row(
-//         mainAxisSize: MainAxisSize.min,
-//         children: [
-//           Icon(Icons.circle, size: 9, color: color),
-//           const SizedBox(width: 7),
-//           Text(
-//             label,
-//             style: TextStyle(color: color, fontWeight: FontWeight.w600),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-// }
-
-// class _InfoItem extends StatelessWidget {
-//   final IconData icon;
-//   final String label;
-
-//   const _InfoItem({required this.icon, required this.label});
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return Row(
-//       mainAxisSize: MainAxisSize.min,
-//       children: [
-//         Icon(icon, size: 18),
-//         const SizedBox(width: 7),
-//         Text(label, style: const TextStyle(fontWeight: FontWeight.w500)),
-//       ],
-//     );
-//   }
-// }
 
 class _ApplicationCategoryWorkspace extends StatelessWidget {
   final CatalogApplication application;
