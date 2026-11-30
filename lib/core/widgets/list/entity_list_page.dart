@@ -896,11 +896,11 @@ class _EntityListPageState<T> extends State<EntityListPage<T>> {
       return maxColumns;
     }
 
-    if (width >= 1150) {
+    if (width >= 800) {
       return maxColumns.clamp(1, 3);
     }
 
-    if (width >= 800) {
+    if (width >= 600) {
       return maxColumns.clamp(1, 2);
     }
 
