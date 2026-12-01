@@ -7,6 +7,7 @@ import 'app_route_definition.dart';
 import 'app_route_registry.dart';
 import '../layouts/app_layout.dart';
 import '../layouts/layout/app_layout_config.dart';
+import '../../features/catalog/catalog_page.dart';
 
 class AppRouter {
   AppRouter._();
@@ -32,6 +33,12 @@ class AppRouter {
 
     final protectedRoutes = enabledRoutes
         .where((route) => route.requiresAuth)
+        .toList();
+    final catalogRoutes = protectedRoutes
+        .where((route) => route.usesCatalogBloc)
+        .toList();
+    final otherProtectedRoutes = protectedRoutes
+        .where((route) => !route.usesCatalogBloc)
         .toList();
 
     // Temporary diagnostics.
@@ -60,7 +67,14 @@ class AppRouter {
               ),
             );
           },
-          routes: AppRouteRegistry.toGoRoutes(protectedRoutes),
+          routes: [
+            ...AppRouteRegistry.toGoRoutes(otherProtectedRoutes),
+            if (catalogRoutes.isNotEmpty)
+              ShellRoute(
+                builder: (context, state, child) => CatalogPage(child: child),
+                routes: AppRouteRegistry.toGoRoutes(catalogRoutes),
+              ),
+          ],
         ),
     ];
 

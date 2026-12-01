@@ -13,7 +13,7 @@ import '../../bloc/catalog_event.dart';
 import '../../bloc/catalog_state.dart';
 
 class CategoryViewPage extends StatefulWidget {
-  const CategoryViewPage({super.key});
+  const CategoryViewPage({super.key, required this.categoryId});
   final String categoryId;
   @override
   State<CategoryViewPage> createState() => _CategoryViewPageState();

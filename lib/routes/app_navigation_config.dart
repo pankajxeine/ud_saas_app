@@ -8,7 +8,6 @@ import '../features/catalog/bloc/catalog_bloc.dart';
 
 import '../core/navigation/app_route_definition.dart';
 import '../core/navigation/app_route_registry.dart';
-import 'package:ud_sass_app/core/config/environment.dart';
 
 import '../features/auth/login_page.dart';
 import '../features/settings/settings_page.dart';
@@ -25,7 +24,6 @@ import '../metadata_designer/modules/add_module_page.dart';
 import '../metadata_designer/module/module.dart';
 import '../metadata_designer/module/add_module_version_page.dart';
 import '../metadata_designer/module_version/module_version.dart';
-import '../features/catalog/services/catalog_service.dart';
 import '../features/catalog/catalog_routes.dart';
 
 class AppNavigationConfig {
@@ -53,15 +51,12 @@ class AppNavigationConfig {
       name: dashboard,
       path: '/dashboard',
       builder: (context, state) {
-        return BlocProvider<CatalogBloc>(
-          create: (_) => CatalogBloc(
-            CatalogRepositoryImpl(baseUrl: ProfileConstants.api.toString()),
-          )..add(LoadApplications()),
-          child: const ApplicationsPage(),
-        );
+        context.read<CatalogBloc>().add(LoadApplications());
+        return const ApplicationsPage();
       },
       localizationKey: 'dashboard',
       label: 'Dashboard',
+      usesCatalogBloc: true,
       icon: 0xe871,
       showInSidebar: true,
       showInRail: true,

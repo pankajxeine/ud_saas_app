@@ -209,6 +209,20 @@ class CatalogBloc extends Bloc<CatalogEvent, CatalogState> {
       return;
     }
 
+    for (final module in state.modules) {
+      if (module.moduleId == event.id) {
+        emit(
+          state.copyWith(
+            selectedModuleId: event.id,
+            selectedModule: module,
+            loading: false,
+            clearError: true,
+          ),
+        );
+        return;
+      }
+    }
+
     emit(
       state.copyWith(
         selectedModuleId: event.id,
@@ -219,12 +233,12 @@ class CatalogBloc extends Bloc<CatalogEvent, CatalogState> {
 
     try {
       final module = await repository.moduleById(event.id!);
-      final navigation = await repository.navigation(moduleId: event.id!);
+      //final navigation = await repository.navigation(moduleId: event.id!);
 
       emit(
         state.copyWith(
           selectedModule: module,
-          navigation: navigation,
+          // navigation: navigation,
           loading: false,
         ),
       );

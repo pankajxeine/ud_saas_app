@@ -1,239 +1,159 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
-
-import 'package:ud_sass_app/core/widgets/components/loading.dart';
-import 'package:ud_sass_app/core/widgets/components/retry_page_state.dart';
-import 'package:ud_sass_app/core/widgets/components/search_empty_state.dart';
+import 'package:ud_sass_app/core/forms/models/entity_meta.dart';
+import 'package:ud_sass_app/core/forms/models/field_meta.dart';
 import 'package:ud_sass_app/core/widgets/list/list.dart';
-import 'package:ud_sass_app/features/catalog/models/catalog_module.dart';
 
-import '../../bloc/catalog_bloc.dart';
-import '../../bloc/catalog_event.dart';
-import '../../bloc/catalog_state.dart';
+import 'generic_metadata_entity_page.dart';
 
-class ModulesPage extends StatefulWidget {
-  const ModulesPage({super.key});
+class ModuleRecord {
+  final String id;
+  final String name;
+  final String code;
+  final String description;
+  final String application;
+  final String version;
+  final String status;
+  final IconData icon;
+  final Color? color;
 
-  @override
-  State<ModulesPage> createState() => _ModulesPageState();
+  const ModuleRecord({
+    required this.id,
+    required this.name,
+    required this.code,
+    required this.description,
+    required this.application,
+    required this.version,
+    required this.status,
+    this.icon = Icons.widgets_outlined,
+    this.color,
+  });
 }
 
-class _ModulesPageState extends State<ModulesPage> {
-  final TextEditingController _searchController = TextEditingController();
+class MetadataModulesPage extends StatelessWidget {
+  const MetadataModulesPage({
+    super.key,
+    required this.modules,
+    required this.onSave,
+    this.onEdit,
+    this.onModuleSelected,
+    this.loading = false,
+    this.error,
+    this.onRetry,
+  });
 
-  String _searchQuery = '';
+  final List<ModuleRecord> modules;
+  final Future<void> Function(
+    ModuleRecord module,
+    Map<String, dynamic> data,
+  )
+  onSave;
+  final ValueChanged<ModuleRecord>? onEdit;
+  final ValueChanged<ModuleRecord>? onModuleSelected;
+  final bool loading;
+  final String? error;
+  final VoidCallback? onRetry;
 
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
+  static const EntityMeta _formMeta = EntityMeta(
+    entityName: 'Module',
+    fields: [
+      FieldMeta<String>(
+        name: 'id',
+        label: 'Module ID',
+        type: EntityFieldType.text,
+        editable: false,
+      ),
+      FieldMeta<String>(
+        name: 'name',
+        label: 'Module name',
+        type: EntityFieldType.text,
+        validationRules: {'required': true},
+      ),
+      FieldMeta<String>(
+        name: 'code',
+        label: 'Module code',
+        type: EntityFieldType.text,
+        validationRules: {'required': true},
+      ),
+      FieldMeta<String>(
+        name: 'description',
+        label: 'Description',
+        type: EntityFieldType.textarea,
+      ),
+      FieldMeta<String>(
+        name: 'application',
+        label: 'Application',
+        type: EntityFieldType.text,
+      ),
+      FieldMeta<String>(
+        name: 'version',
+        label: 'Version',
+        type: EntityFieldType.text,
+      ),
+      FieldMeta<String>(
+        name: 'status',
+        label: 'Status',
+        type: EntityFieldType.select,
+        options: [
+          FieldOption<String>(label: 'Active', value: 'Active'),
+          FieldOption<String>(label: 'Inactive', value: 'Inactive'),
+        ],
+      ),
+    ],
+  );
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<CatalogBloc, CatalogState>(
-      builder: (context, state) {
-        final modules = state.modules;
+    final activeCount = modules.where((module) => module.status == 'Active').length;
+    final inactiveCount = modules.length - activeCount;
 
-        final filteredModules = modules.where((module) {
-          final query = _searchQuery.toLowerCase();
-
-          return module.name.toLowerCase().contains(query) ||
-              module.moduleCode.toLowerCase().contains(query);
-        }).toList();
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // _buildHeader(context),
-
-            // _buildToolbar(context),
-            if (state.loading && modules.isNotEmpty) const Loading(),
-            Expanded(child: _buildContent(context, state, filteredModules)),
-          ],
-        );
+    return GenericMetadataEntityPage<ModuleRecord>(
+      title: 'Modules',
+      description: 'Explore and manage catalog modules',
+      items: modules,
+      formMeta: _formMeta,
+      keyBuilder: (module) => module.id,
+      titleBuilder: (module) => module.name,
+      subtitleBuilder: (module) => module.code,
+      descriptionBuilder: (module) => module.description,
+      iconBuilder: (module) => module.icon,
+      statusBuilder: (module) => module.status == 'Active'
+          ? EntityStatus.active
+          : EntityStatus.inactive,
+      formDataBuilder: (module) => {
+        'id': module.id,
+        'name': module.name,
+        'code': module.code,
+        'description': module.description,
+        'application': module.application,
+        'version': module.version,
+        'status': module.status,
       },
-    );
-  }
-  // ---------------------------------------------------------------------------
-  // Content states
-  // ---------------------------------------------------------------------------
-
-  Widget _buildContent(BuildContext context, CatalogState state, List modules) {
-    if (state.loading && state.modules.isEmpty) {
-      return const Center(child: Loading());
-    }
-
-    if (state.error != null && state.modules.isEmpty) {
-      return RetryPageState(
-        icon: Icons.error_outline,
-        title: 'Unable to load Modules',
-        message: state.error!,
-        action: FilledButton.icon(
-          onPressed: () {
-            context.read<CatalogBloc>().add(LoadModules());
-          },
-          icon: const Icon(Icons.refresh),
-          label: const Text('Retry'),
+      onSave: onSave,
+      onEdit: onEdit,
+      onSelected: onModuleSelected,
+      loading: loading,
+      error: error,
+      onRetry: onRetry,
+      stats: [
+        EntityStat(
+          label: 'Total Modules',
+          value: modules.length.toString(),
+          icon: Icons.apps_rounded,
+          color: Colors.blue,
         ),
-      );
-    }
-
-    final activeModules = state.modules.where((app) => app.isActive).toList();
-
-    final inactiveModules = state.modules
-        .where((app) => !app.isActive)
-        .toList();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (_searchQuery.isNotEmpty && modules.isEmpty)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-            child: SearchEmptyState(
-              query: _searchQuery,
-              onClear: () {
-                _searchController.clear();
-                setState(() {
-                  _searchQuery = '';
-                });
-              },
-            ),
-          ),
-
-        Expanded(
-          child: EntityListPage<CatalogModule>(
-            title: 'Modules',
-            description: 'Explore and manage catalog modules',
-
-            items: state.modules,
-
-            titleBuilder: (module) => module.name,
-
-            subtitleBuilder: (module) => module.description ?? '',
-
-            iconBuilder: (module) => Icons.apps_outlined,
-
-            statusBuilder: (module) =>
-                module.isActive ? EntityStatus.active : EntityStatus.inactive,
-            // metadataBuilder: (module) => [
-            //   EntityMetadata(
-            //     label: '${app.catalogModuleCategory.length} Categories',
-            //     icon: Icons.category_outlined,
-            //     color: Colors.blue,
-            //   ),
-            //   EntityMetadata(
-            //     label: '${app.catalogModule.length} Modules',
-            //     icon: Icons.widgets_outlined,
-            //     color: Colors.green,
-            //   ),
-            // ],
-            stats: [
-              EntityStat(
-                label: 'Total Modules',
-                value: state.modules.length.toString(),
-                icon: Icons.apps_rounded,
-                color: Colors.blue,
-              ),
-              EntityStat(
-                label: 'Active',
-                value: activeModules.length.toString(),
-                icon: Icons.check_circle_outline,
-                color: Colors.green,
-              ),
-              EntityStat(
-                label: 'Inactive',
-                value: inactiveModules.length.toString(),
-                icon: Icons.pause_circle_outline,
-                color: Colors.orange,
-              ),
-            ],
-
-            // extraFilters: ApplicationFilters(
-            //   categories: state.categories
-            //       .map((category) => category.name)
-            //       .toList(),
-
-            //   modules: state.modules.map((module) => module.name).toList(),
-
-            //   // selectedCategory: state.selectedCategory,
-            //   // selectedModule: state.selectedModule,
-            //   onCategoryChanged: (value) {
-            //     context.read<CatalogBloc>().add(
-            //       FilterApplicationByCategory(value),
-            //     );
-            //   },
-
-            //   onModuleChanged: (value) {
-            //     context.read<CatalogBloc>().add(FilterApplicationByModule(value));
-            //   },
-            // ),
-
-            // appliedFilterCount: state.activeFilterCount,
-            onClearFilters: () {
-              context.read<CatalogBloc>().add(ClearApplicationFilters());
-            },
-
-            onCreate: () {
-              // Open create application page
-            },
-
-            onTap: (app) {
-              print("app;ication Id: app.applicationId ");
-              context.go('/catalog-modules/${app.moduleId}');
-            },
-
-            onEdit: (app) {
-              // Open edit application
-            },
-
-            onDelete: (app) {
-              // Delete application
-            },
-
-            showStatistics: true,
-            showSearch: true,
-            showStatusFilter: true,
-            showGrid: true,
-            showPagination: true,
-
-            pageSize: 8,
-            maxGridColumns: 4,
-            gridItemHeight: 110,
-          ),
+        EntityStat(
+          label: 'Active',
+          value: activeCount.toString(),
+          icon: Icons.check_circle_outline,
+          color: Colors.green,
+        ),
+        EntityStat(
+          label: 'Inactive',
+          value: inactiveCount.toString(),
+          icon: Icons.pause_circle_outline,
+          color: Colors.orange,
         ),
       ],
-    );
-  }
-
-  void _confirmDelete(BuildContext context, String id) {
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          icon: const Icon(Icons.warning_amber_outlined),
-          title: const Text('Delete application?'),
-          content: const Text(
-            'Are you sure you want to delete this application? '
-            'This action cannot be undone.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
-            ),
-            FilledButton.icon(
-              onPressed: () {
-                context.read<CatalogBloc>().add(DeleteApplication(id));
-                Navigator.pop(dialogContext);
-              },
-              icon: const Icon(Icons.delete_outline),
-              label: const Text('Delete'),
-            ),
-          ],
-        );
-      },
     );
   }
 }
