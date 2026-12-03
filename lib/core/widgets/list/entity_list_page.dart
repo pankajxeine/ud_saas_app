@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../forms/forms.dart';
+import '../../forms/models/entity_meta.dart';
 import '../components/app_filter_sheet.dart';
 import 'entity_card.dart';
 import 'entity_list_content.dart';
@@ -31,6 +33,13 @@ class EntityListPage<T> extends StatefulWidget {
   final void Function(T item)? onTap;
   final void Function(T item)? onEdit;
   final void Function(T item)? onDelete;
+
+  /// Optional schema-driven form configuration for create and edit actions.
+  final EntityMeta? formMeta;
+  final Map<String, dynamic>? createInitialData;
+  final Map<String, dynamic> Function(T item)? formDataBuilder;
+  final Future<void> Function(Map<String, dynamic> data)? onCreateSubmit;
+  final Future<void> Function(T item, Map<String, dynamic> data)? onEditSubmit;
 
   final bool loading;
   final String? error;
@@ -96,6 +105,11 @@ class EntityListPage<T> extends StatefulWidget {
     this.onTap,
     this.onEdit,
     this.onDelete,
+    this.formMeta,
+    this.createInitialData,
+    this.formDataBuilder,
+    this.onCreateSubmit,
+    this.onEditSubmit,
     this.loading = false,
     this.error,
     this.onRetry,
@@ -141,9 +155,26 @@ class _EntityListPageState<T> extends State<EntityListPage<T>> {
   String _searchQuery = '';
   EntityStatusFilter _statusFilter = EntityStatusFilter.all;
   EntityStatusFilter _draftStatusFilter = EntityStatusFilter.all;
-  bool _filterOpen = false;
+  bool _sheetOpen = false;
+  _EntityListSheetContent _sheetContent = _EntityListSheetContent.filters;
+  T? _editingItem;
+  int _formInstance = 0;
   bool _isGridView = true;
   int _currentPage = 0;
+
+  bool get _canCreateWithForm =>
+      widget.formMeta != null && widget.onCreateSubmit != null;
+
+  bool get _canEditWithForm =>
+      widget.formMeta != null &&
+      widget.formDataBuilder != null &&
+      widget.onEditSubmit != null;
+
+  bool get _hasCreateAction => widget.onCreate != null || _canCreateWithForm;
+
+  bool get _showCreateAction =>
+      _hasCreateAction &&
+      !(_sheetOpen && _sheetContent == _EntityListSheetContent.create);
 
   @override
   void dispose() {
@@ -217,17 +248,129 @@ class _EntityListPageState<T> extends State<EntityListPage<T>> {
 
   void _openFilterSheet() {
     setState(() {
-      _filterOpen = !_filterOpen;
-      if (_filterOpen) _draftStatusFilter = _statusFilter;
+      final wasOpen =
+          _sheetOpen && _sheetContent == _EntityListSheetContent.filters;
+      _sheetContent = _EntityListSheetContent.filters;
+      _sheetOpen = !wasOpen;
+      if (_sheetOpen) _draftStatusFilter = _statusFilter;
     });
+  }
+
+  void _openCreateForm() {
+    if (!_canCreateWithForm) {
+      widget.onCreate?.call();
+      return;
+    }
+
+    setState(() {
+      _sheetContent = _EntityListSheetContent.create;
+      _sheetOpen = true;
+      _editingItem = null;
+      _formInstance++;
+    });
+  }
+
+  void _openEditForm(T item) {
+    if (!_canEditWithForm) {
+      widget.onEdit?.call(item);
+      return;
+    }
+
+    setState(() {
+      _sheetContent = _EntityListSheetContent.edit;
+      _sheetOpen = true;
+      _editingItem = item;
+      _formInstance++;
+    });
+  }
+
+  void _closeSheet() {
+    setState(() => _sheetOpen = false);
   }
 
   void _applyFilters() {
     setState(() {
       _statusFilter = _draftStatusFilter;
       _currentPage = 0;
-      _filterOpen = false;
+      _sheetOpen = false;
     });
+  }
+
+  Future<void> _submitCreate(Map<String, dynamic> data) async {
+    final onCreateSubmit = widget.onCreateSubmit;
+    if (onCreateSubmit == null) {
+      throw StateError('Create form submission is not configured.');
+    }
+
+    await onCreateSubmit(data);
+    if (mounted) _closeSheet();
+  }
+
+  Future<void> _submitEdit(T item, Map<String, dynamic> data) async {
+    final onEditSubmit = widget.onEditSubmit;
+    if (onEditSubmit == null) {
+      throw StateError('Edit form submission is not configured.');
+    }
+
+    await onEditSubmit(item, data);
+    if (mounted) _closeSheet();
+  }
+
+  String get _sheetTitle => switch (_sheetContent) {
+    _EntityListSheetContent.filters => 'Filters',
+    _EntityListSheetContent.create => 'Create ${widget.title}',
+    _EntityListSheetContent.edit => 'Edit ${widget.title}',
+  };
+
+  Widget _buildSheetChild() {
+    if (_sheetContent == _EntityListSheetContent.filters) {
+      return EntityListFilterPanel(
+        statusFilter: _draftStatusFilter,
+        onStatusFilterChanged: (value) {
+          setState(() => _draftStatusFilter = value);
+        },
+        onClear: _clearFilters,
+        onApply: _applyFilters,
+        showStatusFilter: widget.showStatusFilter,
+        extraFilters: widget.extraFilters,
+      );
+    }
+
+    final formMeta = widget.formMeta;
+    if (formMeta == null) {
+      throw StateError('A form schema is required for create and edit forms.');
+    }
+
+    if (_sheetContent == _EntityListSheetContent.edit) {
+      final item = _editingItem;
+      final formDataBuilder = widget.formDataBuilder;
+      if (item == null || formDataBuilder == null) {
+        throw StateError('Edit form data is not configured.');
+      }
+
+      return SingleChildScrollView(
+        child: AppReactiveForm(
+          key: ValueKey('edit-$_formInstance'),
+          showBorder: false,
+          meta: formMeta,
+          mode: EntityMode.edit,
+          initialData: formDataBuilder(item),
+          onSubmit: (data) => _submitEdit(item, data),
+          onCancel: _closeSheet,
+        ),
+      );
+    }
+
+    return SingleChildScrollView(
+      child: AppReactiveForm(
+        key: ValueKey('create-$_formInstance'),
+        meta: formMeta,
+        mode: EntityMode.create,
+        initialData: widget.createInitialData,
+        onSubmit: _submitCreate,
+        onCancel: _closeSheet,
+      ),
+    );
   }
 
   void _clearFilters() {
@@ -247,9 +390,9 @@ class _EntityListPageState<T> extends State<EntityListPage<T>> {
   @override
   Widget build(BuildContext context) {
     return AppFilterSheet(
-      open: _filterOpen,
-      onClose: () => setState(() => _filterOpen = false),
-      title: 'Filters',
+      open: _sheetOpen,
+      onClose: _closeSheet,
+      title: _sheetTitle,
       presentation: AppFilterPresentation.auto,
       mode: AppFilterSheetMode.auto,
       width: widget.filterSheetWidth,
@@ -257,16 +400,7 @@ class _EntityListPageState<T> extends State<EntityListPage<T>> {
       desktopBreakpoint: 1024,
       mobileBreakpoint: 600,
       mainContent: _buildMainContent(context),
-      child: EntityListFilterPanel(
-        statusFilter: _draftStatusFilter,
-        onStatusFilterChanged: (value) {
-          setState(() => _draftStatusFilter = value);
-        },
-        onClear: _clearFilters,
-        onApply: _applyFilters,
-        showStatusFilter: widget.showStatusFilter,
-        extraFilters: widget.extraFilters,
-      ),
+      child: _buildSheetChild(),
     );
   }
 
@@ -316,7 +450,7 @@ class _EntityListPageState<T> extends State<EntityListPage<T>> {
         emptyMessage: _searchQuery.isEmpty
             ? 'Create your first item to get started.'
             : 'Try changing your search or filters.',
-        onCreate: widget.onCreate,
+        onCreate: _showCreateAction ? _openCreateForm : null,
         createButtonLabel: widget.createButtonLabel,
         isGridView: _isGridView,
         showGrid: widget.showGrid,
@@ -355,7 +489,7 @@ class _EntityListPageState<T> extends State<EntityListPage<T>> {
                 title: widget.title,
                 description: widget.description,
                 createButtonLabel: widget.createButtonLabel,
-                onCreate: widget.onCreate,
+                onCreate: _showCreateAction ? _openCreateForm : null,
                 actions: widget.headerActions,
               ),
             if (widget.showStatistics && widget.stats.isNotEmpty) ...[
@@ -394,8 +528,12 @@ class _EntityListPageState<T> extends State<EntityListPage<T>> {
       trailing: widget.trailingBuilder?.call(context, item),
       layout: layout,
       onTap: widget.onTap == null ? null : () => widget.onTap!(item),
-      onEdit: widget.onEdit == null ? null : () => widget.onEdit!(item),
+      onEdit: widget.onEdit == null && !_canEditWithForm
+          ? null
+          : () => _openEditForm(item),
       onDelete: widget.onDelete == null ? null : () => widget.onDelete!(item),
     );
   }
 }
+
+enum _EntityListSheetContent { filters, create, edit }

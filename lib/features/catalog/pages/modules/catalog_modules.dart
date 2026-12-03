@@ -11,6 +11,7 @@ import 'package:ud_sass_app/features/catalog/models/catalog_module.dart';
 import '../../bloc/catalog_bloc.dart';
 import '../../bloc/catalog_event.dart';
 import '../../bloc/catalog_state.dart';
+import 'config/catalog_module_form_meta.dart';
 
 class ModulesPage extends StatefulWidget {
   const ModulesPage({super.key});
@@ -108,6 +109,7 @@ class _ModulesPageState extends State<ModulesPage> {
             description: 'Explore and manage catalog modules',
 
             items: state.modules,
+            formMeta: catalogModuleFormMeta,
 
             titleBuilder: (module) => module.name,
 
@@ -164,8 +166,8 @@ class _ModulesPageState extends State<ModulesPage> {
               context.read<CatalogBloc>().add(ClearApplicationFilters());
             },
 
-            onCreate: () {
-              // Open create application page
+            onCreateSubmit: (data) async {
+              context.read<CatalogBloc>().add(SaveModule(data));
             },
 
             onTap: (app) {

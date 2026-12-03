@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ud_sass_app/core/forms/forms.dart';
+import 'package:ud_sass_app/core/forms/helper/entity_meta_helper.dart';
 import 'package:ud_sass_app/core/forms/models/entity_meta.dart';
 import 'package:ud_sass_app/core/forms/models/field_meta.dart';
 
@@ -111,6 +112,46 @@ void main() {
 
     expect(find.text('The API rejected this save'), findsOneWidget);
     expect(find.byIcon(Icons.error_outline), findsOneWidget);
+  });
+
+  testWidgets('number field binds numeric control and submits a number', (
+    tester,
+  ) async {
+    final numberMeta = entityMetaFromJson({
+      'entityName': 'Category',
+      'fields': [
+        {'name': 'sort_order', 'label': 'Sort order', 'type': 'number'},
+      ],
+    });
+    Map<String, dynamic>? submitted;
+
+    expect(numberMeta.fields.single.widget, 'number');
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AppReactiveForm(
+            meta: numberMeta,
+            initialData: const {'sort_order': 7},
+            onSubmit: (data) async {
+              submitted = data;
+            },
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller?.text,
+      '7',
+    );
+
+    await tester.enterText(find.byType(TextField), '12');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(submitted?['sort_order'], isA<num>());
+    expect(submitted?['sort_order'], 12);
   });
 }
 

@@ -233,12 +233,20 @@ class FieldMeta<T> {
 ///   }
 /// }
 class ReferenceMeta {
-  const ReferenceMeta({this.table, this.column, required this.lookup});
+  const ReferenceMeta({
+    this.table,
+    this.column,
+    this.responseField,
+    required this.lookup,
+  });
 
   final String? table;
 
   /// Database/API column that stores the selected reference ID.
   final String? column;
+
+  /// Path to the related object or list in the original API response.
+  final String? responseField;
 
   final ReferenceLookupMeta lookup;
 
@@ -246,6 +254,7 @@ class ReferenceMeta {
     return ReferenceMeta(
       table: json['table']?.toString(),
       column: json['column']?.toString(),
+      responseField: json['responseField']?.toString(),
       lookup: ReferenceLookupMeta.fromJson(
         Map<String, dynamic>.from(json['lookup'] ?? {}),
       ),

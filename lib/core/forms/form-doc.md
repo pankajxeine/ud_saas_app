@@ -503,6 +503,7 @@ are configured under `reference.lookup`:
   "reference": {
     "table": "crm_account",
     "column": "account_id",
+    "responseField": "account",
     "lookup": {
       "strategy": "remote",
       "endpoint": "/crm_account",
@@ -524,6 +525,11 @@ are configured under `reference.lookup`:
   }
 }
 ```
+
+For view-mode forms, `responseField` points to the related object or array in
+the original `initialData` response. Objects display `lookup.displayField`
+directly. Arrays match the selected reference value using `lookup.valueField`
+before displaying `lookup.displayField`.
 
 ---
 

@@ -1,5 +1,5 @@
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 
 import '../models/field_meta.dart';
@@ -25,10 +25,10 @@ class _AppNumberFieldState extends State<AppNumberField> {
 
   @override
   Widget build(BuildContext context) {
-    return ReactiveFormField<String, String>(
+    return ReactiveFormField<num, num>(
       formControlName: widget.field.name,
       builder: (state) {
-        final value = state.value ?? '';
+        final value = state.value?.toString() ?? '';
 
         if (_controller.text != value) {
           _controller.value = TextEditingValue(
@@ -61,7 +61,9 @@ class _AppNumberFieldState extends State<AppNumberField> {
               prefixText: prefix,
               border: const OutlineInputBorder(),
             ),
-            onChanged: state.didChange,
+            onChanged: (text) {
+              state.didChange(text.isEmpty ? null : num.tryParse(text));
+            },
             onSubmitted: (_) => state.control.markAsTouched(),
             onTapOutside: (_) => state.control.markAsTouched(),
           ),

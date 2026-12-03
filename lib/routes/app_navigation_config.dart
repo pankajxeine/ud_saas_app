@@ -12,7 +12,6 @@ import '../core/navigation/app_route_registry.dart';
 import '../features/auth/login_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/catalog/pages/application/application.dart';
-import '../features/catalog/pages/application/application_view.dart';
 import '../features/products/product_list_page.dart';
 import '../features/example/data_grid_page.dart';
 import '../features/example/generic_crud_demo_page.dart';

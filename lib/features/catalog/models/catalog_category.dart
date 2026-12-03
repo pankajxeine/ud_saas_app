@@ -9,6 +9,7 @@ class CatalogModuleCategory {
   final String? icon;
   final bool isActive;
   final int sortOrder;
+  final JsonMap? responseData;
 
   const CatalogModuleCategory({
     required this.categoryId,
@@ -19,6 +20,7 @@ class CatalogModuleCategory {
     this.icon,
     this.isActive = true,
     this.sortOrder = 0,
+    this.responseData = const {},
   });
 
   factory CatalogModuleCategory.fromJson(JsonMap j) => CatalogModuleCategory(
@@ -30,6 +32,7 @@ class CatalogModuleCategory {
     icon: readString(j, 'icon'),
     isActive: readBool(j, 'is_active'),
     sortOrder: readInt(j, 'sort_order'),
+    responseData: Map<String, dynamic>.from(j),
   );
 
   JsonMap toJson() => {

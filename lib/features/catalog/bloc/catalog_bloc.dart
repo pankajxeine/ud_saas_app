@@ -24,6 +24,7 @@ class CatalogBloc extends Bloc<CatalogEvent, CatalogState> {
     on<LoadCategories>(_loadCategories);
     on<SaveCategory>(_saveCategory);
     on<DeleteCategory>(_deleteCategory);
+    on<SelectCategory>(_selectCategory);
 
     on<LoadModules>(_loadModules);
     on<SelectModule>(_selectModule);
@@ -184,6 +185,53 @@ class CatalogBloc extends Bloc<CatalogEvent, CatalogState> {
     );
     emit(state.copyWith(categories: result, loading: false, saving: false));
   }, saving: true);
+
+  Future<void> _selectCategory(
+    SelectCategory event,
+    Emitter<CatalogState> emit,
+  ) async {
+    if (event.id == null) {
+      emit(state.copyWith(clearCategoryId: true, clearSelectedCategory: true));
+      return;
+    }
+
+    for (final catagory in state.categories) {
+      if (catagory.categoryId == event.id) {
+        emit(
+          state.copyWith(
+            selectedCategoryId: event.id,
+            selectedCategory: catagory,
+            loading: false,
+            clearError: true,
+          ),
+        );
+        return;
+      }
+    }
+
+    emit(
+      state.copyWith(
+        selectedCategoryId: event.id,
+        loading: true,
+        clearError: true,
+      ),
+    );
+
+    try {
+      final category = await repository.categoryById(event.id!);
+      //final navigation = await repository.navigation(moduleId: event.id!);
+
+      emit(
+        state.copyWith(
+          selectedCategory: category,
+          // navigation: navigation,
+          loading: false,
+        ),
+      );
+    } catch (e) {
+      emit(state.copyWith(loading: false, error: e.toString()));
+    }
+  }
 
   Future<void> _loadModules(LoadModules event, Emitter<CatalogState> emit) =>
       _run(emit, () async {

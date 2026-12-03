@@ -16,12 +16,14 @@ class EntityFormArray extends StatelessWidget {
     required this.array,
     required this.mode,
     required this.registry,
+    this.responseData,
   });
 
   final FieldMeta<dynamic> field;
   final FormArray<dynamic> array;
   final EntityMode mode;
   final EntityFieldWidgetRegistry registry;
+  final Map<String, dynamic>? responseData;
 
   @override
   Widget build(BuildContext context) {
@@ -81,6 +83,7 @@ class EntityFormArray extends StatelessWidget {
               form: control,
               mode: mode,
               registry: registry,
+              responseData: responseData,
             ),
           ],
         ),
@@ -101,6 +104,7 @@ class EntityFormArray extends StatelessWidget {
         field: itemMeta,
         title: itemMeta == field ? '${field.label} ${index + 1}' : null,
         value: control.value,
+        responseData: responseData,
       );
     }
 

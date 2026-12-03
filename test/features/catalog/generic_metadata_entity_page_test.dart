@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ud_sass_app/core/forms/helper/entity_meta_helper.dart';
-import 'package:ud_sass_app/features/catalog/pages/modules/entity_selection_sheet.dart';
-import 'package:ud_sass_app/features/catalog/pages/modules/generic_metadata_entity_page.dart';
+import 'package:ud_sass_app/core/widgets/list/entity_model.dart';
+import 'package:ud_sass_app/core/widgets/list/entity_selection_sheet.dart';
+import 'package:ud_sass_app/core/widgets/list/entity_view_page.dart';
+import 'package:ud_sass_app/core/widgets/list/entity_view_page.dart';
 
 void main() {
   testWidgets('desktop item selection opens the shared selection sheet', (
@@ -15,7 +17,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: GenericMetadataEntityPage<String>(
+        home: EntityViewPage<String>(
           title: 'Modules',
           items: const ['Module A', 'Module B'],
           formMeta: entityMetaFromJson({

@@ -52,6 +52,8 @@ class CatalogState {
     bool clearApplication = false,
     String? selectedModuleId,
     bool clearModuleId = false,
+    bool clearCategoryId = false,
+    bool clearSelectedCategory = false,
     List<CatalogApplication>? applications,
     List<CatalogModuleCategory>? categories,
     List<CatalogModule>? modules,
@@ -83,7 +85,11 @@ class CatalogState {
     surfaces: surfaces ?? this.surfaces,
     features: features ?? this.features,
     selectedApplication: selectedApplication ?? this.selectedApplication,
-    selectedCategory: selectedCategory ?? this.selectedCategory,
-    selectedCategoryId: selectedCategoryId ?? this.selectedCategoryId,
+    selectedCategory: clearSelectedCategory
+        ? null
+        : selectedCategory ?? this.selectedCategory,
+    selectedCategoryId: clearCategoryId
+        ? null
+        : selectedCategoryId ?? this.selectedCategoryId,
   );
 }

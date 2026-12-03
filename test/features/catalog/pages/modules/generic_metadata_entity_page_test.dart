@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ud_sass_app/core/forms/models/entity_meta.dart';
 import 'package:ud_sass_app/core/forms/models/field_meta.dart';
-import 'package:ud_sass_app/features/catalog/pages/modules/generic_metadata_entity_page.dart';
+import 'package:ud_sass_app/core/widgets/list/entity_view_page.dart';
 
 void main() {
   testWidgets('mobile selected item details can switch from a sheet', (
@@ -21,7 +21,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: GenericMetadataEntityPage<_TestEntity>(
+          body: EntityViewPage<_TestEntity>(
             title: 'Modules',
             items: items,
             selectedKey: 'alpha',
@@ -69,7 +69,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: GenericMetadataEntityPage<_TestEntity>(
+          body: EntityViewPage<_TestEntity>(
             title: 'Modules',
             items: const [
               _TestEntity(id: 'alpha', name: 'Alpha'),

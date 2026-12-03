@@ -11,6 +11,7 @@ import '../widgets/input_text_field.dart';
 import '../widgets/input_boolean_field.dart';
 import '../widgets/input_select_field.dart';
 import '../widgets/input_multiselect_field.dart';
+import '../widgets/input_number_field.dart';
 import '../widgets/reference_field.dart';
 import '../widgets/reactive_field_layout.dart';
 
@@ -127,9 +128,8 @@ class EntityFieldWidgetRegistry {
       'password': _textBuilder,
       'phone': _textBuilder,
       'textarea': _textBuilder,
-
-      'number': _textBuilder,
-      'currency': _textBuilder,
+      'number': _numberBuilder,
+      'currency': _numberBuilder,
 
       'switch': _booleanBuilder,
       'checkbox': _booleanBuilder,
@@ -148,6 +148,16 @@ class EntityFieldWidgetRegistry {
     required EntityMode mode,
   }) {
     return InputTextField(field: field);
+  }
+
+  static Widget _numberBuilder({
+    required BuildContext context,
+    required FieldMeta<dynamic> field,
+    required FormGroup form,
+    required AbstractControl<dynamic> control,
+    required EntityMode mode,
+  }) {
+    return AppNumberField(field: field);
   }
 
   static Widget _booleanBuilder({

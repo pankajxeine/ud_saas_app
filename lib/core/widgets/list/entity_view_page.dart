@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:ud_sass_app/core/forms/forms.dart';
 import 'package:ud_sass_app/core/forms/models/entity_meta.dart';
-import 'package:ud_sass_app/core/widgets/list/list.dart';
-import 'package:ud_sass_app/core/widgets/list/entity_selection_sheet.dart';
-import 'package:ud_sass_app/core/widgets/list/entity_selection_list.dart';
+import 'list.dart';
+import 'entity_selection_sheet.dart';
+import 'entity_selection_list.dart';
 
-class GenericMetadataEntityPage<T> extends StatefulWidget {
-  const GenericMetadataEntityPage({
+class EntityViewPage<T> extends StatefulWidget {
+  const EntityViewPage({
     super.key,
     required this.title,
     required this.items,
@@ -63,12 +63,10 @@ class GenericMetadataEntityPage<T> extends StatefulWidget {
   final Object? selectedKey;
 
   @override
-  State<GenericMetadataEntityPage<T>> createState() =>
-      _GenericMetadataEntityPageState<T>();
+  State<EntityViewPage<T>> createState() => _EntityViewPageState<T>();
 }
 
-class _GenericMetadataEntityPageState<T>
-    extends State<GenericMetadataEntityPage<T>> {
+class _EntityViewPageState<T> extends State<EntityViewPage<T>> {
   Object? _selectedKey;
 
   EntityMode _mode = EntityMode.view;
@@ -98,7 +96,7 @@ class _GenericMetadataEntityPageState<T>
   }
 
   @override
-  void didUpdateWidget(covariant GenericMetadataEntityPage<T> oldWidget) {
+  void didUpdateWidget(covariant EntityViewPage<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
 
     if (widget.selectedKey != oldWidget.selectedKey) {
@@ -400,7 +398,12 @@ class _GenericMetadataEntityPageState<T>
 
           Expanded(
             child: SingleChildScrollView(
-              padding: EdgeInsets.all(isCompact ? 16 : 24),
+              padding: EdgeInsets.fromLTRB(
+                isCompact ? 16 : 24,
+                0,
+                isCompact ? 16 : 24,
+                isCompact ? 16 : 24,
+              ),
               child: AppReactiveForm(
                 key: ValueKey('${widget.keyBuilder(selected)}-$_mode'),
                 meta: widget.formMeta,
@@ -608,36 +611,7 @@ class _GenericMetadataEntityPageState<T>
                 ),
             ],
           ),
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: _buildModeBadge(context, isEditing),
-          ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildModeBadge(BuildContext context, bool isEditing) {
-    final theme = Theme.of(context);
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: isEditing
-            ? theme.colorScheme.tertiaryContainer
-            : theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        isEditing ? 'EDITING' : 'DETAILS',
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: isEditing
-              ? theme.colorScheme.onTertiaryContainer
-              : theme.colorScheme.onSurfaceVariant,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.5,
-        ),
       ),
     );
   }

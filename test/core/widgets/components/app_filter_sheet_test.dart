@@ -27,6 +27,7 @@ void main() {
                 child: AppFilterSheet(
                   open: false,
                   onClose: () {},
+                  presentation: AppFilterPresentation.split,
                   mainContent: const SizedBox.expand(),
                   child: const SizedBox.shrink(),
                 ),
@@ -50,6 +51,25 @@ void main() {
             widget.color == theme.colorScheme.surfaceContainer,
       ),
       findsNothing,
+    );
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Material &&
+            widget.color == theme.colorScheme.surfaceContainer,
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byWidgetPredicate((widget) {
+        if (widget is! DecoratedBox) return false;
+        final decoration = widget.decoration;
+        if (decoration is! BoxDecoration) return false;
+        final border = decoration.border;
+        return border is Border &&
+            border.right.color == theme.colorScheme.outlineVariant;
+      }),
+      findsOneWidget,
     );
   });
 }

@@ -14,12 +14,14 @@ class EntityFormGroup extends StatelessWidget {
     required this.form,
     required this.mode,
     required this.registry,
+    this.responseData,
   });
 
   final FieldMeta<dynamic> field;
   final FormGroup form;
   final EntityMode mode;
   final EntityFieldWidgetRegistry registry;
+  final Map<String, dynamic>? responseData;
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +53,7 @@ class EntityFormGroup extends StatelessWidget {
             form: form,
             mode: mode,
             registry: registry,
+            responseData: responseData,
           ),
         ],
       ),

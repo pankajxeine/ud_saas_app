@@ -11,6 +11,7 @@ import 'package:ud_sass_app/features/catalog/models/catalog_category.dart';
 import '../../bloc/catalog_bloc.dart';
 import '../../bloc/catalog_event.dart';
 import '../../bloc/catalog_state.dart';
+import 'config/catalog_category_form_meta.dart';
 
 class CategoryPage extends StatefulWidget {
   const CategoryPage({super.key});
@@ -112,7 +113,7 @@ class _CategoryPageState extends State<CategoryPage> {
           child: EntityListPage<CatalogModuleCategory>(
             title: 'Category',
             description: 'Explore and manage catalog category',
-
+            formMeta: categoryFormMeta,
             items: state.categories,
 
             titleBuilder: (category) => category.name,
@@ -181,13 +182,16 @@ class _CategoryPageState extends State<CategoryPage> {
               context.read<CatalogBloc>().add(ClearApplicationFilters());
             },
 
+            onCreateSubmit: (data) async {
+              context.read<CatalogBloc>().add(SaveCategory(data));
+            },
             onCreate: () {
               // Open create application page
             },
 
             onTap: (app) {
               print("category Id: $app.categoryId ");
-              context.go('/catalog-modules/${app.categoryId}');
+              context.go('/catalog-category/${app.categoryId}');
             },
 
             onEdit: (app) {

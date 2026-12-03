@@ -81,14 +81,16 @@ class _ApplicationWorkspace extends StatelessWidget {
                                 application.industry?['name']?.toString() ??
                                 'Industry not specified',
                           ),
-                          const PageHeaderMetadata(
+                          PageHeaderMetadata(
                             icon: Icons.language,
-                            label: 'https://cpanel.example.com',
+                            label:
+                                application.baseDomain ??
+                                'Domain not specified',
                           ),
-                          const PageHeaderMetadata(
-                            icon: Icons.layers_outlined,
-                            label: 'Multi-Tenant',
-                          ),
+                          // const PageHeaderMetadata(
+                          //   icon: Icons.layers_outlined,
+                          //   label: 'Multi-Tenant',
+                          // ),
                         ],
                         actions: [
                           OutlinedButton.icon(

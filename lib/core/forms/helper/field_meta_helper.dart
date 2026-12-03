@@ -293,6 +293,7 @@ FieldMeta<dynamic> _fieldMetaFromJsonSchema(
 }
 
 EntityFieldType _schemaType(String? type, String? format) {
+  print("_schemaType: type=$type, format=$format");
   if (type == 'string' && format == 'date-time') return EntityFieldType.date;
   if (type == 'integer' || type == 'number') return EntityFieldType.number;
   if (type == 'boolean') return EntityFieldType.boolean;
@@ -302,6 +303,7 @@ EntityFieldType _schemaType(String? type, String? format) {
 }
 
 String _schemaWidget(EntityFieldType type) {
+  print("_schemaWidget: type=$type");
   switch (type) {
     case EntityFieldType.boolean:
       return 'switch';
@@ -528,10 +530,14 @@ String _defaultWidgetForType(EntityFieldType type) {
     case EntityFieldType.email:
     case EntityFieldType.password:
     case EntityFieldType.phone:
-    case EntityFieldType.number:
-    case EntityFieldType.currency:
     case EntityFieldType.textarea:
       return 'text';
+
+    case EntityFieldType.number:
+      return 'number';
+
+    case EntityFieldType.currency:
+      return 'currency';
 
     case EntityFieldType.boolean:
       return 'switch';

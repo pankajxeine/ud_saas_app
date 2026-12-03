@@ -7,11 +7,13 @@ class FormMetaField extends StatelessWidget {
     super.key,
     required this.field,
     required this.value,
+    this.responseData,
     this.title,
   });
 
   final FieldMeta<dynamic> field;
   final Object? value;
+  final Map<String, dynamic>? responseData;
   final String? title;
 
   @override
@@ -39,6 +41,9 @@ class FormMetaField extends StatelessWidget {
       return '********';
     }
 
+    final referenceDisplay = _referenceDisplayValue();
+    if (referenceDisplay != null) return referenceDisplay;
+
     if (currentValue == null) return '-';
 
     if (currentValue is bool) return currentValue ? 'Yes' : 'No';
@@ -52,6 +57,45 @@ class FormMetaField extends StatelessWidget {
     }
 
     return _displayScalar(currentValue);
+  }
+
+  String? _referenceDisplayValue() {
+    final reference = field.reference;
+    final responseField = reference?.responseField;
+    print('Reference display value for field ${field.name}: $responseField');
+    if (reference == null || responseField == null || responseField.isEmpty) {
+      return null;
+    }
+
+    Object? responseValue = responseData;
+    print("responseData for field ${field.name}: $responseData");
+    for (final segment in responseField.split('.')) {
+      if (responseValue is! Map) return null;
+      responseValue = responseValue[segment];
+    }
+
+    final lookup = reference.lookup;
+    if (responseValue is Map) {
+      final displayValue = responseValue[lookup.displayField];
+      print("displayValue for field ${field.name}: $displayValue");
+      return displayValue == null ? null : _displayScalar(displayValue);
+    }
+
+    if (responseValue is Iterable) {
+      final selectedValue = value;
+      if (selectedValue == null) return null;
+
+      for (final item in responseValue) {
+        if (item is Map &&
+            item[lookup.valueField] != null &&
+            item[lookup.valueField].toString() == selectedValue.toString()) {
+          final displayValue = item[lookup.displayField];
+          return displayValue == null ? null : _displayScalar(displayValue);
+        }
+      }
+    }
+
+    return null;
   }
 
   String _displayScalar(Object? rawValue) {

@@ -11,6 +11,13 @@ class CatalogApplication {
   final int sortOrder;
   final Map<String, dynamic>? industry;
 
+  // Additional application settings
+  final String? baseDomain;
+  final bool supportsCustomDomain;
+  final String tenancyModel;
+  final int snapshotTtlSec;
+  final int graceDaysDefault;
+
   final List<CatalogModuleCategory> catalogModuleCategory;
   final List<CatalogModule> catalogModule;
 
@@ -22,6 +29,11 @@ class CatalogApplication {
     this.isActive = true,
     this.sortOrder = 0,
     this.industry,
+    this.baseDomain,
+    this.supportsCustomDomain = false,
+    this.tenancyModel = 'pooled',
+    this.snapshotTtlSec = 300,
+    this.graceDaysDefault = 7,
     this.catalogModuleCategory = const [],
     this.catalogModule = const [],
   });
@@ -32,10 +44,18 @@ class CatalogApplication {
       applicationCode: json['application_code'] ?? '',
       name: json['name'] ?? '',
       description: json['description'],
+      isActive: json['is_active'] ?? true,
+      sortOrder: json['sort_order'] ?? 0,
 
       industry: json['industry'] is Map
           ? Map<String, dynamic>.from(json['industry'])
           : null,
+
+      baseDomain: json['base_domain'],
+      supportsCustomDomain: json['supports_custom_domain'] ?? false,
+      tenancyModel: json['tenancy_model'] ?? 'pooled',
+      snapshotTtlSec: json['snapshot_ttl_sec'] ?? 300,
+      graceDaysDefault: json['grace_days_default'] ?? 7,
 
       catalogModuleCategory:
           (json['catalog_module_category'] as List<dynamic>? ?? [])
@@ -59,5 +79,10 @@ class CatalogApplication {
     'description': description,
     'is_active': isActive,
     'sort_order': sortOrder,
+    'base_domain': baseDomain,
+    'supports_custom_domain': supportsCustomDomain,
+    'tenancy_model': tenancyModel,
+    'snapshot_ttl_sec': snapshotTtlSec,
+    'grace_days_default': graceDaysDefault,
   };
 }

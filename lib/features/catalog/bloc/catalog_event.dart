@@ -40,6 +40,12 @@ class DeleteCategory extends CatalogEvent {
   DeleteCategory(this.id);
 }
 
+class SelectCategory extends CatalogEvent {
+  final String? id;
+
+  SelectCategory(this.id);
+}
+
 class LoadModules extends CatalogEvent {}
 
 class SelectModule extends CatalogEvent {

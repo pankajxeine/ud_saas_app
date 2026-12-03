@@ -37,14 +37,14 @@ class AppFilterSheet extends StatefulWidget {
     this.title = 'Filters',
     this.presentation = AppFilterPresentation.overlay,
     this.mode = AppFilterSheetMode.auto,
-    this.width = 360,
+    this.width = 340,
     this.mobileHeightFactor = 0.85,
     this.desktopBreakpoint = 1024,
     this.mobileBreakpoint = 600,
     this.animationDuration = const Duration(milliseconds: 300),
     this.showBackdrop = true,
     this.showHeader = true,
-    this.padding = const EdgeInsets.all(20),
+    this.padding = const EdgeInsets.all(12),
   });
 
   @override
@@ -54,7 +54,6 @@ class AppFilterSheet extends StatefulWidget {
 class _AppFilterSheetState extends State<AppFilterSheet>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-
   late final Animation<double> _fadeAnimation;
   late final Animation<Offset> _rightSlideAnimation;
   late final Animation<Offset> _bottomSlideAnimation;
@@ -114,48 +113,10 @@ class _AppFilterSheetState extends State<AppFilterSheet>
     switch (widget.presentation) {
       case AppFilterPresentation.overlay:
         return false;
-
       case AppFilterPresentation.split:
-        // A split panel is intended for the desktop main layout. On tablets
-        // and phones it becomes a drawer, so it does not squeeze the content.
-        return screenWidth >= widget.desktopBreakpoint;
-
       case AppFilterPresentation.auto:
         return screenWidth >= widget.desktopBreakpoint;
     }
-  }
-
-  Widget _buildPanel() {
-    return Material(
-      color: Theme.of(context).colorScheme.surface,
-      elevation: 2,
-      child: Column(
-        children: [
-          if (widget.showHeader)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 12, 16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      widget.title,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: widget.onClose,
-                    icon: const Icon(Icons.close),
-                  ),
-                ],
-              ),
-            ),
-          if (widget.showHeader) const Divider(height: 1),
-          Expanded(
-            child: Padding(padding: widget.padding, child: widget.child),
-          ),
-        ],
-      ),
-    );
   }
 
   AppFilterSheetMode _resolveMode(double screenWidth) {
@@ -168,8 +129,105 @@ class _AppFilterSheetState extends State<AppFilterSheet>
         : AppFilterSheetMode.right;
   }
 
+  Color get _dividerColor =>
+      Theme.of(context).colorScheme.outlineVariant.withOpacity(0.65);
+
+  Widget _buildHeader() {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 18, 16, 16),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: colors.primary.withValues(alpha: 0.09),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(Icons.tune_rounded, size: 19, color: colors.primary),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  widget.title,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.2,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Refine your results',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Material(
+            color: colors.surfaceContainerHighest.withValues(alpha: 0.55),
+            borderRadius: BorderRadius.circular(10),
+            child: InkWell(
+              onTap: widget.onClose,
+              borderRadius: BorderRadius.circular(10),
+              child: const SizedBox(
+                width: 36,
+                height: 36,
+                child: Icon(Icons.close_rounded, size: 19),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPanel({bool useCard = false}) {
+    final theme = Theme.of(context);
+
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (widget.showHeader) ...[
+          _buildHeader(),
+          Divider(height: 1, thickness: 1, color: _dividerColor),
+        ],
+        Expanded(
+          child: Padding(padding: widget.padding, child: widget.child),
+        ),
+      ],
+    );
+
+    if (useCard) {
+      return Card(
+        margin: EdgeInsets.zero,
+        elevation: 0,
+        color: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(0),
+          side: BorderSide(
+            color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: content,
+      );
+    }
+
+    return Container(color: Colors.transparent, child: content);
+  }
+
   Widget _buildSplitLayout() {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(child: widget.mainContent),
         ClipRect(
@@ -185,10 +243,32 @@ class _AppFilterSheetState extends State<AppFilterSheet>
                 ),
               );
             },
-            child: _buildPanel(),
+            child: Padding(
+              padding: const EdgeInsets.only(left: 12),
+              child: _buildPanel(useCard: true),
+            ),
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildBackdrop() {
+    return Positioned.fill(
+      child: IgnorePointer(
+        ignoring: !widget.showBackdrop || !widget.open,
+        child: GestureDetector(
+          onTap: widget.onClose,
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, child) {
+              return ColoredBox(
+                color: Colors.black.withOpacity(0.22 * _controller.value),
+              );
+            },
+          ),
+        ),
+      ),
     );
   }
 
@@ -196,24 +276,7 @@ class _AppFilterSheetState extends State<AppFilterSheet>
     return Stack(
       children: [
         widget.mainContent,
-
-        Positioned.fill(
-          child: IgnorePointer(
-            ignoring: !widget.showBackdrop || !widget.open,
-            child: GestureDetector(
-              onTap: widget.onClose,
-              child: AnimatedBuilder(
-                animation: _controller,
-                builder: (context, child) {
-                  return ColoredBox(
-                    color: Colors.black.withOpacity(0.25 * _controller.value),
-                  );
-                },
-              ),
-            ),
-          ),
-        ),
-
+        _buildBackdrop(),
         Positioned.fill(
           child: Align(
             alignment: Alignment.centerRight,
@@ -221,7 +284,14 @@ class _AppFilterSheetState extends State<AppFilterSheet>
               ignoring: !widget.open,
               child: SlideTransition(
                 position: _rightSlideAnimation,
-                child: SizedBox(width: widget.width, child: _buildPanel()),
+                child: SizedBox(
+                  width: widget.width,
+                  child: Material(
+                    color: Theme.of(context).colorScheme.surface,
+                    elevation: 8,
+                    child: _buildPanel(),
+                  ),
+                ),
               ),
             ),
           ),
@@ -234,24 +304,7 @@ class _AppFilterSheetState extends State<AppFilterSheet>
     return Stack(
       children: [
         widget.mainContent,
-
-        Positioned.fill(
-          child: IgnorePointer(
-            ignoring: !widget.showBackdrop || !widget.open,
-            child: GestureDetector(
-              onTap: widget.onClose,
-              child: AnimatedBuilder(
-                animation: _controller,
-                builder: (context, child) {
-                  return ColoredBox(
-                    color: Colors.black.withOpacity(0.25 * _controller.value),
-                  );
-                },
-              ),
-            ),
-          ),
-        ),
-
+        _buildBackdrop(),
         Positioned(
           left: 0,
           right: 0,
@@ -262,7 +315,20 @@ class _AppFilterSheetState extends State<AppFilterSheet>
             ignoring: !widget.open,
             child: SlideTransition(
               position: _bottomSlideAnimation,
-              child: _buildPanel(),
+              child: Material(
+                color: Theme.of(context).colorScheme.surface,
+                elevation: 12,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(22),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: _buildPanel(
+                  // border: Border(
+                  //   left: BorderSide(color: _dividerColor),
+                  //   top: BorderSide(color: _dividerColor),
+                  // ),
+                ),
+              ),
             ),
           ),
         ),
@@ -275,9 +341,11 @@ class _AppFilterSheetState extends State<AppFilterSheet>
     return LayoutBuilder(
       builder: (context, constraints) {
         final screenWidth = constraints.maxWidth;
+
         if (_useSplit(screenWidth)) {
           return _buildSplitLayout();
         }
+
         final resolvedMode = _resolveMode(screenWidth);
 
         if (resolvedMode == AppFilterSheetMode.bottom) {

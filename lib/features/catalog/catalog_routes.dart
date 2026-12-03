@@ -10,6 +10,7 @@ import 'pages/application/application_view.dart';
 import 'pages/modules/catalog_module_details.dart';
 import 'pages/modules/catalog_modules.dart';
 import 'pages/category/category.dart';
+import 'pages/category/category_view.dart';
 
 class CatalogRoutes {
   CatalogRoutes._();
@@ -82,8 +83,8 @@ class CatalogRoutes {
       showInBottomBar: false,
     ),
     AppRouteDefinition(
-      name: 'category',
-      path: '/category',
+      name: 'catalog_category',
+      path: '/catalog-category',
       builder: (context, state) {
         context.read<CatalogBloc>().add(LoadCategories());
         return const CategoryPage();
@@ -95,6 +96,27 @@ class CatalogRoutes {
       icon: 0xf8e5,
       showInSidebar: true,
       showInRail: true,
+    ),
+    AppRouteDefinition(
+      name: 'catalog-categorydetail',
+      path: '/catalog-category/:category_id',
+      builder: (context, state) {
+        final categoryId = state.pathParameters['category_id']!;
+        final catalogBloc = context.read<CatalogBloc>();
+        if (catalogBloc.state.categories.isEmpty) {
+          catalogBloc.add(LoadCategories());
+        }
+        catalogBloc.add(SelectCategory(categoryId));
+        return CatalogCategoriesView(selectedCategoryId: categoryId);
+      },
+      parentName: 'catalog_category',
+      localizationKey: 'catalog_category_detail',
+      label: 'Catalog Details',
+      section: 'Catalog',
+      usesCatalogBloc: true,
+      showInSidebar: false,
+      showInRail: false,
+      showInBottomBar: false,
     ),
   ];
 }

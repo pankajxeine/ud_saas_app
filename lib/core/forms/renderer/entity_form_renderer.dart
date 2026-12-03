@@ -18,6 +18,7 @@ class EntityFormRenderer extends StatelessWidget {
     required this.form,
     required this.mode,
     required this.registry,
+    this.responseData,
     this.parentPath = '',
     this.showMissingControls = false,
   });
@@ -33,6 +34,8 @@ class EntityFormRenderer extends StatelessWidget {
 
   final EntityMode mode;
   final EntityFieldWidgetRegistry registry;
+
+  final Map<String, dynamic>? responseData;
 
   /// Used for readable diagnostics, e.g. ui.label or contacts.0.email.
   final String parentPath;
@@ -64,6 +67,7 @@ class EntityFormRenderer extends StatelessWidget {
         form: control,
         mode: mode,
         registry: registry,
+        responseData: responseData,
       );
     }
 
@@ -73,11 +77,16 @@ class EntityFormRenderer extends StatelessWidget {
         array: control,
         mode: mode,
         registry: registry,
+        responseData: responseData,
       );
     }
 
     if (mode == EntityMode.view) {
-      return FormMetaField(field: field, value: control.value);
+      return FormMetaField(
+        field: field,
+        value: control.value,
+        responseData: responseData,
+      );
     }
 
     return EntityFormFieldRenderer(
