@@ -1,6 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 
+import '../../api/api.dart';
+import '../../config/environment.dart';
+import '../../lookup/lookup_respository.dart';
 import '../models/entity_meta.dart';
 import '../models/field_meta.dart';
 
@@ -8,14 +11,28 @@ import '../widgets/input_text_field.dart';
 import '../widgets/input_boolean_field.dart';
 import '../widgets/input_select_field.dart';
 import '../widgets/input_multiselect_field.dart';
+import '../widgets/reference_field.dart';
+import '../widgets/reactive_field_layout.dart';
 
 import 'entity_field_widget_builder.dart';
 
 class EntityFieldWidgetRegistry {
-  EntityFieldWidgetRegistry({Map<String, EntityFieldWidgetBuilder>? builders})
-    : _builders = {..._defaultBuilders(), ...?builders};
+  EntityFieldWidgetRegistry({
+    Map<String, EntityFieldWidgetBuilder>? builders,
+    this.lookupRepository,
+  }) : _builders = {} {
+    _builders
+      ..addAll(_defaultBuilders())
+      ..addAll(builders ?? const {});
+  }
 
   final Map<String, EntityFieldWidgetBuilder> _builders;
+  final LookupRepository? lookupRepository;
+  LookupRepository? _resolvedLookupRepository;
+
+  LookupRepository get _referenceRepository =>
+      lookupRepository ??
+      (_resolvedLookupRepository ??= _createDefaultLookupRepository());
 
   Widget build({
     required BuildContext context,
@@ -93,6 +110,8 @@ class EntityFieldWidgetRegistry {
 
       case EntityFieldType.slider:
         return 'slider';
+      case EntityFieldType.reference:
+        return 'reference';
 
       case EntityFieldType.group:
       case EntityFieldType.array:
@@ -101,7 +120,7 @@ class EntityFieldWidgetRegistry {
     }
   }
 
-  static Map<String, EntityFieldWidgetBuilder> _defaultBuilders() {
+  Map<String, EntityFieldWidgetBuilder> _defaultBuilders() {
     return {
       'text': _textBuilder,
       'email': _textBuilder,
@@ -116,9 +135,7 @@ class EntityFieldWidgetRegistry {
       'checkbox': _booleanBuilder,
 
       'select': _selectBuilder,
-      // Reference fields use the same value/display control as a select.
-      // Applications can override this builder to attach a remote lookup.
-      'reference': _selectBuilder,
+      'reference': _referenceBuilder,
       'multiselect': _multiselectBuilder,
     };
   }
@@ -161,6 +178,123 @@ class EntityFieldWidgetRegistry {
     required EntityMode mode,
   }) {
     return AppMultiSelectField(field: field);
+  }
+
+  Widget _referenceBuilder({
+    required BuildContext context,
+    required FieldMeta<dynamic> field,
+    required FormGroup form,
+    required AbstractControl<dynamic> control,
+    required EntityMode mode,
+  }) {
+    final reference = field.reference;
+    if (reference == null) {
+      return Text('Reference configuration is missing for ${field.name}.');
+    }
+
+    return ReactiveFormField<dynamic, dynamic>(
+      formControlName: field.name,
+      builder: (state) => ReactiveFieldLayout(
+        field: field,
+        control: state.control,
+        child: ReferenceField(
+          schema: _referenceSchema(field),
+          repository: _referenceRepository,
+          form: form,
+          value: state.value,
+          enabled: state.control.enabled,
+          showLabel: false,
+          onChanged: state.didChange,
+        ),
+      ),
+    );
+  }
+
+  Map<String, dynamic> _referenceSchema(FieldMeta<dynamic> field) {
+    final reference = field.reference!;
+    final lookup = reference.lookup;
+
+    return {
+      'name': field.name,
+      'label': field.label,
+      'type': 'reference',
+      'validationRules': field.validationRules,
+      'reference': {
+        if (reference.table != null) 'table': reference.table,
+        if (reference.column != null) 'column': reference.column,
+        'lookup': {
+          'strategy': lookup.strategy,
+          'endpoint': lookup.endpoint,
+          'displayField': lookup.displayField,
+          'valueField': lookup.valueField,
+          'loadMode': lookup.loadMode,
+          'preload': lookup.preload,
+          'cache': lookup.cache,
+          'cacheDurationSeconds': lookup.cacheDurationSeconds,
+          'search': {
+            'enabled': lookup.search.enabled,
+            'queryParameter': lookup.search.queryParameter,
+            'minCharacters': lookup.search.minCharacters,
+            'pageSize': lookup.search.pageSize,
+          },
+          'ui': {
+            'widget': lookup.ui.widget,
+            'placeholder': lookup.ui.placeholder,
+            'loadingText': lookup.ui.loadingText,
+            'emptyText': lookup.ui.emptyText,
+            'allowClear': lookup.ui.allowClear,
+            'showDescription': lookup.ui.showDescription,
+          },
+          'queryParameters': lookup.queryParameters,
+          'dependsOn': lookup.dependsOn,
+          'filterParameters': lookup.filterParameters,
+          if (lookup.detailEndpoint != null)
+            'detailEndpoint': lookup.detailEndpoint,
+        },
+      },
+    };
+  }
+
+  LookupRepository _createDefaultLookupRepository() {
+    final api = RestApi(baseUrl: ProfileConstants.api.toString());
+    return LookupRepository(
+      fetcher: (endpoint, {query}) async {
+        final response = await api.requestWithResponse<dynamic>(
+          endpointPath: endpoint,
+          method: 'GET',
+          queryParams: query,
+        );
+        final responseData = _unwrapLookupResponse(response.data);
+        return ApiParser.parseList<Map<String, dynamic>>(
+          responseData,
+          (json) => Map<String, dynamic>.from(json),
+        );
+      },
+    );
+  }
+
+  dynamic _unwrapLookupResponse(dynamic response) {
+    if (response is! Map) return response;
+
+    final map = Map<String, dynamic>.from(response);
+    final status = map['status'];
+    if (status == false ||
+        (status is String &&
+            const {
+              'false',
+              'error',
+              'failed',
+            }.contains(status.toLowerCase()))) {
+      throw StateError(
+        map['message']?.toString() ??
+            map['error']?.toString() ??
+            'Reference lookup failed.',
+      );
+    }
+
+    if (map.containsKey('body')) return map['body'];
+    if (map.containsKey('data')) return map['data'];
+    return response;
   }
 }
 

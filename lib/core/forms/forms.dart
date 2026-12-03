@@ -43,6 +43,19 @@ IconData _sectionIcon(String? iconName) {
   };
 }
 
+class AppFormSubmitResult {
+  const AppFormSubmitResult({required this.isSuccess, required this.message});
+
+  const AppFormSubmitResult.success(String message)
+    : this(isSuccess: true, message: message);
+
+  const AppFormSubmitResult.failure(String message)
+    : this(isSuccess: false, message: message);
+
+  final bool isSuccess;
+  final String message;
+}
+
 class AppReactiveForm extends StatefulWidget {
   const AppReactiveForm({
     super.key,
@@ -52,8 +65,10 @@ class AppReactiveForm extends StatefulWidget {
     this.registry,
     this.customValidators,
     this.onSubmit,
+    this.onSubmitResult,
+    this.onCancel,
     this.showBorder = true,
-  });
+  }) : assert(onSubmit == null || onSubmitResult == null);
 
   final EntityMeta meta;
   final EntityMode mode;
@@ -64,7 +79,16 @@ class AppReactiveForm extends StatefulWidget {
   /// Registry for application-specific custom validators.
   final EntityCustomValidatorRegistry? customValidators;
 
+  /// Legacy submit handler for callbacks that don't return an API result.
   final Future<void> Function(Map<String, dynamic> data)? onSubmit;
+
+  /// Submit handler that returns the parent API's success state and message.
+  final Future<AppFormSubmitResult> Function(Map<String, dynamic> data)?
+  onSubmitResult;
+
+  /// Optional callback that adds a Cancel action to the form footer.
+  final VoidCallback? onCancel;
+
   final bool showBorder;
 
   @override
@@ -74,6 +98,8 @@ class AppReactiveForm extends StatefulWidget {
 class _EntityReactiveFormState extends State<AppReactiveForm> {
   late FormGroup _form;
   late EntityFieldWidgetRegistry _registry;
+  bool _isSubmitting = false;
+  AppFormSubmitResult? _submitResult;
 
   @override
   void initState() {
@@ -143,7 +169,7 @@ class _EntityReactiveFormState extends State<AppReactiveForm> {
   }
 
   Future<void> _submit() async {
-    if (widget.mode == EntityMode.view) return;
+    if (widget.mode == EntityMode.view || _isSubmitting) return;
 
     _form.markAllAsTouched();
     _form.updateValueAndValidity();
@@ -155,7 +181,28 @@ class _EntityReactiveFormState extends State<AppReactiveForm> {
 
     final data = Map<String, dynamic>.from(_form.value);
 
-    await widget.onSubmit?.call(data);
+    setState(() {
+      _isSubmitting = true;
+      _submitResult = null;
+    });
+
+    try {
+      final result = widget.onSubmitResult == null
+          ? null
+          : await widget.onSubmitResult!(data);
+      if (widget.onSubmitResult == null) {
+        await widget.onSubmit?.call(data);
+      }
+      if (!mounted) return;
+      setState(() => _submitResult = result);
+    } catch (error) {
+      if (!mounted) return;
+      setState(
+        () => _submitResult = AppFormSubmitResult.failure(error.toString()),
+      );
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
   }
 
   @override
@@ -171,17 +218,86 @@ class _EntityReactiveFormState extends State<AppReactiveForm> {
           EntityValidationSummary(fields: widget.meta.fields, form: _form),
 
           if (widget.mode != EntityMode.view) ...[
-            const SizedBox(height: 20),
-
-            ReactiveFormConsumer(
-              builder: (context, form, child) {
-                return FilledButton(
-                  onPressed: _submit,
-                  child: const Text('Save'),
-                );
-              },
-            ),
+            const SizedBox(height: 16),
+            _buildSubmitFooter(),
           ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSubmitFooter() {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final result = _submitResult;
+    final statusColor = result == null
+        ? null
+        : result.isSuccess
+        ? colors.primary
+        : colors.error;
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        border: Border.all(color: colors.outlineVariant),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: result == null || result.message.trim().isEmpty
+                ? const SizedBox.shrink()
+                : Semantics(
+                    liveRegion: true,
+                    child: Row(
+                      children: [
+                        Icon(
+                          result.isSuccess
+                              ? Icons.check_circle_outline
+                              : Icons.error_outline,
+                          size: 18,
+                          color: statusColor,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            result.message,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: statusColor,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+          ),
+          const SizedBox(width: 12),
+          if (widget.onCancel != null) ...[
+            TextButton(
+              onPressed: _isSubmitting ? null : widget.onCancel,
+              child: const Text('Cancel'),
+            ),
+            const SizedBox(width: 8),
+          ],
+          FilledButton.icon(
+            onPressed: _isSubmitting ? null : _submit,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, 40),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              visualDensity: VisualDensity.compact,
+            ),
+            icon: _isSubmitting
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.save_outlined, size: 18),
+            label: Text(_isSubmitting ? 'Saving' : 'Save'),
+          ),
         ],
       ),
     );

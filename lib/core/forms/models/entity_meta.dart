@@ -121,6 +121,37 @@ class EntityMeta {
     );
   }
 
+  /// Returns all reference fields in this entity,
+  /// including nested group fields.
+  List<FieldMeta<dynamic>> get referenceFields {
+    final result = <FieldMeta<dynamic>>[];
+
+    void collect(List<FieldMeta<dynamic>> source) {
+      for (final field in source) {
+        if (field.type == EntityFieldType.reference) {
+          result.add(field);
+        }
+
+        if (field.type == EntityFieldType.group) {
+          collect(field.fields);
+        }
+      }
+    }
+
+    collect(fields);
+
+    return result;
+  }
+
+  /// Returns reference fields configured for preloading.
+  List<FieldMeta<dynamic>> get preloadedReferenceFields {
+    return referenceFields
+        .where((field) {
+          return field.reference?.lookup.preload == true;
+        })
+        .toList(growable: false);
+  }
+
   AbstractControl<dynamic> _createControl(
     FieldMeta<dynamic> field,
     dynamic value, {
@@ -262,7 +293,12 @@ class EntityMeta {
           validators: validators,
         );
         break;
-
+      case EntityFieldType.reference:
+        control = FormControl<dynamic>(
+          value: normalizedValue,
+          validators: validators,
+        );
+        break;
       // These are already handled above.
       case EntityFieldType.group:
       case EntityFieldType.custom:
@@ -320,7 +356,8 @@ class EntityMeta {
       case EntityFieldType.phone:
       case EntityFieldType.textarea:
         return value.toString();
-
+      case EntityFieldType.reference:
+        return value;
       // ==========================================================
       // Select
       // Keep original value because select might use

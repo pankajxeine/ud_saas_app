@@ -57,7 +57,7 @@ class AddModulePage extends StatelessWidget {
     return AppReactiveForm(
       meta: _meta,
       initialData: const {'apiBasePath': '/new_module'},
-      onSubmit: (data) async {
+      onSubmitResult: (data) async {
         final code = _slug(data['moduleCode']?.toString() ?? 'new_module');
         final table = _slug(data['tableName']?.toString() ?? code);
         final module = MetaModule.empty(
@@ -78,16 +78,15 @@ class AddModulePage extends StatelessWidget {
         final result = await LocalMetadataRepository(
           baseUrl: ProfileConstants.api.toString(),
         ).createModule(module: module, schema: schema);
-        if (!context.mounted) return;
         if (!result.status || result.body?.moduleId.isNotEmpty != true) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(result.message)));
-          return;
+          return AppFormSubmitResult.failure(result.message);
         }
-        context.go(
-          ApplicationRoutesConstants.metadataModule(result.body!.moduleId),
-        );
+        if (context.mounted) {
+          context.go(
+            ApplicationRoutesConstants.metadataModule(result.body!.moduleId),
+          );
+        }
+        return AppFormSubmitResult.success(result.message);
       },
     );
   }

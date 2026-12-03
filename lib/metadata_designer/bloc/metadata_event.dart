@@ -487,6 +487,15 @@ class LoadMetadataModuleById extends MetadataEvent {
   List<Object?> get props => [forceRefresh];
 }
 
+class MetadataModuleUpdated extends MetadataEvent {
+  final MetaModule module;
+
+  const MetadataModuleUpdated(this.module);
+
+  @override
+  List<Object?> get props => [module];
+}
+
 class LoadMetadataModuleVersionById extends MetadataEvent {
   final String moduleId;
   final String versionId;

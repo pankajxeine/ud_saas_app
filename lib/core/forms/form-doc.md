@@ -491,6 +491,40 @@ The factory keeps form pages clean.
 
 Pages do not need to know which widget is used for each field.
 
+Reference fields are rendered by the default field registry. They store the
+selected `valueField` in the form value; remote search and dependent filters
+are configured under `reference.lookup`:
+
+```json
+{
+  "name": "account_id",
+  "label": "Account",
+  "type": "reference",
+  "reference": {
+    "table": "crm_account",
+    "column": "account_id",
+    "lookup": {
+      "strategy": "remote",
+      "endpoint": "/crm_account",
+      "displayField": "name",
+      "valueField": "account_id",
+      "loadMode": "search",
+      "cache": true,
+      "search": {
+        "enabled": true,
+        "queryParameter": "search",
+        "minCharacters": 2,
+        "pageSize": 20
+      },
+      "dependsOn": ["company_id"],
+      "filterParameters": {
+        "company_id": "company_id"
+      }
+    }
+  }
+}
+```
+
 ---
 
 # 10. EntityReactiveForm

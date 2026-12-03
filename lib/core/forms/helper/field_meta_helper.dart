@@ -57,7 +57,10 @@ FieldMeta<dynamic> fieldMetaFromJson(Map<String, dynamic> json) {
       final value = item['value'];
       if (type == 'required') validationRules['required'] = value != false;
       if (type == 'email') validationRules['email'] = value != false;
-      if (type == 'minLength' || type == 'maxLength' || type == 'min' || type == 'max') {
+      if (type == 'minLength' ||
+          type == 'maxLength' ||
+          type == 'min' ||
+          type == 'max') {
         validationRules[type!] = value;
       }
       if (type == 'pattern' && value != null) {
@@ -152,6 +155,12 @@ FieldMeta<dynamic> fieldMetaFromJson(Map<String, dynamic> json) {
     layout: layoutJson is Map
         ? FieldLayoutMeta.fromJson(Map<String, dynamic>.from(layoutJson))
         : const FieldLayoutMeta(),
+
+    reference: type == EntityFieldType.reference && json['reference'] is Map
+        ? ReferenceMeta.fromJson(
+            Map<String, dynamic>.from(json['reference'] as Map),
+          )
+        : null,
   );
 }
 
@@ -200,7 +209,9 @@ List<EntityFormSection> _schemaSections(Map<String, dynamic> schema) {
   if (layout is! Map || layout['sections'] is! List) return const [];
   return (layout['sections'] as List)
       .whereType<Map>()
-      .map((item) => EntityFormSection.fromJson(Map<String, dynamic>.from(item)))
+      .map(
+        (item) => EntityFormSection.fromJson(Map<String, dynamic>.from(item)),
+      )
       .toList();
 }
 
@@ -548,6 +559,8 @@ String _defaultWidgetForType(EntityFieldType type) {
 
     case EntityFieldType.array:
       return 'array';
+    case EntityFieldType.reference:
+      return 'reference';
 
     case EntityFieldType.custom:
       return 'custom';
@@ -611,6 +624,8 @@ dynamic _parseInitialValue(dynamic value, EntityFieldType type) {
       return value is List ? List<dynamic>.from(value) : <dynamic>[];
 
     case EntityFieldType.custom:
+      return value;
+    case EntityFieldType.reference:
       return value;
   }
 }

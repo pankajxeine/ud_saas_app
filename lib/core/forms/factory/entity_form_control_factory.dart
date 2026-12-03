@@ -193,7 +193,8 @@ class EntityFormControlFactory {
           validators: validators,
           asyncValidators: asyncValidators,
         );
-
+      case EntityFieldType.reference:
+        return FormControl<dynamic>(value: normalized, validators: validators);
       // Number.
       case EntityFieldType.number:
       case EntityFieldType.currency:
@@ -299,7 +300,8 @@ class EntityFormControlFactory {
           return value.map((item) => item.toString()).toList();
         }
         return <String>[];
-
+      case EntityFieldType.reference:
+        return value;
       case EntityFieldType.date:
       case EntityFieldType.time:
         if (value is DateTime) return value;

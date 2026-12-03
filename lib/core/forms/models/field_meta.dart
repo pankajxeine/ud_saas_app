@@ -19,6 +19,7 @@ enum EntityFieldType {
   group,
   array,
   custom,
+  reference,
 }
 
 /// Select option with separate display label and API value.
@@ -163,6 +164,9 @@ class FieldMeta<T> {
     this.enabledWhen,
     this.itemMeta,
     this.section,
+
+    // New reference configuration
+    this.reference,
   });
 
   final String name;
@@ -184,7 +188,6 @@ class FieldMeta<T> {
 
   final FieldLayoutMeta layout;
 
-  /// Child fields for nested FormGroup.
   final List<FieldMeta<dynamic>> fields;
   final FieldMeta<dynamic>? itemMeta;
   final Map<String, dynamic> features;
@@ -194,6 +197,9 @@ class FieldMeta<T> {
 
   final String? section;
 
+  // Reference field configuration
+  final ReferenceMeta? reference;
+
   bool get isRequired => validationRules['required'] == true;
 
   bool get isGroup => type == EntityFieldType.group;
@@ -202,6 +208,8 @@ class FieldMeta<T> {
 
   bool get isBoolean => type == EntityFieldType.boolean;
 
+  bool get isReference => type == EntityFieldType.reference;
+
   bool get isContainer => isGroup || isArray;
 
   bool get hasItemMeta => itemMeta != null;
@@ -209,4 +217,183 @@ class FieldMeta<T> {
   bool isVisible(FormGroup form) => visibleWhen?.evaluate(form) ?? true;
 
   bool isEnabled(FormGroup form) => enabledWhen?.evaluate(form) ?? true;
+}
+
+/// Configuration for a reference field.
+///
+/// Example:
+/// "reference": {
+///   "table": "crm_account",
+///   "column": "account_id",
+///   "lookup": {
+///     "strategy": "remote",
+///     "endpoint": "/crm_account",
+///     "displayField": "name",
+///     "valueField": "account_id"
+///   }
+/// }
+class ReferenceMeta {
+  const ReferenceMeta({this.table, this.column, required this.lookup});
+
+  final String? table;
+
+  /// Database/API column that stores the selected reference ID.
+  final String? column;
+
+  final ReferenceLookupMeta lookup;
+
+  factory ReferenceMeta.fromJson(Map<String, dynamic> json) {
+    return ReferenceMeta(
+      table: json['table']?.toString(),
+      column: json['column']?.toString(),
+      lookup: ReferenceLookupMeta.fromJson(
+        Map<String, dynamic>.from(json['lookup'] ?? {}),
+      ),
+    );
+  }
+}
+
+/// Lookup configuration for a reference field.
+class ReferenceLookupMeta {
+  const ReferenceLookupMeta({
+    this.strategy = 'remote',
+    required this.endpoint,
+    this.displayField = 'name',
+    this.valueField = 'id',
+    this.loadMode = 'all',
+    this.preload = false,
+    this.cache = true,
+    this.cacheDurationSeconds = 1800,
+    this.search = const ReferenceSearchMeta(),
+    this.ui = const ReferenceUiMeta(),
+    this.queryParameters = const {},
+    this.dependsOn = const [],
+    this.filterParameters = const {},
+    this.detailEndpoint,
+  });
+
+  /// remote, local, static
+  final String strategy;
+
+  final String endpoint;
+
+  /// Field displayed in autocomplete.
+  final String displayField;
+
+  /// Field stored in the FormControl.
+  final String valueField;
+
+  /// all or search
+  final String loadMode;
+
+  /// Load lookup when the form initializes.
+  final bool preload;
+
+  /// Use shared LookupRepository cache.
+  final bool cache;
+
+  final int cacheDurationSeconds;
+
+  final ReferenceSearchMeta search;
+
+  final ReferenceUiMeta ui;
+
+  /// Additional fixed API query parameters.
+  final Map<String, dynamic> queryParameters;
+
+  /// Form controls that must have values before lookup requests are made.
+  final List<String> dependsOn;
+
+  /// Maps endpoint query parameter names to form control paths.
+  final Map<String, String> filterParameters;
+
+  /// Optional endpoint for resolving an existing selected ID.
+  /// Example: /crm_account/{id}
+  final String? detailEndpoint;
+
+  factory ReferenceLookupMeta.fromJson(Map<String, dynamic> json) {
+    return ReferenceLookupMeta(
+      strategy: json['strategy']?.toString() ?? 'remote',
+      endpoint: json['endpoint']?.toString() ?? '',
+      displayField: json['displayField']?.toString() ?? 'name',
+      valueField: json['valueField']?.toString() ?? 'id',
+      loadMode: json['loadMode']?.toString() ?? 'all',
+      preload: json['preload'] == true,
+      cache: json['cache'] != false,
+      cacheDurationSeconds:
+          (json['cacheDurationSeconds'] as num?)?.toInt() ?? 1800,
+      search: ReferenceSearchMeta.fromJson(
+        Map<String, dynamic>.from(json['search'] ?? {}),
+      ),
+      ui: ReferenceUiMeta.fromJson(Map<String, dynamic>.from(json['ui'] ?? {})),
+      queryParameters: json['queryParameters'] is Map
+          ? Map<String, dynamic>.from(json['queryParameters'])
+          : const {},
+      dependsOn: json['dependsOn'] is List
+          ? (json['dependsOn'] as List)
+                .map((item) => item.toString())
+                .toList(growable: false)
+          : const [],
+      filterParameters: json['filterParameters'] is Map
+          ? (json['filterParameters'] as Map).map(
+              (key, value) => MapEntry(key.toString(), value.toString()),
+            )
+          : const {},
+      detailEndpoint: json['detailEndpoint']?.toString(),
+    );
+  }
+}
+
+/// Remote search configuration.
+class ReferenceSearchMeta {
+  const ReferenceSearchMeta({
+    this.enabled = false,
+    this.queryParameter = 'search',
+    this.minCharacters = 2,
+    this.pageSize = 20,
+  });
+
+  final bool enabled;
+  final String queryParameter;
+  final int minCharacters;
+  final int pageSize;
+
+  factory ReferenceSearchMeta.fromJson(Map<String, dynamic> json) {
+    return ReferenceSearchMeta(
+      enabled: json['enabled'] == true,
+      queryParameter: json['queryParameter']?.toString() ?? 'search',
+      minCharacters: (json['minCharacters'] as num?)?.toInt() ?? 2,
+      pageSize: (json['pageSize'] as num?)?.toInt() ?? 20,
+    );
+  }
+}
+
+/// Reference autocomplete UI configuration.
+class ReferenceUiMeta {
+  const ReferenceUiMeta({
+    this.widget = 'autocomplete',
+    this.placeholder,
+    this.loadingText = 'Loading...',
+    this.emptyText = 'No records found',
+    this.allowClear = true,
+    this.showDescription = false,
+  });
+
+  final String widget;
+  final String? placeholder;
+  final String loadingText;
+  final String emptyText;
+  final bool allowClear;
+  final bool showDescription;
+
+  factory ReferenceUiMeta.fromJson(Map<String, dynamic> json) {
+    return ReferenceUiMeta(
+      widget: json['widget']?.toString() ?? 'autocomplete',
+      placeholder: json['placeholder']?.toString(),
+      loadingText: json['loadingText']?.toString() ?? 'Loading...',
+      emptyText: json['emptyText']?.toString() ?? 'No records found',
+      allowClear: json['allowClear'] != false,
+      showDescription: json['showDescription'] == true,
+    );
+  }
 }

@@ -45,6 +45,7 @@ class MetadataBloc extends Bloc<MetadataEvent, MetadataState> {
 
     // Module
     on<LoadMetadataModuleById>(_onLoadMetadataModuleById);
+    on<MetadataModuleUpdated>(_onMetadataModuleUpdated);
     on<LoadMetadataModuleVersionById>(_onLoadMetadataModuleVersionById);
 
     on<BackToEntitySelection>(_onBackToEntitySelection);
@@ -527,6 +528,19 @@ class MetadataBloc extends Bloc<MetadataEvent, MetadataState> {
     } catch (e) {
       emit(state.copyWith(isLoadingModules: false, loadError: e.toString()));
     }
+  }
+
+  void _onMetadataModuleUpdated(
+    MetadataModuleUpdated event,
+    Emitter<MetadataState> emit,
+  ) {
+    final allMetadata = List<MetaModule>.from(state.allMetadata);
+    final moduleIndex = allMetadata.indexWhere(
+      (module) => module.moduleId == event.module.moduleId,
+    );
+    if (moduleIndex >= 0) allMetadata[moduleIndex] = event.module;
+
+    emit(state.copyWith(module: event.module, allMetadata: allMetadata));
   }
 
   Future<void> _onLoadMetadataModuleVersionById(

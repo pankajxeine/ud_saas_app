@@ -86,7 +86,7 @@ class _ModuleVersionForm extends StatelessWidget {
         'table': module.tableName,
         'primaryKey': 'id',
       },
-      onSubmit: (data) async {
+      onSubmitResult: (data) async {
         final schema = MetadataSchema.empty(
           entity: data['entity']?.toString() ?? module.moduleCode,
           title: data['title']?.toString() ?? module.moduleName,
@@ -103,20 +103,19 @@ class _ModuleVersionForm extends StatelessWidget {
                 publicationStatus: 'draft',
               ),
             );
-        if (!context.mounted) return;
         if (!result.status || result.body?.moduleVersionId == null) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(result.message)));
-          return;
+          return AppFormSubmitResult.failure(result.message);
         }
         final version = result.body;
-        context.go(
-          ApplicationRoutesConstants.metadataVersion(
-            module.moduleId,
-            version!.moduleVersionId!,
-          ),
-        );
+        if (context.mounted) {
+          context.go(
+            ApplicationRoutesConstants.metadataVersion(
+              module.moduleId,
+              version!.moduleVersionId!,
+            ),
+          );
+        }
+        return AppFormSubmitResult.success(result.message);
       },
     );
   }

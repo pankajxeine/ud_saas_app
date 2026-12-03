@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:ud_sass_app/core/config/environment.dart';
+import 'package:ud_sass_app/core/forms/forms.dart';
 import 'package:ud_sass_app/core/widgets/components/page_header.dart';
 import 'package:ud_sass_app/core/widgets/components/status_badge.dart';
 import 'package:ud_sass_app/core/widgets/components/loading.dart';
@@ -19,6 +20,40 @@ import '../models/metadata_module.dart';
 import '../models/metadata_module_version.dart';
 
 import 'components/module_version_card.dart';
+
+const _moduleFormSchema = <String, dynamic>{
+  'entityName': 'Module',
+  'fields': [
+    {
+      'name': 'moduleCode',
+      'label': 'Module code',
+      'type': 'text',
+      'validationRules': {'required': true},
+    },
+    {
+      'name': 'moduleName',
+      'label': 'Module name',
+      'type': 'text',
+      'validationRules': {'required': true},
+    },
+    {
+      'name': 'schemaName',
+      'label': 'Database schema',
+      'type': 'text',
+      'validationRules': {'required': true},
+    },
+    {
+      'name': 'tableName',
+      'label': 'Database table',
+      'type': 'text',
+      'validationRules': {'required': true},
+    },
+    {'name': 'apiBasePath', 'label': 'API base path', 'type': 'text'},
+    {'name': 'description', 'label': 'Description', 'type': 'textarea'},
+    {'name': 'icon', 'label': 'Icon', 'type': 'text'},
+    {'name': 'isActive', 'label': 'Active', 'type': 'boolean'},
+  ],
+};
 
 class MetadataModule extends StatelessWidget {
   const MetadataModule({super.key, required this.moduleId});
@@ -117,15 +152,53 @@ class MetadataModule extends StatelessWidget {
                                       : 'v${module.currentVersion}',
                                 ),
                               ],
-                              actions: [
-                                OutlinedButton.icon(
-                                  onPressed: () {
-                                    // Open application edit page.
-                                  },
-                                  icon: const Icon(Icons.edit_outlined),
-                                  label: const Text('Edit'),
-                                ),
-                              ],
+                              formSchema: _moduleFormSchema,
+                              initialData: {
+                                'moduleCode': module.moduleCode,
+                                'moduleName': module.moduleName,
+                                'schemaName': module.schemaName,
+                                'tableName': module.tableName,
+                                'apiBasePath': module.apiBasePath,
+                                'description': module.description,
+                                'icon': module.icon,
+                                'isActive': module.isActive,
+                              },
+                              onSubmit: (data) async {
+                                final updatedModule = MetaModule.fromJson({
+                                  ...module.toJson(),
+                                  'module_code':
+                                      data['moduleCode'] ?? module.moduleCode,
+                                  'module_name':
+                                      data['moduleName'] ?? module.moduleName,
+                                  'schema_name':
+                                      data['schemaName'] ?? module.schemaName,
+                                  'table_name':
+                                      data['tableName'] ?? module.tableName,
+                                  'api_base_path':
+                                      data['apiBasePath'] ?? module.apiBasePath,
+                                  'description':
+                                      data['description'] ?? module.description,
+                                  'icon': data['icon'] ?? module.icon,
+                                  'is_active': data['isActive'] == true,
+                                });
+                                final result = await context
+                                    .read<MetadataBloc>()
+                                    .repository
+                                    .updateModule(updatedModule);
+                                if (!result.status || result.body == null) {
+                                  return AppFormSubmitResult.failure(
+                                    result.message,
+                                  );
+                                }
+                                if (context.mounted) {
+                                  context.read<MetadataBloc>().add(
+                                    MetadataModuleUpdated(result.body!),
+                                  );
+                                }
+                                return AppFormSubmitResult.success(
+                                  result.message,
+                                );
+                              },
                             ),
                             const SizedBox(height: 24),
                             _ModuleVersionsSection(module: module),

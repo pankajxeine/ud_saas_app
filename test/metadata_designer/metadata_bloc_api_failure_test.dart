@@ -22,6 +22,22 @@ void main() {
     expect(state.isLoadingModules, isFalse);
     expect(state.loadError, 'Metadata service unavailable');
   });
+
+  test('updates the loaded module after a successful module edit', () async {
+    final bloc = MetadataBloc(repository: _FailingMetadataRepository());
+    addTearDown(bloc.close);
+    final module = MetaModule.empty(
+      moduleId: 'module-1',
+      moduleName: 'Updated module',
+    );
+    final updatedState = bloc.stream.firstWhere(
+      (state) => state.module?.moduleId == module.moduleId,
+    );
+
+    bloc.add(MetadataModuleUpdated(module));
+
+    expect((await updatedState).module, module);
+  });
 }
 
 class _FailingMetadataRepository implements MetadataRepository {

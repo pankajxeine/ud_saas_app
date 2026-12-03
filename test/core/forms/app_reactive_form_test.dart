@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ud_sass_app/core/forms/forms.dart';
@@ -54,6 +56,61 @@ void main() {
         BorderStyle.none,
       ),
     );
+  });
+
+  testWidgets('save action is compact and shows loading then API success', (
+    tester,
+  ) async {
+    final resultCompleter = Completer<AppFormSubmitResult>();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AppReactiveForm(
+            meta: formMeta,
+            onSubmitResult: (_) => resultCompleter.future,
+          ),
+        ),
+      ),
+    );
+
+    final saveButton = find.byType(FilledButton);
+    expect(tester.getSize(saveButton).width, lessThan(400));
+
+    await tester.tap(find.text('Save'));
+    await tester.pump();
+
+    expect(find.text('Saving'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    resultCompleter.complete(
+      const AppFormSubmitResult.success('Saved by the API'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Saved by the API'), findsOneWidget);
+    expect(find.text('Save'), findsOneWidget);
+  });
+
+  testWidgets('form shows API failure message in the action footer', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AppReactiveForm(
+            meta: formMeta,
+            onSubmitResult: (_) async =>
+                const AppFormSubmitResult.failure('The API rejected this save'),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('The API rejected this save'), findsOneWidget);
+    expect(find.byIcon(Icons.error_outline), findsOneWidget);
   });
 }
 
