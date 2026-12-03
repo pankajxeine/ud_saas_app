@@ -110,10 +110,8 @@ class _AppRootState extends State<AppRoot> {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       title: 'UD SaaS',
-      // theme: settings.lightTheme,
-      // darkTheme: settings.darkTheme,
-      theme: AppTheme.lightMaterialFor(seedColor: settings.seedColor),
-      darkTheme: AppTheme.darkMaterialFor(seedColor: settings.seedColor),
+      theme: settings.lightTheme,
+      darkTheme: settings.darkTheme,
       themeMode: AppTheme.materialMode(settings.themeMode),
       routerConfig: router,
       localizationsDelegates: const [

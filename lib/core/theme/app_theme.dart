@@ -9,6 +9,18 @@ import 'app_theme_palette.dart';
 /// instead of defining their own spacing, radii, or colors.
 
 abstract final class AppTheme {
+  static const material.Color _shellSeedColor = material.Color(0xFF525252);
+  static final material.ColorScheme _lightShellColorScheme =
+      material.ColorScheme.fromSeed(
+        seedColor: _shellSeedColor,
+        brightness: material.Brightness.light,
+      );
+  static final material.ColorScheme _darkShellColorScheme =
+      material.ColorScheme.fromSeed(
+        seedColor: _shellSeedColor,
+        brightness: material.Brightness.dark,
+      );
+
   static const double radiusSmall = 8;
   static const double radiusMedium = 12;
   static const double radiusLarge = 18;
@@ -23,6 +35,14 @@ abstract final class AppTheme {
   static const Duration motionFast = Duration(milliseconds: 150);
   static const Duration motionNormal = Duration(milliseconds: 220);
   static const Duration motionSlow = Duration(milliseconds: 360);
+
+  static material.ColorScheme shellColorScheme(
+    material.Brightness brightness,
+  ) {
+    return brightness == material.Brightness.dark
+        ? _darkShellColorScheme
+        : _lightShellColorScheme;
+  }
 
   static material.IconButtonThemeData iconButtonTheme(
     material.ColorScheme scheme,

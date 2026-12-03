@@ -88,6 +88,7 @@ class EntitySelectionList<T> extends StatefulWidget {
 class _EntitySelectionListState<T> extends State<EntitySelectionList<T>> {
   late final TextEditingController _searchController;
   late String _searchQuery;
+  Object? _hoveredKey;
 
   List<T> get _filteredItems {
     final query = _searchQuery.trim().toLowerCase();
@@ -185,20 +186,23 @@ class _EntitySelectionListState<T> extends State<EntitySelectionList<T>> {
         // if (widget.showHeader || widget.showSearch)
         //   Divider(height: 1, color: theme.colorScheme.outlineVariant),
         Expanded(
-          child: EntityListContent<T>(
-            items: filteredItems,
-            isEmpty: filteredItems.isEmpty,
-            loading: widget.loading,
-            error: widget.error,
-            onRetry: widget.onRetry,
-            emptyTitle: widget.emptyTitle,
-            emptyMessage: widget.emptyMessage,
-            isGridView: false,
-            showGrid: false,
-            listItemSpacing: widget.itemSpacing,
-            itemBuilder: (context, item, index) {
-              return _buildSelectionItem(context, item);
-            },
+          child: Padding(
+            padding: widget.padding,
+            child: EntityListContent<T>(
+              items: filteredItems,
+              isEmpty: filteredItems.isEmpty,
+              loading: widget.loading,
+              error: widget.error,
+              onRetry: widget.onRetry,
+              emptyTitle: widget.emptyTitle,
+              emptyMessage: widget.emptyMessage,
+              isGridView: false,
+              showGrid: false,
+              listItemSpacing: widget.itemSpacing,
+              itemBuilder: (context, item, index) {
+                return _buildSelectionItem(context, item);
+              },
+            ),
           ),
         ),
       ],
@@ -207,32 +211,52 @@ class _EntitySelectionListState<T> extends State<EntitySelectionList<T>> {
 
   Widget _buildSelectionItem(BuildContext context, T item) {
     final theme = Theme.of(context);
+    final key = widget.keyBuilder(item);
 
-    final isSelected = widget.keyBuilder(item) == widget.selectedKey;
+    final isSelected = key == widget.selectedKey;
+    final isHovered = key == _hoveredKey;
+    final isEmphasized = isSelected || isHovered;
+    final primary = theme.colorScheme.primary;
 
     final card =
         widget.customItemBuilder?.call(context, item) ??
-        _buildDefaultCard(context, item, isSelected);
+        _buildDefaultCard(
+          context,
+          item,
+          isSelected,
+          isEmphasized: isEmphasized,
+        );
 
     return Material(
       color: Colors.transparent,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
+        onHover: (hovering) {
+          if (hovering && _hoveredKey != key) {
+            setState(() => _hoveredKey = key);
+          } else if (!hovering && _hoveredKey == key) {
+            setState(() => _hoveredKey = null);
+          }
+        },
         onTap: () => widget.onSelected(item),
         borderRadius: BorderRadius.circular(12),
+        hoverColor: Colors.transparent,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
           curve: Curves.easeInOut,
           decoration: BoxDecoration(
             color: isSelected
                 ? widget.selectedBackgroundColor ??
-                      theme.colorScheme.primaryContainer.withValues(alpha: 0.45)
+                      primary.withValues(alpha: 0.10)
+                : isHovered
+                ? primary.withValues(alpha: 0.06)
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: isSelected
-                  ? widget.selectedBorderColor ??
-                        theme.colorScheme.primary.withValues(alpha: 0.5)
+                  ? widget.selectedBorderColor ?? primary
+                  : isHovered
+                  ? primary
                   : Colors.transparent,
               width: 1,
             ),
@@ -246,10 +270,17 @@ class _EntitySelectionListState<T> extends State<EntitySelectionList<T>> {
     );
   }
 
-  Widget _buildDefaultCard(BuildContext context, T item, bool isSelected) {
+  Widget _buildDefaultCard(
+    BuildContext context,
+    T item,
+    bool isSelected, {
+    required bool isEmphasized,
+  }) {
     return EntityCard<T>(
       item: item,
       title: widget.titleBuilder(item),
+      titleColor: isEmphasized ? Theme.of(context).colorScheme.primary : null,
+      titleFontWeight: isEmphasized ? FontWeight.w700 : null,
       subtitle: widget.subtitleBuilder?.call(item),
       description: widget.descriptionBuilder?.call(item),
       icon: widget.iconBuilder?.call(item) ?? Icons.widgets_outlined,

@@ -405,7 +405,7 @@ class MetadataBloc extends Bloc<MetadataEvent, MetadataState> {
         ? await repository.createModuleVersion(metadata)
         : await repository.updateModuleVersion(metadata);
 
-    if (result.body != null) {
+    if (result.status && result.body != null) {
       emit(
         state.copyWith(
           metadata: result.body,
@@ -415,12 +415,7 @@ class MetadataBloc extends Bloc<MetadataEvent, MetadataState> {
         ),
       );
     } else {
-      emit(
-        state.copyWith(
-          isSaving: false,
-          errors: [result.message ?? 'Unable to save metadata version.'],
-        ),
-      );
+      emit(state.copyWith(isSaving: false, errors: [result.message]));
     }
   }
 
@@ -462,12 +457,21 @@ class MetadataBloc extends Bloc<MetadataEvent, MetadataState> {
         'LoadMetadataModules Rest call success repository.fetchAllMetadata',
       );
 
+      if (!result.status || result.body == null) {
+        emit(
+          state.copyWith(isLoadingModules: false, loadError: result.message),
+        );
+        return;
+      }
+
       emit(
         state.copyWith(
-          allMetadata: result.body ?? [],
+          allMetadata: result.body!,
           isLoadingModules: false,
+          hasLoadedModules: true,
           selectedEntity: null,
           isEditorOpen: false,
+          clearLoadError: true,
         ),
       );
     } catch (e) {
@@ -500,12 +504,24 @@ class MetadataBloc extends Bloc<MetadataEvent, MetadataState> {
         'LoadMetadataModules Rest call success repository.fetchMetadataModuleById',
       );
 
+      if (!result.status || result.body == null) {
+        emit(
+          state.copyWith(
+            isLoadingModules: false,
+            loadError: result.message,
+            clearSelectedMetaVersion: true,
+          ),
+        );
+        return;
+      }
+
       emit(
         state.copyWith(
           module: result.body,
           isLoadingModules: false,
           selectedEntity: null,
           isEditorOpen: false,
+          clearLoadError: true,
         ),
       );
     } catch (e) {
@@ -543,12 +559,24 @@ class MetadataBloc extends Bloc<MetadataEvent, MetadataState> {
         'LoadMetadataModules Rest call success repository.fetchAllMetadata',
       );
 
+      if (!result.status || result.body == null) {
+        emit(
+          state.copyWith(
+            isLoadingModules: false,
+            loadError: result.message,
+            clearMetadata: true,
+          ),
+        );
+        return;
+      }
+
       emit(
         state.copyWith(
           metadata: result.body,
           isLoadingModules: false,
           selectedEntity: null,
           isEditorOpen: false,
+          clearLoadError: true,
         ),
       );
     } catch (e) {
@@ -593,12 +621,22 @@ class MetadataBloc extends Bloc<MetadataEvent, MetadataState> {
 
       final savedMetadata = await repository.createMetadata(defaultMetadata);
 
+      if (!savedMetadata.status || savedMetadata.body == null) {
+        emit(
+          state.copyWith(
+            isCreatingMetadata: false,
+            loadError: savedMetadata.message,
+          ),
+        );
+        return;
+      }
+
       // final updatedModules = [...state.allMetadata, savedMetadata.body ?? {}];
 
       emit(
         state.copyWith(
           metadata: deepCopyModel(
-            savedMetadata.body ?? {},
+            savedMetadata.body!,
             MetaModuleVersion.fromJson,
           ),
           // allMetadata: updatedModules,

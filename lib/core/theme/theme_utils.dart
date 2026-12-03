@@ -22,7 +22,6 @@ const kPrefsSurfaceBlur = 'surfaceBlur';
 const kPrefsDensityBaseContainerPadding = 'density.baseContainerPadding';
 const kPrefsDensityBaseGap = 'density.baseGap';
 const kPrefsDensityBaseContentPadding = 'density.baseContentPadding';
-const kPrefsLayoutAppBar = 'layout.appBarLayout';
 const kPrefsLayoutShowAppBar = 'layout.showAppBar';
 const kPrefsLayoutShowSidebar = 'layout.showSidebar';
 const kPrefsLayoutShowNavigationRail = 'layout.showNavigationRail';
@@ -89,7 +88,7 @@ Future<LayoutSettings> loadSettings(SharedPreferences preferences) async {
 }
 
 AppLayoutConfig? _layoutConfig(SharedPreferences preferences) {
-  final hasSavedLayout = preferences.containsKey(kPrefsLayoutAppBar) ||
+  final hasSavedLayout =
       preferences.containsKey(kPrefsLayoutShowAppBar) ||
       preferences.containsKey(kPrefsLayoutShowSidebar) ||
       preferences.containsKey(kPrefsLayoutShowNavigationRail) ||
@@ -99,15 +98,7 @@ AppLayoutConfig? _layoutConfig(SharedPreferences preferences) {
 
   if (!hasSavedLayout) return null;
 
-  final appBarLayout = switch (
-    preferences.getString(kPrefsLayoutAppBar) ?? 'fullWidth'
-  ) {
-    'contentOnly' => AppBarLayout.contentOnly,
-    _ => AppBarLayout.fullWidth,
-  };
-
   return AppLayoutConfig(
-    appBarLayout: appBarLayout,
     showAppBar: preferences.getBool(kPrefsLayoutShowAppBar) ?? true,
     showSidebar: preferences.getBool(kPrefsLayoutShowSidebar) ?? true,
     showNavigationRail:

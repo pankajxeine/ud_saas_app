@@ -1,11 +1,14 @@
-import 'dart:collection';
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../navigation/app_route_registry.dart';
-import '../../navigation/app_route_definition.dart';
 import '../../theme/app_theme.dart';
+import '../../navigation/app_route_definition.dart';
+import '../../navigation/app_route_registry.dart';
+
+IconData _iconFromRoute(int codePoint) {
+  // ignore: non_const_argument_for_const_parameter
+  return IconData(codePoint, fontFamily: 'MaterialIcons');
+}
 
 class AppNavDrawer extends StatelessWidget {
   const AppNavDrawer({super.key, this.routes = const []});
@@ -19,9 +22,7 @@ class AppNavDrawer extends StatelessWidget {
         child: AppSidebar(
           routesList: routes,
           currentRoute: GoRouterState.of(context).uri.path,
-          onNavigate: () {
-            Navigator.of(context).pop();
-          },
+          onNavigate: (_) => Navigator.of(context).pop(),
         ),
       ),
     );
@@ -36,174 +37,265 @@ class AppSidebar extends StatelessWidget {
     this.currentRoute = '/',
     this.onNavigate,
     this.onToggle,
+    this.footer,
+    this.logo,
+    this.appName = 'UD Workspace',
+    this.workspaceName = 'My Workspace',
   });
 
   final bool collapsed;
   final String currentRoute;
-  final VoidCallback? onNavigate;
+  final ValueChanged<String>? onNavigate;
   final VoidCallback? onToggle;
   final List<AppRouteDefinition> routesList;
+  final Widget? footer;
+  final Widget? logo;
+  final String appName;
+  final String workspaceName;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final routes = AppRouteRegistry.sidebarRoutes(routesList);
+    final shellColors = AppTheme.shellColorScheme(theme.brightness);
+    final routes = AppRouteRegistry.sidebarRoutes(routesList)
+        .where(
+          (route) => !route.path.split('/').any((part) => part.startsWith(':')),
+        )
+        .toList();
     final groupedRoutes = _groupRoutes(routes);
 
-    return Material(
-      color: theme.colorScheme.surface,
-      child: Container(
-        width: collapsed ? 72 : 256,
-        child: Column(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeInOut,
+      width: collapsed ? 76 : 258,
+      decoration: BoxDecoration(
+        color: shellColors.surface,
+        border: Border(
+          right: BorderSide(color: shellColors.outlineVariant),
+        ),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final compact = collapsed || constraints.maxWidth < 220;
+
+          return Column(
+            children: [
+              _buildHeader(context, compact),
+              const SizedBox(height: 12),
+              if (!compact) _buildWorkspace(context),
+              Expanded(
+                child: routes.isEmpty
+                    ? _buildEmptyState(context, compact)
+                    : ListView(
+                        padding: const EdgeInsets.fromLTRB(10, 12, 10, 12),
+                        children: [
+                          for (final entry in groupedRoutes.entries) ...[
+                            if (!compact &&
+                                entry.key != null &&
+                                entry.key!.isNotEmpty)
+                              _buildSectionTitle(context, entry.key!),
+                            for (final route in entry.value)
+                              _buildRouteItem(context, route, compact: compact),
+                            const SizedBox(height: 12),
+                          ],
+                        ],
+                      ),
+              ),
+              if (footer != null)
+                _buildCustomFooter()
+              else
+                _buildDefaultFooter(context, compact: compact),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Map<String?, List<AppRouteDefinition>> _groupRoutes(
+    List<AppRouteDefinition> routes,
+  ) {
+    final grouped = <String?, List<AppRouteDefinition>>{};
+
+    for (final route in routes) {
+      grouped.putIfAbsent(route.section, () => []);
+      grouped[route.section]!.add(route);
+    }
+
+    return grouped;
+  }
+
+  Widget _buildHeader(BuildContext context, bool compact) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final shellColors = AppTheme.shellColorScheme(theme.brightness);
+
+    return SizedBox(
+      height: 70,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 12),
+        child: Row(
           children: [
-            // _buildHeader(context),
-            // const Divider(height: 1),
-            Expanded(
-              child: routes.isEmpty
-                  ? _buildEmptyState(context)
-                  : ListView(
-                      children: [
-                        for (final entry in groupedRoutes.entries)
-                          _buildSection(context, entry.key, entry.value),
-                      ],
+            SizedBox(
+              height: compact ? 28 : 40,
+              width: compact ? 28 : 40,
+              child:
+                  logo ??
+                  Container(
+                    decoration: BoxDecoration(
+                      color: colors.primary,
+                      borderRadius: BorderRadius.circular(12),
                     ),
+                    child: Icon(
+                      Icons.layers_rounded,
+                      color: colors.onPrimary,
+                      size: compact ? 18 : 23,
+                    ),
+                  ),
             ),
+            if (!compact) ...[
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  appName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: shellColors.onSurface,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+              ),
+            ],
+            if (onToggle != null)
+              IconButton(
+                padding: EdgeInsets.zero,
+                constraints: BoxConstraints.tightFor(
+                  width: compact ? 28 : 40,
+                  height: 40,
+                ),
+                onPressed: onToggle,
+                tooltip: compact ? 'Expand sidebar' : 'Collapse sidebar',
+                icon: Icon(
+                  compact ? Icons.menu_rounded : Icons.menu_open_rounded,
+                  size: compact ? 18 : 21,
+                  color: shellColors.onSurfaceVariant,
+                ),
+              ),
           ],
         ),
       ),
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // Group routes by section
-  // ---------------------------------------------------------------------------
-
-  LinkedHashMap<String?, List<AppRouteDefinition>> _groupRoutes(
-    List<AppRouteDefinition> routes,
-  ) {
-    final grouped = LinkedHashMap<String?, List<AppRouteDefinition>>();
-
-    for (final route in routes) {
-      final section = route.section;
-
-      grouped.putIfAbsent(section, () => []);
-      grouped[section]!.add(route);
-    }
-
-    return grouped;
-  }
-
-  // ---------------------------------------------------------------------------
-  // Section
-  // ---------------------------------------------------------------------------
-
-  Widget _buildSection(
-    BuildContext context,
-    String? section,
-    List<AppRouteDefinition> routes,
-  ) {
+  Widget _buildWorkspace(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = AppTheme.shellColorScheme(theme.brightness);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (!collapsed && section != null && section.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Text(
-              section,
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w600,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Material(
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              Container(
+                height: 34,
+                width: 34,
+                decoration: BoxDecoration(
+                  color: colors.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: Icon(
+                  Icons.business_outlined,
+                  color: colors.onSurfaceVariant,
+                  size: 19,
+                ),
               ),
-            ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      workspaceName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: colors.onSurface,
+                      ),
+                    ),
+                    Text(
+                      'Enterprise plan',
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.unfold_more_rounded,
+                size: 18,
+                color: colors.onSurfaceVariant,
+              ),
+            ],
           ),
-
-        for (final route in routes)
-          _NavigationTile(
-            collapsed: collapsed,
-            selected: AppRouteRegistry.isActive(route, currentRoute),
-            icon: IconData(route.icon, fontFamily: 'MaterialIcons'),
-            //icon: route.icon ?? Icons.circle_outlined,
-            selectedIcon: IconData(
-              route.selectedIcon,
-              fontFamily: 'MaterialIcons',
-            ),
-            label: route.label ?? '',
-            onTap: () => _navigate(context, route),
-          ),
-      ],
-    );
-  }
-  // ---------------------------------------------------------------------------
-  // Empty state
-  // ---------------------------------------------------------------------------
-
-  Widget _buildEmptyState(BuildContext context) {
-    if (collapsed) return const SizedBox.shrink();
-
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Text(
-          'No navigation items available',
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodySmall,
         ),
       ),
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // Navigation
-  // ---------------------------------------------------------------------------
+  Widget _buildSectionTitle(BuildContext context, String title) {
+    final colors = AppTheme.shellColorScheme(Theme.of(context).brightness);
 
-  void _navigate(BuildContext context, AppRouteDefinition route) {
-    onNavigate?.call();
-    context.go(route.path);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 12, 8, 8),
+      child: Text(
+        title.toUpperCase(),
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: colors.onSurfaceVariant,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 1.1,
+        ),
+      ),
+    );
   }
-}
 
-// =============================================================================
-// Navigation Tile
-// =============================================================================
+  Widget _buildRouteItem(
+    BuildContext context,
+    AppRouteDefinition route, {
+    required bool compact,
+  }) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final shellColors = AppTheme.shellColorScheme(theme.brightness);
+    final selected = AppRouteRegistry.isActive(route, currentRoute);
+    final label = route.label ?? route.name;
+    final activeIcon = _iconFromRoute(
+      selected ? route.selectedIcon : route.icon,
+    );
 
-class _NavigationTile extends StatelessWidget {
-  const _NavigationTile({
-    required this.collapsed,
-    required this.selected,
-    required this.icon,
-    required this.selectedIcon,
-    required this.label,
-    required this.onTap,
-  });
-
-  final bool collapsed;
-  final bool selected;
-  final IconData icon;
-  final IconData selectedIcon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    final activeIcon = selected ? selectedIcon : icon;
-    if (collapsed) {
+    if (compact) {
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         child: Tooltip(
           message: label,
           child: Material(
-            color: selected ? colors.secondaryContainer : Colors.transparent,
-            borderRadius: BorderRadius.circular(12),
+            color: selected ? colors.primary : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
             child: InkWell(
-              borderRadius: BorderRadius.circular(12),
-              onTap: onTap,
+              borderRadius: BorderRadius.circular(10),
+              onTap: () => _navigate(context, route),
               child: SizedBox(
-                height: 48,
-                width: 56,
+                height: 44,
                 child: Center(
                   child: Semantics(
                     label: label,
@@ -212,8 +304,8 @@ class _NavigationTile extends StatelessWidget {
                     child: Icon(
                       activeIcon,
                       color: selected
-                          ? colors.onSecondaryContainer
-                          : colors.onSurfaceVariant,
+                          ? colors.onPrimary
+                          : shellColors.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -224,16 +316,145 @@ class _NavigationTile extends StatelessWidget {
       );
     }
 
-    return ListTile(
-      selected: selected,
-      selectedTileColor: colors.secondaryContainer,
-      selectedColor: colors.onSecondaryContainer,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      leading: Icon(activeIcon),
-      title: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      minLeadingWidth: 24,
-      onTap: onTap,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 3),
+      child: Material(
+        color: selected ? colors.primary : Colors.transparent,
+        borderRadius: BorderRadius.circular(10),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: () => _navigate(context, route),
+          child: SizedBox(
+            height: 44,
+            child: Row(
+              children: [
+                const SizedBox(width: 12),
+                Icon(
+                  activeIcon,
+                  size: 20,
+                  color: selected
+                      ? colors.onPrimary
+                      : shellColors.onSurfaceVariant,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      color: selected ? colors.onPrimary : shellColors.onSurface,
+                    ),
+                  ),
+                ),
+                if (selected)
+                  Container(
+                    width: 3,
+                    height: 22,
+                    decoration: BoxDecoration(
+                        color: colors.onPrimary,
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                  ),
+                const SizedBox(width: 10),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
+  }
+
+  Widget _buildEmptyState(BuildContext context, bool compact) {
+    if (compact) return const SizedBox.shrink();
+
+    final shellColors = AppTheme.shellColorScheme(Theme.of(context).brightness);
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Text(
+          'No navigation items available',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: shellColors.onSurfaceVariant,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDefaultFooter(BuildContext context, {required bool compact}) {
+    final colors = AppTheme.shellColorScheme(Theme.of(context).brightness);
+
+    return Column(
+      children: [
+        const Divider(height: 1),
+        Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            mainAxisAlignment: compact
+                ? MainAxisAlignment.center
+                : MainAxisAlignment.start,
+            children: [
+              CircleAvatar(
+                radius: 18,
+                backgroundColor: colors.surfaceContainerHighest,
+                child: Text(
+                  'UD',
+                  style: TextStyle(
+                    color: colors.onSurface,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+              if (!compact) ...[
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Administrator',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: colors.onSurface,
+                        ),
+                      ),
+                      Text(
+                        'Workspace admin',
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.more_horiz_rounded, color: colors.onSurfaceVariant),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCustomFooter() {
+    return Column(
+      children: [
+        const Divider(height: 1),
+        Padding(padding: const EdgeInsets.all(12), child: footer!),
+      ],
+    );
+  }
+
+  void _navigate(BuildContext context, AppRouteDefinition route) {
+    onNavigate?.call(route.path);
+    context.go(route.path);
   }
 }

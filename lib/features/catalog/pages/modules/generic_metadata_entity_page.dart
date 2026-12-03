@@ -60,7 +60,6 @@ class GenericMetadataEntityPage<T> extends StatefulWidget {
   final String? error;
   final VoidCallback? onRetry;
 
-  // Optional externally controlled initial/current selection.
   final Object? selectedKey;
 
   @override
@@ -76,13 +75,11 @@ class _GenericMetadataEntityPageState<T>
   bool _showMobileDetails = false;
 
   T? get _selectedItem {
-    final key = _selectedKey;
+    if (_selectedKey == null) return null;
 
-    if (key != null) {
-      for (final item in widget.items) {
-        if (widget.keyBuilder(item) == key) {
-          return item;
-        }
+    for (final item in widget.items) {
+      if (widget.keyBuilder(item) == _selectedKey) {
+        return item;
       }
     }
 
@@ -92,22 +89,26 @@ class _GenericMetadataEntityPageState<T>
   @override
   void initState() {
     super.initState();
-
     _selectedKey =
         widget.selectedKey ??
         (widget.items.isNotEmpty
             ? widget.keyBuilder(widget.items.first)
             : null);
+    _showMobileDetails = widget.selectedKey != null;
   }
 
   @override
   void didUpdateWidget(covariant GenericMetadataEntityPage<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (widget.selectedKey != oldWidget.selectedKey &&
-        widget.selectedKey != null) {
-      _selectedKey = widget.selectedKey;
+    if (widget.selectedKey != oldWidget.selectedKey) {
+      _selectedKey =
+          widget.selectedKey ??
+          (widget.items.isNotEmpty
+              ? widget.keyBuilder(widget.items.first)
+              : null);
       _mode = EntityMode.view;
+      _showMobileDetails = widget.selectedKey != null;
     }
 
     if (widget.items != oldWidget.items) {
@@ -121,6 +122,7 @@ class _GenericMetadataEntityPageState<T>
             : widget.keyBuilder(widget.items.first);
 
         _mode = EntityMode.view;
+        _showMobileDetails = false;
       }
     }
   }
@@ -145,12 +147,18 @@ class _GenericMetadataEntityPageState<T>
     widget.onEdit?.call(item);
   }
 
+  void _cancelEditing() {
+    setState(() {
+      _mode = EntityMode.view;
+    });
+  }
+
   Future<void> _save(T item, Map<String, dynamic> data) async {
-    final selectedKey = widget.keyBuilder(item);
+    final key = widget.keyBuilder(item);
 
     await widget.onSave(item, data);
 
-    if (!mounted || _selectedKey != selectedKey) return;
+    if (!mounted || _selectedKey != key) return;
 
     setState(() {
       _mode = EntityMode.view;
@@ -164,73 +172,182 @@ class _GenericMetadataEntityPageState<T>
         final isDesktop = constraints.maxWidth >= 900;
 
         if (isDesktop) {
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(flex: 2, child: _buildList()),
-              Expanded(flex: 3, child: _buildDetails()),
-            ],
-          );
+          return _buildDesktopLayout(context, constraints);
         }
 
-        final selected = _selectedItem;
-
-        if (_showMobileDetails && selected != null) {
-          return _buildDetails(item: selected, showBackButton: true);
-        }
-
-        return _buildList();
+        return _buildMobileLayout();
       },
     );
   }
 
-  // Shared selection list for desktop and tablet.
-  Widget _buildList() {
+  // ------------------------------------------------------------
+  // Desktop layout
+  // ------------------------------------------------------------
+
+  Widget _buildDesktopLayout(BuildContext context, BoxConstraints constraints) {
+    final width = constraints.maxWidth;
+    final listWidth = (width * 0.36).clamp(300.0, 420.0);
+
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(width: listWidth, child: _buildListPanel()),
+          const SizedBox(width: 20),
+          Expanded(child: _buildDetailsPanel()),
+        ],
+      ),
+    );
+  }
+
+  // ------------------------------------------------------------
+  // Mobile layout
+  // ------------------------------------------------------------
+
+  Widget _buildMobileLayout() {
+    final selected = _selectedItem;
+
+    if (_showMobileDetails && selected != null) {
+      return _buildDetailsPanel(item: selected, isCompact: true);
+    }
+
+    return _buildListPanel();
+  }
+
+  // ------------------------------------------------------------
+  // Entity list panel
+  // ------------------------------------------------------------
+
+  Widget _buildListPanel() {
     final theme = Theme.of(context);
 
     return Container(
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerLow,
-        border: Border(
-          right: BorderSide(color: theme.colorScheme.outlineVariant, width: 1),
-        ),
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (widget.onCreate != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: FilledButton.icon(
-                  onPressed: widget.onCreate,
-                  icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Create'),
+          _buildListHeader(context),
+          Divider(height: 1, color: theme.colorScheme.outlineVariant),
+          Expanded(
+            child: EntitySelectionList<T>(
+              items: widget.items,
+              keyBuilder: widget.keyBuilder,
+              selectedKey: _selectedKey,
+              titleBuilder: widget.titleBuilder,
+              subtitleBuilder: widget.subtitleBuilder,
+              descriptionBuilder: widget.descriptionBuilder,
+              iconBuilder: widget.iconBuilder,
+              iconColorBuilder: widget.iconColorBuilder,
+              statusBuilder: widget.statusBuilder,
+              metadataBuilder: widget.metadataBuilder,
+              onSelected: _selectItem,
+              loading: widget.loading,
+              error: widget.error,
+              onRetry: widget.onRetry,
+              headerTitle: widget.title,
+              searchHint: 'Search ${widget.title.toLowerCase()}...',
+              showHeader: false,
+              showSearch: true,
+              showItemCount: false,
+              itemSpacing: 8,
+              padding: const EdgeInsets.all(12),
+            ),
+          ),
+          _buildListFooter(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildListHeader(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                height: 40,
+                width: 40,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(
+                  widget.items.isEmpty
+                      ? Icons.folder_open_outlined
+                      : Icons.widgets_outlined,
+                  color: theme.colorScheme.primary,
+                  size: 21,
                 ),
               ),
-            ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.title,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      '${widget.items.length} ${widget.items.length == 1 ? 'item' : 'items'}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (widget.onCreate != null)
+                IconButton.filled(
+                  tooltip: 'Create ${widget.formMeta.entityName}',
+                  onPressed: widget.onCreate,
+                  icon: const Icon(Icons.add, size: 20),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildListFooter(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        border: Border(
+          top: BorderSide(color: theme.colorScheme.outlineVariant),
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.info_outline,
+            size: 15,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+          const SizedBox(width: 8),
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: EntitySelectionList<T>(
-                items: widget.items,
-                keyBuilder: widget.keyBuilder,
-                selectedKey: _selectedKey,
-                titleBuilder: widget.titleBuilder,
-                subtitleBuilder: widget.subtitleBuilder,
-                descriptionBuilder: widget.descriptionBuilder,
-                iconBuilder: widget.iconBuilder,
-                iconColorBuilder: widget.iconColorBuilder,
-                statusBuilder: widget.statusBuilder,
-                metadataBuilder: widget.metadataBuilder,
-                onSelected: _selectItem,
-                loading: widget.loading,
-                error: widget.error,
-                onRetry: widget.onRetry,
-                headerTitle: widget.title,
-                searchHint: 'Search ${widget.title.toLowerCase()}...',
-                padding: const EdgeInsets.all(16),
+            child: Text(
+              'Select an item to view its details',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
           ),
@@ -239,132 +356,394 @@ class _GenericMetadataEntityPageState<T>
     );
   }
 
-  // Mobile selection sheet.
-  void _showSelectionSheet(T selected) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+  // ------------------------------------------------------------
+  // Details panel
+  // ------------------------------------------------------------
+
+  Widget _buildDetailsPanel({T? item, bool isCompact = false}) {
+    final selected = item ?? _selectedItem;
+    final theme = Theme.of(context);
+
+    if (selected == null) {
+      return _buildEmptyDetails(context);
+    }
+
+    final isEditing = _mode == EntityMode.edit;
+    final title = widget.titleBuilder(selected);
+    final subtitle = widget.subtitleBuilder?.call(selected);
+    final icon = widget.iconBuilder?.call(selected) ?? Icons.widgets_outlined;
+    final iconColor =
+        widget.iconColorBuilder?.call(selected) ?? theme.colorScheme.primary;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
-      builder: (sheetContext) {
-        return EntitySelectionSheet<T>(
-          items: widget.items,
-          keyBuilder: widget.keyBuilder,
-          titleBuilder: widget.titleBuilder,
-          subtitleBuilder: widget.subtitleBuilder,
-          descriptionBuilder: widget.descriptionBuilder,
-          iconBuilder: widget.iconBuilder,
-          iconColorBuilder: widget.iconColorBuilder,
-          statusBuilder: widget.statusBuilder,
-          metadataBuilder: widget.metadataBuilder,
-          selectedKey: _selectedKey,
-          title: 'Select ${widget.formMeta.entityName}',
-          searchHint: 'Search ${widget.title.toLowerCase()}...',
-          onClose: () => Navigator.pop(sheetContext),
-          onSelected: (item) {
-            _selectItem(item);
-            Navigator.pop(sheetContext);
-          },
-        );
-      },
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildDetailsHeader(
+            context,
+            selected,
+            title: title,
+            subtitle: subtitle,
+            icon: icon,
+            iconColor: iconColor,
+            isEditing: isEditing,
+            isCompact: isCompact,
+          ),
+
+          Divider(height: 1, color: theme.colorScheme.outlineVariant),
+
+          Expanded(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.all(isCompact ? 16 : 24),
+              child: AppReactiveForm(
+                key: ValueKey('${widget.keyBuilder(selected)}-$_mode'),
+                meta: widget.formMeta,
+                showBorder: false,
+                mode: _mode,
+                initialData: widget.formDataBuilder(selected),
+                onSubmit: (data) => _save(selected, data),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
-  // Selected item details and form.
-  Widget _buildDetails({T? item, bool showBackButton = false}) {
-    final selected = item ?? _selectedItem;
+  Widget _buildDetailsHeader(
+    BuildContext context,
+    T selected, {
+    required String title,
+    required String? subtitle,
+    required IconData icon,
+    required Color iconColor,
+    required bool isEditing,
+    required bool isCompact,
+  }) {
+    final theme = Theme.of(context);
 
-    if (selected == null) {
-      return Center(
-        child: Text('Select a ${widget.title.toLowerCase()} to view details.'),
+    if (isCompact) {
+      return _buildMobileDetailsHeader(
+        context,
+        selected,
+        title: title,
+        subtitle: subtitle,
+        icon: icon,
+        iconColor: iconColor,
+        isEditing: isEditing,
       );
     }
 
-    final theme = Theme.of(context);
-    final isEditing = _mode == EntityMode.edit;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
-          child: Row(
-            children: [
-              if (showBackButton)
-                IconButton(
-                  tooltip: 'Back to ${widget.title.toLowerCase()}',
-                  onPressed: () {
-                    setState(() {
-                      _showMobileDetails = false;
-                      _mode = EntityMode.view;
-                    });
-                  },
-                  icon: const Icon(Icons.arrow_back),
-                ),
-
-              if (showBackButton && widget.items.length > 1)
-                IconButton(
-                  tooltip: 'Choose ${widget.title.toLowerCase()}',
-                  onPressed: () => _showSelectionSheet(selected),
-                  icon: const Icon(Icons.expand_more),
-                ),
-
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+      child: Row(
+        children: [
+          Container(
+            height: 46,
+            width: 46,
+            decoration: BoxDecoration(
+              color: iconColor.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Icon(icon, color: iconColor, size: 23),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    Text(
-                      isEditing
-                          ? 'Edit ${widget.formMeta.entityName}'
-                          : widget.formMeta.entityName,
-                      style: theme.textTheme.titleLarge,
-                    ),
-                    Text(
-                      widget.titleBuilder(selected),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall,
+                    Flexible(
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
                   ],
                 ),
-              ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 4),
+          if (isEditing)
+            OutlinedButton.icon(
+              onPressed: _cancelEditing,
+              icon: const Icon(Icons.close, size: 17),
+              label: const Text('Cancel'),
+            )
+          else
+            FilledButton.tonalIcon(
+              onPressed: () => _startEditing(selected),
+              icon: const Icon(Icons.edit_outlined, size: 17),
+              label: const Text('Edit'),
+            ),
+        ],
+      ),
+    );
+  }
 
+  Widget _buildMobileDetailsHeader(
+    BuildContext context,
+    T selected, {
+    required String title,
+    required String? subtitle,
+    required IconData icon,
+    required Color iconColor,
+    required bool isEditing,
+  }) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Tooltip(
+                  message: widget.items.length > 1
+                      ? 'Select another ${widget.formMeta.entityName}'
+                      : title,
+                  child: Material(
+                    color: colors.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(12),
+                    child: InkWell(
+                      onTap: widget.items.length > 1
+                          ? _showSelectionSheet
+                          : null,
+                      borderRadius: BorderRadius.circular(12),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              height: 34,
+                              width: 34,
+                              decoration: BoxDecoration(
+                                color: colors.surfaceContainerHighest,
+                                borderRadius: BorderRadius.circular(9),
+                              ),
+                              child: Icon(icon, color: iconColor, size: 19),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: colors.onSurface,
+                                    ),
+                                  ),
+                                  Text(
+                                    subtitle ?? widget.formMeta.entityName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      color: colors.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (widget.items.length > 1)
+                              Icon(
+                                Icons.unfold_more_rounded,
+                                size: 18,
+                                color: colors.onSurfaceVariant,
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
               if (isEditing)
-                TextButton(
-                  onPressed: () {
-                    setState(() {
-                      _mode = EntityMode.view;
-                    });
-                  },
-                  child: const Text('Cancel'),
+                IconButton(
+                  tooltip: 'Cancel editing',
+                  onPressed: _cancelEditing,
+                  icon: const Icon(Icons.close),
                 )
               else
-                IconButton.filledTonal(
-                  tooltip: 'Edit',
+                IconButton(
+                  tooltip: 'Edit ${widget.formMeta.entityName}',
                   onPressed: () => _startEditing(selected),
                   icon: const Icon(Icons.edit_outlined),
                 ),
             ],
           ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: _buildModeBadge(context, isEditing),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildModeBadge(BuildContext context, bool isEditing) {
+    final theme = Theme.of(context);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: isEditing
+            ? theme.colorScheme.tertiaryContainer
+            : theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        isEditing ? 'EDITING' : 'DETAILS',
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: isEditing
+              ? theme.colorScheme.onTertiaryContainer
+              : theme.colorScheme.onSurfaceVariant,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.5,
         ),
+      ),
+    );
+  }
 
-        const Divider(height: 1),
+  // ------------------------------------------------------------
+  // Empty state
+  // ------------------------------------------------------------
 
-        Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: AppReactiveForm(
-              key: ValueKey('${widget.keyBuilder(selected)}-$_mode'),
-              meta: widget.formMeta,
-              mode: _mode,
-              initialData: widget.formDataBuilder(selected),
-              onSubmit: (data) => _save(selected, data),
-            ),
+  Widget _buildEmptyDetails(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                height: 76,
+                width: 76,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primaryContainer,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.touch_app_outlined,
+                  size: 34,
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                'Select a ${widget.formMeta.entityName}',
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Choose an item from the list to view its details and manage its information.',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  height: 1.5,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              if (widget.onCreate != null) ...[
+                const SizedBox(height: 20),
+                FilledButton.icon(
+                  onPressed: widget.onCreate,
+                  icon: const Icon(Icons.add),
+                  label: Text('Create ${widget.formMeta.entityName}'),
+                ),
+              ],
+            ],
           ),
         ),
-      ],
+      ),
+    );
+  }
+
+  // ------------------------------------------------------------
+  // Mobile entity selection sheet
+  // ------------------------------------------------------------
+
+  void _showSelectionSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: SizedBox(
+            height: MediaQuery.sizeOf(sheetContext).height * 0.82,
+            child: EntitySelectionSheet<T>(
+              items: widget.items,
+              keyBuilder: widget.keyBuilder,
+              titleBuilder: widget.titleBuilder,
+              subtitleBuilder: widget.subtitleBuilder,
+              descriptionBuilder: widget.descriptionBuilder,
+              iconBuilder: widget.iconBuilder,
+              iconColorBuilder: widget.iconColorBuilder,
+              statusBuilder: widget.statusBuilder,
+              metadataBuilder: widget.metadataBuilder,
+              selectedKey: _selectedKey,
+              title: 'Select ${widget.formMeta.entityName}',
+              searchHint: 'Search ${widget.title.toLowerCase()}...',
+              onClose: () => Navigator.pop(sheetContext),
+              onSelected: (item) {
+                _selectItem(item);
+                Navigator.pop(sheetContext);
+              },
+            ),
+          ),
+        );
+      },
     );
   }
 }

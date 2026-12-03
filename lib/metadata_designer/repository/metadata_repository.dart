@@ -9,6 +9,15 @@ import '../models/metadata_schema.dart';
 import '../utils/metadata_utils.dart';
 import '../meta_endpoints.dart';
 
+class _MetadataApiException implements Exception {
+  const _MetadataApiException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
 abstract class MetadataRepository {
   Future<Map<String, dynamic>> load();
   Future<void> save(MetaModuleVersion metadata);
@@ -46,9 +55,50 @@ class LocalMetadataRepository implements MetadataRepository {
     required String baseUrl,
     Map<String, String> headers = const {},
     MetaModuleVersion? initialMetadata,
-  }) : api = RestApi(baseUrl: baseUrl, defaultHeaders: headers) {
+    RestApi? restApi,
+  }) : api = restApi ?? RestApi(baseUrl: baseUrl, defaultHeaders: headers) {
     _document = initialMetadata;
   }
+
+  dynamic _responseData(int? statusCode, dynamic response) {
+    if (!_isSuccess(statusCode)) {
+      throw _MetadataApiException(
+        _responseMessage(response) ?? 'Request failed with status $statusCode',
+      );
+    }
+
+    if (response is! Map) return response;
+
+    final envelope = Map<String, dynamic>.from(response);
+    final status = envelope['status'];
+    if (status == false ||
+        (status is String &&
+            const {
+              'false',
+              'error',
+              'failed',
+            }.contains(status.toLowerCase()))) {
+      throw _MetadataApiException(
+        _responseMessage(envelope) ?? 'API operation failed',
+      );
+    }
+
+    if (envelope.containsKey('body')) return envelope['body'];
+    if (envelope.containsKey('data')) return envelope['data'];
+    return response;
+  }
+
+  String? _responseMessage(dynamic response) {
+    if (response is! Map) return null;
+
+    final map = Map<String, dynamic>.from(response);
+    final message = map['message'] ?? map['error'] ?? map['detail'];
+    if (message == null || message.toString().trim().isEmpty) return null;
+    return message.toString();
+  }
+
+  String _errorMessage(Object error) =>
+      error is _MetadataApiException ? error.message : error.toString();
 
   @override
   Future<Map<String, dynamic>> load() async {
@@ -78,19 +128,8 @@ class LocalMetadataRepository implements MetadataRepository {
 
       log.info('Response from $endpointPath: ${response.data}');
 
-      final success =
-          response.statusCode != null &&
-          response.statusCode! >= 200 &&
-          response.statusCode! < 300;
-
-      if (!success) {
-        return ApiOperationResponse.error(
-          'Request failed with status ${response.statusCode}',
-        );
-      }
-
       final data = ApiParser.parseList<MetaModule>(
-        response.data,
+        _responseData(response.statusCode, response.data),
         (json) => MetaModule.fromJson(Map<String, dynamic>.from(json)),
       );
 
@@ -101,7 +140,7 @@ class LocalMetadataRepository implements MetadataRepository {
     } catch (e, stack) {
       log.error('Error in fetchAllMetadata: $e\n$stack');
 
-      return ApiOperationResponse.error('Exception occurred: $e');
+      return ApiOperationResponse.error(_errorMessage(e));
     }
   }
 
@@ -126,19 +165,8 @@ class LocalMetadataRepository implements MetadataRepository {
 
       log.info('Response from $endpointPath: ${response.data}');
 
-      final success =
-          response.statusCode != null &&
-          response.statusCode! >= 200 &&
-          response.statusCode! < 300;
-
-      if (!success) {
-        return ApiOperationResponse.error(
-          'Request failed with status ${response.statusCode}',
-        );
-      }
-
       final body = ApiParser.parseObject<MetaModuleVersion>(
-        response.data,
+        _responseData(response.statusCode, response.data),
         (json) => MetaModuleVersion.fromJson(Map<String, dynamic>.from(json)),
       );
 
@@ -149,7 +177,7 @@ class LocalMetadataRepository implements MetadataRepository {
     } catch (e, stack) {
       log.error('Error in createMetadata: $e\n$stack');
 
-      return ApiOperationResponse.error('Exception occurred: $e');
+      return ApiOperationResponse.error(_errorMessage(e));
     }
   }
 
@@ -175,21 +203,14 @@ class LocalMetadataRepository implements MetadataRepository {
         },
       );
 
-      final success = _isSuccess(response.statusCode);
-      if (!success) {
-        return ApiOperationResponse.error(
-          'Request failed with status ${response.statusCode}',
-        );
-      }
-
       final body = ApiParser.parseObject<MetaModule>(
-        response.data,
+        _responseData(response.statusCode, response.data),
         (json) => MetaModule.fromJson(Map<String, dynamic>.from(json)),
       );
       return ApiOperationResponse.success(body, message: 'Module created');
     } catch (e, stack) {
       log.error('Error creating metadata module: $e\n$stack');
-      return ApiOperationResponse.error('Exception occurred: $e');
+      return ApiOperationResponse.error(_errorMessage(e));
     }
   }
 
@@ -215,19 +236,14 @@ class LocalMetadataRepository implements MetadataRepository {
           'is_active': module.isActive,
         },
       );
-      if (!_isSuccess(response.statusCode)) {
-        return ApiOperationResponse.error(
-          'Request failed with status ${response.statusCode}',
-        );
-      }
       final body = ApiParser.parseObject<MetaModule>(
-        response.data,
+        _responseData(response.statusCode, response.data),
         (json) => MetaModule.fromJson(Map<String, dynamic>.from(json)),
       );
       return ApiOperationResponse.success(body, message: 'Module updated');
     } catch (e, stack) {
       log.error('Error updating metadata module: $e\n$stack');
-      return ApiOperationResponse.error('Exception occurred: $e');
+      return ApiOperationResponse.error(_errorMessage(e));
     }
   }
 
@@ -268,13 +284,8 @@ class LocalMetadataRepository implements MetadataRepository {
             'published_at': metadata.publishedAt,
         },
       );
-      if (!_isSuccess(response.statusCode)) {
-        return ApiOperationResponse.error(
-          'Request failed with status ${response.statusCode}',
-        );
-      }
       final body = ApiParser.parseObject<MetaModuleVersion>(
-        response.data,
+        _responseData(response.statusCode, response.data),
         (json) => MetaModuleVersion.fromJson(Map<String, dynamic>.from(json)),
       );
       return ApiOperationResponse.success(
@@ -283,7 +294,7 @@ class LocalMetadataRepository implements MetadataRepository {
       );
     } catch (e, stack) {
       log.error('Error saving metadata module version: $e\n$stack');
-      return ApiOperationResponse.error('Exception occurred: $e');
+      return ApiOperationResponse.error(_errorMessage(e));
     }
   }
 
@@ -307,24 +318,13 @@ class LocalMetadataRepository implements MetadataRepository {
 
       log.info('Response from $endpointPath: ${response.data}');
 
-      final success =
-          response.statusCode != null &&
-          response.statusCode! >= 200 &&
-          response.statusCode! < 300;
-
-      if (!success) {
-        return ApiOperationResponse.error(
-          'Request failed with status ${response.statusCode}',
-        );
-      }
-
       // final data = ApiParser.parseList<MetaModule>(
       //   response.data,
       //   (json) => MetaModule.fromJson(Map<String, dynamic>.from(json)),
       // );
 
       final module = ApiParser.parseObject<MetaModule>(
-        response.data,
+        _responseData(response.statusCode, response.data),
         (json) => MetaModule.fromJson(Map<String, dynamic>.from(json)),
       );
 
@@ -335,7 +335,7 @@ class LocalMetadataRepository implements MetadataRepository {
     } catch (e, stack) {
       log.error('Error in fetchMetadataModuleById: $e\n$stack');
 
-      return ApiOperationResponse.error('Exception occurred: $e');
+      return ApiOperationResponse.error(_errorMessage(e));
     }
   }
 
@@ -357,19 +357,8 @@ class LocalMetadataRepository implements MetadataRepository {
 
       log.info('Response from $endpointPath: ${response.data}');
 
-      final success =
-          response.statusCode != null &&
-          response.statusCode! >= 200 &&
-          response.statusCode! < 300;
-
-      if (!success) {
-        return ApiOperationResponse.error(
-          'Request failed with status ${response.statusCode}',
-        );
-      }
-
       final version = ApiParser.parseObject<MetaModuleVersion>(
-        response.data,
+        _responseData(response.statusCode, response.data),
         (json) => MetaModuleVersion.fromJson(Map<String, dynamic>.from(json)),
       );
 
@@ -383,7 +372,7 @@ class LocalMetadataRepository implements MetadataRepository {
         '$moduleId, $versionId): $e\n$stack',
       );
 
-      return ApiOperationResponse.error('Exception occurred: $e');
+      return ApiOperationResponse.error(_errorMessage(e));
     }
   }
 }

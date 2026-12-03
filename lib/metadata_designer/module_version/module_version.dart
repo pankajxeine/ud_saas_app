@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:ud_sass_app/core/config/environment.dart';
 import 'package:ud_sass_app/core/widgets/components/loading.dart';
+import 'package:ud_sass_app/core/widgets/components/retry_page_state.dart';
 import 'package:ud_sass_app/core/widgets/components/tooltip_button.dart';
 import 'package:ud_sass_app/core/theme/app_theme.dart';
 import '../bloc/metadata_bloc.dart';
@@ -58,6 +59,25 @@ class MetadataVersionDesign extends StatelessWidget {
           }
 
           if (state.metadata == null) {
+            if (state.loadError != null) {
+              return RetryPageState(
+                icon: Icons.error_outline,
+                title: 'Unable to load metadata version',
+                message: state.loadError!,
+                action: FilledButton.icon(
+                  onPressed: () {
+                    context.read<MetadataBloc>().add(
+                      LoadMetadataModuleVersionById(
+                        moduleId: moduleId,
+                        versionId: versionId,
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Retry'),
+                ),
+              );
+            }
             return const _EmptyMetadataView();
           }
 

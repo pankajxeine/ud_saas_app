@@ -37,6 +37,7 @@ class CatalogRoutes {
         context.read<CatalogBloc>().add(LoadApplicationDetail(applicationId));
         return ApplicationDetailPage(applicationId: applicationId);
       },
+      parentName: 'applications',
       localizationKey: 'application_detail',
       label: 'Application Details',
       usesCatalogBloc: true,
@@ -71,6 +72,7 @@ class CatalogRoutes {
         catalogBloc.add(SelectModule(modulesId));
         return CatalogModulesView(selectedModuleId: modulesId);
       },
+      parentName: 'catalog_modules',
       localizationKey: 'catalog_modules_detail',
       label: 'Catalog Details',
       section: 'Catalog',

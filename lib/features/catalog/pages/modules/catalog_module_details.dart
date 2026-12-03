@@ -71,13 +71,12 @@ class _CatalogModulesViewState extends State<CatalogModulesView> {
           modules.insert(0, modules.removeAt(selectedIndex));
         }
 
-        final activeCount = modules.where((module) => module.isActive).length;
-
         return GenericMetadataEntityPage<CatalogModule>(
           key: ValueKey(widget.selectedModuleId),
           title: 'Modules',
           description: 'Explore and manage catalog modules',
           items: modules,
+          selectedKey: widget.selectedModuleId,
           formMeta: _moduleFormMeta,
           keyBuilder: (module) => module.moduleId,
           titleBuilder: (module) => module.name,

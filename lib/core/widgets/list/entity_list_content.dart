@@ -13,6 +13,7 @@ class EntityListContent<T> extends StatelessWidget {
     this.error,
     this.onRetry,
     this.emptyWidget,
+    this.errorWidget,
     this.emptyTitle = 'No items found',
     this.emptyMessage = 'Create your first item to get started.',
     this.onCreate,
@@ -22,6 +23,8 @@ class EntityListContent<T> extends StatelessWidget {
     this.maxGridColumns = 4,
     this.gridItemHeight = 140,
     this.listItemSpacing = 10,
+    this.shrinkWrap = false,
+    this.physics,
   });
 
   final List<T> items;
@@ -32,6 +35,7 @@ class EntityListContent<T> extends StatelessWidget {
   final String? error;
   final VoidCallback? onRetry;
   final Widget? emptyWidget;
+  final Widget? errorWidget;
   final String emptyTitle;
   final String emptyMessage;
   final VoidCallback? onCreate;
@@ -41,6 +45,8 @@ class EntityListContent<T> extends StatelessWidget {
   final int maxGridColumns;
   final double gridItemHeight;
   final double listItemSpacing;
+  final bool shrinkWrap;
+  final ScrollPhysics? physics;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +55,7 @@ class EntityListContent<T> extends StatelessWidget {
     }
 
     if (error != null) {
-      return ErrorState(message: error!, onRetry: onRetry);
+      return errorWidget ?? ErrorState(message: error!, onRetry: onRetry);
     }
 
     if (isEmpty ?? items.isEmpty) {
@@ -68,6 +74,8 @@ class EntityListContent<T> extends StatelessWidget {
           final columns = _calculateColumns(constraints.maxWidth);
           return GridView.builder(
             padding: const EdgeInsets.only(bottom: 8),
+            shrinkWrap: shrinkWrap,
+            physics: physics,
             itemCount: items.length,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: columns,
@@ -82,6 +90,8 @@ class EntityListContent<T> extends StatelessWidget {
 
         return ListView.separated(
           padding: const EdgeInsets.only(bottom: 8),
+          shrinkWrap: shrinkWrap,
+          physics: physics,
           itemCount: items.length,
           separatorBuilder: (_, _) => SizedBox(height: listItemSpacing),
           itemBuilder: (context, index) =>

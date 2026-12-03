@@ -117,18 +117,7 @@ class _ModulesPageState extends State<ModulesPage> {
 
             statusBuilder: (module) =>
                 module.isActive ? EntityStatus.active : EntityStatus.inactive,
-            // metadataBuilder: (module) => [
-            //   EntityMetadata(
-            //     label: '${app.catalogModuleCategory.length} Categories',
-            //     icon: Icons.category_outlined,
-            //     color: Colors.blue,
-            //   ),
-            //   EntityMetadata(
-            //     label: '${app.catalogModule.length} Modules',
-            //     icon: Icons.widgets_outlined,
-            //     color: Colors.green,
-            //   ),
-            // ],
+
             stats: [
               EntityStat(
                 label: 'Total Modules',

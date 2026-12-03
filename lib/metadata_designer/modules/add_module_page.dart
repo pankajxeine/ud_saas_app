@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ud_sass_app/core/config/environment.dart';
 import 'package:ud_sass_app/core/forms/forms.dart';
@@ -79,11 +79,15 @@ class AddModulePage extends StatelessWidget {
           baseUrl: ProfileConstants.api.toString(),
         ).createModule(module: module, schema: schema);
         if (!context.mounted) return;
-        if (result.body?.moduleId.isNotEmpty == true) {
-          context.go(
-            ApplicationRoutesConstants.metadataModule(result.body!.moduleId),
-          );
+        if (!result.status || result.body?.moduleId.isNotEmpty != true) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(result.message)));
+          return;
         }
+        context.go(
+          ApplicationRoutesConstants.metadataModule(result.body!.moduleId),
+        );
       },
     );
   }

@@ -3,8 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:ud_sass_app/core/config/environment.dart';
-import 'package:ud_sass_app/core/widgets/components/app_grid_card.dart';
-import 'package:ud_sass_app/core/widgets/components/loading.dart';
+import 'package:ud_sass_app/core/widgets/components/retry_page_state.dart';
+import 'package:ud_sass_app/core/widgets/components/search_empty_state.dart';
+import 'package:ud_sass_app/core/widgets/list/list.dart';
 import 'package:ud_sass_app/routes/app_routes_constants.dart';
 
 import '../bloc/metadata_bloc.dart';
@@ -12,7 +13,6 @@ import '../bloc/metadata_event.dart';
 import '../bloc/metadata_state.dart';
 import '../repository/metadata_repository.dart';
 import '../models/metadata_module.dart';
-import 'components/module_card.dart';
 
 class MetadataModules extends StatelessWidget {
   const MetadataModules({super.key});
@@ -37,87 +37,142 @@ class _MetadataDesignerContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<MetadataBloc, MetadataState>(
       builder: (context, state) {
-        if (state.isLoadingModules) {
-          return const Center(child: Loading());
-        }
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Page header (not an AppBar or Scaffold).
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 12, 12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Meta Designer Tool',
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Manage and configure your metadata modules.',
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
-                              ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Refresh',
-                    onPressed: () {
-                      context.read<MetadataBloc>().add(
-                        const LoadMetadataModules(),
-                      );
-                    },
-                    icon: const Icon(Icons.refresh),
-                  ),
-                ],
-              ),
+        if (state.loadError != null && state.allMetadata.isEmpty) {
+          return RetryPageState(
+            icon: Icons.error_outline,
+            title: 'Unable to load metadata modules',
+            message: state.loadError!,
+            action: FilledButton.icon(
+              onPressed: () {
+                context.read<MetadataBloc>().add(
+                  const LoadMetadataModules(forceRefresh: true),
+                );
+              },
+              icon: const Icon(Icons.refresh),
+              label: const Text('Retry'),
             ),
-
-            // Module grid.
-            Expanded(
+          );
+        }
+        return EntityListPage<MetaModule>(
+          title: 'Meta Designer Tool',
+          description: 'Manage and configure your metadata modules.',
+          items: state.allMetadata,
+          titleBuilder: (module) => module.moduleName,
+          subtitleBuilder: (module) => module.moduleCode,
+          descriptionBuilder: (module) =>
+              module.description ?? module.apiBasePath,
+          iconBuilder: (_) => Icons.view_module_outlined,
+          statusBuilder: (module) =>
+              module.isActive ? EntityStatus.active : EntityStatus.inactive,
+          metadataBuilder: (module) => [
+            EntityMetadata(
+              label: module.apiBasePath,
+              icon: Icons.table_chart_outlined,
+              color: Colors.blue,
+            ),
+            if (module.currentVersion > 0)
+              EntityMetadata(
+                label: 'v${module.currentVersion}',
+                icon: Icons.layers_outlined,
+                color: Colors.green,
+              ),
+          ],
+          // stats: [
+          //   EntityStat(
+          //     label: 'Total Modules',
+          //     value: state.allMetadata.length.toString(),
+          //     icon: Icons.view_module_outlined,
+          //     color: Colors.blue,
+          //   ),
+          //   EntityStat(
+          //     label: 'Active',
+          //     value: activeModules.toString(),
+          //     icon: Icons.check_circle_outline,
+          //     color: Colors.green,
+          //   ),
+          //   EntityStat(
+          //     label: 'Inactive',
+          //     value: inactiveModules.toString(),
+          //     icon: Icons.pause_circle_outline,
+          //     color: Colors.orange,
+          //   ),
+          // ],
+          createButtonLabel: 'Add Module',
+          onCreate: () {
+            context.go(
+              ApplicationRoutesConstants.metadataModuleNew,
+              extra: MetaModule.empty(),
+            );
+          },
+          onTap: (module) {
+            context.read<MetadataBloc>().add(SelectEntityMetadata(module));
+            context.go(
+              ApplicationRoutesConstants.metadataModule(module.moduleId),
+            );
+          },
+          loading: state.isLoadingModules,
+          error: state.allMetadata.isEmpty ? state.loadError : null,
+          // errorWidget: state.loadError == null || state.allMetadata.isNotEmpty
+          //     ? null
+          //     : RetryPageState(
+          //         icon: Icons.error_outline,
+          //         title: 'Unable to load metadata modules',
+          //         message: state.loadError!,
+          //         action: FilledButton.icon(
+          //           onPressed: () {
+          //             context.read<MetadataBloc>().add(
+          //               const LoadMetadataModules(forceRefresh: true),
+          //             );
+          //           },
+          //           icon: const Icon(Icons.refresh),
+          //           label: const Text('Retry'),
+          //         ),
+          //       ),
+          onRetry: () {
+            context.read<MetadataBloc>().add(
+              const LoadMetadataModules(forceRefresh: true),
+            );
+          },
+          headerActions: [
+            IconButton(
+              tooltip: 'Refresh',
+              onPressed: () {
+                context.read<MetadataBloc>().add(
+                  const LoadMetadataModules(forceRefresh: true),
+                );
+              },
+              icon: const Icon(Icons.refresh),
+            ),
+          ],
+          searchEmptyBuilder: (context, query, onClear) => Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
               child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: AppSliverGrid<MetaModule>(
-                  items: state.allMetadata,
-                  showAddCard: true,
-                  addCardTitle: 'Add Module',
-                  addCardDescription: 'Create new metadata module',
-                  onAddTap: () {
+                padding: const EdgeInsets.all(20),
+                child: SearchEmptyState(
+                  query: query,
+                  entityName: 'metadata modules',
+                  onClear: onClear,
+                  onCreate: () {
                     context.go(
                       ApplicationRoutesConstants.metadataModuleNew,
                       extra: MetaModule.empty(),
                     );
                   },
-                  itemBuilder: (context, module, index) {
-                    return ModuleCard(
-                      module: module,
-                      onTap: () {
-                        context.read<MetadataBloc>().add(
-                          SelectEntityMetadata(module),
-                        );
-
-                        context.go(
-                          ApplicationRoutesConstants.metadataModule(
-                            module.moduleId,
-                          ),
-                        );
-                      },
-                    );
-                  },
+                  createButtonLabel: 'Add Module',
                 ),
               ),
             ),
-          ],
+          ),
+          showStatistics: true,
+          showSearch: true,
+          showStatusFilter: true,
+          showFilters: true,
+          showGrid: true,
+          showPagination: true,
+          pageSize: 8,
+          maxGridColumns: 4,
+          gridItemHeight: 130,
         );
       },
     );

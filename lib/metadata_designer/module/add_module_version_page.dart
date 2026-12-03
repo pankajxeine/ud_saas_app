@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ud_sass_app/core/config/environment.dart';
 import 'package:ud_sass_app/core/forms/forms.dart';
@@ -104,15 +104,19 @@ class _ModuleVersionForm extends StatelessWidget {
               ),
             );
         if (!context.mounted) return;
-        final version = result.body;
-        if (version?.moduleVersionId != null) {
-          context.go(
-            ApplicationRoutesConstants.metadataVersion(
-              module.moduleId,
-              version!.moduleVersionId!,
-            ),
-          );
+        if (!result.status || result.body?.moduleVersionId == null) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(result.message)));
+          return;
         }
+        final version = result.body;
+        context.go(
+          ApplicationRoutesConstants.metadataVersion(
+            module.moduleId,
+            version!.moduleVersionId!,
+          ),
+        );
       },
     );
   }

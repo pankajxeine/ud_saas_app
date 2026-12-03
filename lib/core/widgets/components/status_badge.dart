@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum AppStatusType { active, inactive, draft, pending, archived }
+enum AppStatusType { active, inactive, draft, pending, archived, published }
 
 class AppStatusBadge extends StatelessWidget {
   final String label;
@@ -20,6 +20,7 @@ class AppStatusBadge extends StatelessWidget {
       AppStatusType.draft => Colors.orange,
       AppStatusType.pending => Colors.blue,
       AppStatusType.archived => Colors.blueGrey,
+      AppStatusType.published => Colors.green,
     };
 
     return Container(

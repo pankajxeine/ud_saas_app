@@ -35,6 +35,13 @@ class EntityListPage<T> extends StatefulWidget {
   final bool loading;
   final String? error;
   final VoidCallback? onRetry;
+  final Widget? errorWidget;
+  final Widget Function(
+    BuildContext context,
+    String query,
+    VoidCallback onClear,
+  )?
+  searchEmptyBuilder;
 
   final Widget? extraFilters;
   final VoidCallback? onClearFilters;
@@ -43,8 +50,10 @@ class EntityListPage<T> extends StatefulWidget {
   final List<EntityStat> stats;
   final String createButtonLabel;
   final String searchHint;
+  final List<Widget> headerActions;
 
   final bool showSearch;
+  final bool showFilters;
   final bool showHeader;
   final bool showStatusFilter;
   final bool showStatistics;
@@ -90,13 +99,17 @@ class EntityListPage<T> extends StatefulWidget {
     this.loading = false,
     this.error,
     this.onRetry,
+    this.errorWidget,
+    this.searchEmptyBuilder,
     this.extraFilters,
     this.onClearFilters,
     this.appliedFilterCount = 0,
     this.stats = const [],
     this.createButtonLabel = 'Create',
     this.searchHint = 'Search...',
+    this.headerActions = const [],
     this.showSearch = true,
+    this.showFilters = true,
     this.showHeader = true,
     this.showStatusFilter = true,
     this.showStatistics = true,
@@ -109,7 +122,12 @@ class EntityListPage<T> extends StatefulWidget {
     this.filterSheetWidth = 360,
     this.filterSheetMobileHeight = 0.82,
     this.emptyWidget,
-    this.padding = const EdgeInsets.all(24),
+    this.padding = const EdgeInsets.only(
+      top: 0,
+      left: 16,
+      right: 16,
+      bottom: 12,
+    ),
     this.contentWrapperBuilder,
   });
 
@@ -192,6 +210,11 @@ class _EntityListPageState<T> extends State<EntityListPage<T>> {
     });
   }
 
+  void _clearSearch() {
+    _searchController.clear();
+    _onSearchChanged('');
+  }
+
   void _openFilterSheet() {
     setState(() {
       _filterOpen = !_filterOpen;
@@ -268,6 +291,7 @@ class _EntityListPageState<T> extends State<EntityListPage<T>> {
         },
         showSearch: widget.showSearch,
         showGrid: widget.showGrid,
+        showFilters: widget.showFilters,
       ),
       content: EntityListContent<T>(
         items: paginatedItems,
@@ -277,7 +301,15 @@ class _EntityListPageState<T> extends State<EntityListPage<T>> {
         loading: widget.loading,
         error: widget.error,
         onRetry: widget.onRetry,
-        emptyWidget: widget.emptyWidget,
+        emptyWidget: _searchQuery.trim().isNotEmpty
+            ? widget.searchEmptyBuilder?.call(
+                    context,
+                    _searchQuery,
+                    _clearSearch,
+                  ) ??
+                  widget.emptyWidget
+            : widget.emptyWidget,
+        errorWidget: widget.errorWidget,
         emptyTitle: _searchQuery.isEmpty
             ? 'No items found'
             : 'No matching items',
@@ -324,6 +356,7 @@ class _EntityListPageState<T> extends State<EntityListPage<T>> {
                 description: widget.description,
                 createButtonLabel: widget.createButtonLabel,
                 onCreate: widget.onCreate,
+                actions: widget.headerActions,
               ),
             if (widget.showStatistics && widget.stats.isNotEmpty) ...[
               const SizedBox(height: 12),

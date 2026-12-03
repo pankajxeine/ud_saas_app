@@ -60,7 +60,6 @@ class AppRouter {
               body: child,
               routesList: protectedRoutes,
               config: const AppLayoutConfig(
-                appBarLayout: AppBarLayout.fullWidth,
                 showAppBar: true,
                 useBackgroundGradient: true,
                 useSurfaceGradient: true,

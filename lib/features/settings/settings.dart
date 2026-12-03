@@ -348,34 +348,9 @@ class _AppearanceEditorState extends State<_AppearanceEditor> {
 
         _SettingsSection(
           title: 'Application layout',
-          description:
-              'Configure the shell navigation and how the application bar is positioned.',
+          description: 'Configure navigation visibility and shell backgrounds.',
           child: Column(
             children: [
-              DropdownButtonFormField<AppBarLayout>(
-                initialValue: layoutConfig.appBarLayout,
-                decoration: const InputDecoration(
-                  labelText: 'Application bar layout',
-                ),
-                items: const [
-                  DropdownMenuItem(
-                    value: AppBarLayout.fullWidth,
-                    child: Text('Full width app bar'),
-                  ),
-                  DropdownMenuItem(
-                    value: AppBarLayout.contentOnly,
-                    child: Text('Content-only app bar'),
-                  ),
-                ],
-                onChanged: (value) {
-                  if (value != null) {
-                    _updateLayoutConfig(
-                      layoutConfig.copyWith(appBarLayout: value),
-                    );
-                  }
-                },
-              ),
-              const SizedBox(height: AppTheme.spaceSm),
               _LayoutSwitch(
                 title: 'Show application bar',
                 value: layoutConfig.showAppBar,

@@ -6,6 +6,7 @@ import 'package:ud_sass_app/core/theme/app_theme.dart';
 import 'package:ud_sass_app/core/theme/bloc/theme_cubit.dart';
 
 import '../navigation/app_route_definition.dart';
+import '../navigation/app_route_registry.dart';
 
 import 'layout/app_layout_config.dart';
 import 'bloc/layout/layout_cubit.dart';
@@ -13,6 +14,7 @@ import 'bloc/layout/layout_state.dart';
 import 'layout/layout_scope.dart';
 import 'widgets/app_sidebar.dart';
 import 'widgets/app_bar.dart';
+import 'widgets/app_breadcrumb.dart';
 import 'widgets/app_navigation.dart';
 import 'app_scaffold.dart';
 
@@ -47,10 +49,15 @@ class _AppLayoutState extends State<AppLayout> {
 
           return BlocBuilder<LayoutCubit, LayoutState>(
             builder: (context, state) {
-              final isMobile = state.sizeClass == SizeClass.mobile;
-              final isTablet = state.sizeClass == SizeClass.tablet;
+              final sizeClass = constraints.maxWidth < kTabletBreakpoint
+                  ? SizeClass.mobile
+                  : constraints.maxWidth < kDesktopBreakpoint
+                  ? SizeClass.tablet
+                  : SizeClass.desktop;
+              final isMobile = sizeClass == SizeClass.mobile;
+              final isTablet = sizeClass == SizeClass.tablet;
 
-              final breakpoint = switch (state.sizeClass) {
+              final breakpoint = switch (sizeClass) {
                 SizeClass.mobile => LayoutBreakpoint.mobile,
                 SizeClass.tablet => LayoutBreakpoint.tablet,
                 SizeClass.desktop => LayoutBreakpoint.desktop,
@@ -125,24 +132,121 @@ class _AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final gradients = theme.extension<AppThemeExtension>();
+    final shellColors = AppTheme.shellColorScheme(theme.brightness);
     final effectiveConfig =
         context.watch<ThemeCubit>().state.settings.layoutConfig ?? config;
 
-    final currentRoute = GoRouterState.of(context).uri.path;
+    final routeState = GoRouterState.of(context);
+    final currentRoute = routeState.uri.path;
+    final breadcrumbRoutes = AppRouteRegistry.breadcrumbs(
+      routesList,
+      currentRoute,
+    );
+    final breadcrumbs = breadcrumbRoutes
+        .map((route) => route.label ?? route.name)
+        .toList();
+    final currentRouteDefinition = AppRouteRegistry.byPath(
+      routesList,
+      currentRoute,
+    );
+    final parentRouteName = currentRouteDefinition?.parentName;
+    final parentRoute = parentRouteName == null
+        ? null
+        : AppRouteRegistry.byName(routesList, parentRouteName);
+    final parentParameters = parentRoute == null
+        ? const <String>{}
+        : RegExp(r':([A-Za-z_][A-Za-z0-9_]*)')
+              .allMatches(parentRoute.path)
+              .map((match) => match.group(1)!)
+              .toSet();
+    final parentPath =
+        parentRoute != null &&
+            parentParameters.every(
+              (parameter) => routeState.pathParameters.containsKey(parameter),
+            )
+        ? AppRouteRegistry.pathFor(
+            routesList,
+            parentRoute.name,
+            parameters: routeState.pathParameters,
+          )
+        : null;
+    AppRouteDefinition? dashboardRoute;
+    for (final route in routesList) {
+      if (route.enabled && route.path == '/dashboard') {
+        dashboardRoute = route;
+        break;
+      }
+    }
+    final fallbackRoute = dashboardRoute;
+
+    final router = GoRouter.of(context);
+    final canGoBack =
+        parentPath != null ||
+        router.canPop() ||
+        (fallbackRoute != null && currentRoute != fallbackRoute.path);
+    final VoidCallback? onBack = canGoBack
+        ? () {
+            if (parentPath != null) {
+              context.go(parentPath);
+            } else if (router.canPop()) {
+              context.pop();
+            } else if (fallbackRoute != null) {
+              context.go(fallbackRoute.path);
+            }
+          }
+        : null;
 
     final isDesktop = !isMobile && !isTablet;
 
     final showSidebar = effectiveConfig.showSidebar && isDesktop;
     final showRail = effectiveConfig.showNavigationRail && isTablet;
     final showBottomBar = effectiveConfig.showBottomNavigation && isMobile;
+    final contentGradient = effectiveConfig.useSurfaceGradient
+        ? LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [shellColors.surfaceContainer, shellColors.surface],
+          )
+        : null;
+    final contentBackground = BoxDecoration(
+      color: effectiveConfig.useSurfaceGradient
+          ? null
+          : shellColors.surfaceContainer,
+      gradient: contentGradient,
+    );
 
     final appBar = effectiveConfig.showAppBar
         ? AppTopBar(
             isMobile: isMobile,
             collapsed: collapsed,
             onToggle: onToggleSidebar,
+            backgroundDecoration: const BoxDecoration(
+              color: Colors.transparent,
+            ),
+            breadcrumbs: isMobile ? const [] : breadcrumbs,
+            onBack: isMobile ? null : onBack,
+          )
+        : null;
+
+    final mobilePageHeader = isMobile && breadcrumbs.isNotEmpty
+        ? Padding(
+            padding: const EdgeInsets.fromLTRB(8, 0, 16, 8),
+            child: Row(
+              children: [
+                if (onBack != null)
+                  IconButton(
+                    tooltip: 'Back',
+                    onPressed: onBack,
+                    icon: const Icon(Icons.arrow_back_rounded),
+                  ),
+                Expanded(
+                  child: AppBreadcrumb(
+                    currentRoute: currentRoute,
+                    routes: routesList,
+                  ),
+                ),
+              ],
+            ),
           )
         : null;
 
@@ -155,7 +259,7 @@ class _AppShell extends StatelessWidget {
         routesList: routesList,
         collapsed: collapsed,
         currentRoute: currentRoute,
-        onToggle: onToggleSidebar,
+        onToggle: collapsed ? null : onToggleSidebar,
       );
     }
 
@@ -164,68 +268,58 @@ class _AppShell extends StatelessWidget {
       return Expanded(
         child: Container(
           width: double.infinity,
-          decoration: BoxDecoration(
-            color: effectiveConfig.useSurfaceGradient
-                ? null
-                : colorScheme.surfaceContainer,
-            gradient: effectiveConfig.useSurfaceGradient && gradients != null
-                ? gradients.surfaceGradient
-                : null,
-            borderRadius: const BorderRadius.only(
+          decoration: const BoxDecoration(
+            borderRadius: BorderRadius.only(
               topLeft: Radius.circular(AppTheme.radiusLarge),
               topRight: Radius.circular(AppTheme.radiusLarge),
             ),
           ),
-          clipBehavior: Clip.antiAlias,
+          // clipBehavior: Clip.antiAlias,
           child: child,
         ),
       );
     }
 
-    Widget buildNavigation() {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [buildSidebar(), buildContentSurface(body)],
-      );
-    }
-
-    final Widget content;
-
-    switch (effectiveConfig.appBarLayout) {
-      case AppBarLayout.fullWidth:
-        content = Column(
-          children: [
-            if (appBar != null) appBar,
-            Expanded(child: buildNavigation()),
-          ],
-        );
-
-      case AppBarLayout.contentOnly:
-        content = Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            buildSidebar(),
-            Expanded(
-              child: Column(
-                children: [
-                  if (appBar != null) appBar,
-                  buildContentSurface(body),
-                ],
-              ),
+    final content = Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        buildSidebar(),
+        Expanded(
+          child: Container(
+            decoration: contentBackground,
+            child: Column(
+              children: [
+                if (appBar != null) appBar,
+                if (mobilePageHeader != null) mobilePageHeader,
+                buildContentSurface(body),
+              ],
             ),
-          ],
-        );
-    }
+          ),
+        ),
+      ],
+    );
 
-    final backgroundDecoration =
-        effectiveConfig.useBackgroundGradient && gradients != null
-        ? BoxDecoration(gradient: gradients.backgroundGradient)
-        : BoxDecoration(color: colorScheme.surface);
+    final backgroundDecoration = effectiveConfig.useBackgroundGradient
+        ? BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [shellColors.surface, shellColors.surfaceContainerHigh],
+            ),
+          )
+        : BoxDecoration(color: shellColors.surface);
 
     return AppScaffold(
-      key: scaffoldKey,
-      backgroundColor: colorScheme.surface,
-      drawer: isMobile ? AppNavDrawer(routes: routesList) : null,
+      scaffoldKey: scaffoldKey,
+      backgroundColor: shellColors.surface,
+      drawer: Drawer(
+        width: 280,
+        child: AppSidebar(
+          routesList: routesList,
+          currentRoute: currentRoute,
+          onNavigate: (_) => Navigator.pop(context),
+        ),
+      ),
       bottomNavigationBar: showBottomBar
           ? AppNavigation(
               currentRoute: currentRoute,

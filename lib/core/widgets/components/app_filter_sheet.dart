@@ -169,31 +169,26 @@ class _AppFilterSheetState extends State<AppFilterSheet>
   }
 
   Widget _buildSplitLayout() {
-    final scheme = Theme.of(context).colorScheme;
-
-    return ColoredBox(
-      color: scheme.surfaceContainer,
-      child: Row(
-        children: [
-          Expanded(child: widget.mainContent),
-          ClipRect(
-            child: AnimatedBuilder(
-              animation: _controller,
-              builder: (context, child) {
-                return Align(
-                  alignment: Alignment.centerRight,
-                  widthFactor: _controller.value,
-                  child: FadeTransition(
-                    opacity: _fadeAnimation,
-                    child: SizedBox(width: widget.width, child: child),
-                  ),
-                );
-              },
-              child: _buildPanel(),
-            ),
+    return Row(
+      children: [
+        Expanded(child: widget.mainContent),
+        ClipRect(
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, child) {
+              return Align(
+                alignment: Alignment.centerRight,
+                widthFactor: _controller.value,
+                child: FadeTransition(
+                  opacity: _fadeAnimation,
+                  child: SizedBox(width: widget.width, child: child),
+                ),
+              );
+            },
+            child: _buildPanel(),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

@@ -3,11 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:ud_sass_app/core/config/environment.dart';
-import 'package:ud_sass_app/core/theme/app_theme.dart';
-import 'package:ud_sass_app/core/widgets/page_responsive_layout.dart';
-import 'package:ud_sass_app/core/widgets/components/app_grid_card.dart';
+import 'package:ud_sass_app/core/widgets/components/page_header.dart';
+import 'package:ud_sass_app/core/widgets/components/status_badge.dart';
 import 'package:ud_sass_app/core/widgets/components/loading.dart';
-import 'package:ud_sass_app/core/widgets/components/title_header.dart';
+import 'package:ud_sass_app/core/widgets/components/retry_page_state.dart';
+import 'package:ud_sass_app/core/widgets/list/list.dart';
 
 import 'package:ud_sass_app/routes/app_routes_constants.dart';
 
@@ -24,8 +24,6 @@ class MetadataModule extends StatelessWidget {
   const MetadataModule({super.key, required this.moduleId});
 
   final String moduleId;
-
-  static const double _desktopBreakpoint = 1000;
 
   @override
   Widget build(BuildContext context) {
@@ -44,279 +42,136 @@ class MetadataModule extends StatelessWidget {
           final module = state.module;
 
           if (module == null) {
+            if (state.loadError != null) {
+              return RetryPageState(
+                icon: Icons.error_outline,
+                title: 'Unable to load module',
+                message: state.loadError!,
+                action: FilledButton.icon(
+                  onPressed: () {
+                    context.read<MetadataBloc>().add(
+                      LoadMetadataModuleById(
+                        moduleId: moduleId,
+                        forceRefresh: true,
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Retry'),
+                ),
+              );
+            }
             return const Center(child: Text('Module is empty'));
           }
 
-          return PageResponsiveLayout(
-            header: const _Header(),
-            desktopChild: _DesktopModuleLayout(module: module),
-            mobileChild: _MobileModuleLayout(module: module),
+          return Row(
+            children: [
+              Expanded(
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            PageHeader(
+                              title: module.moduleName,
+                              description: module.description,
+                              leading: Container(
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFFFEEE6),
+                                  borderRadius: BorderRadius.circular(18),
+                                ),
+                                child: const Icon(
+                                  Icons.web_asset_rounded,
+                                  color: Colors.deepOrange,
+                                  size: 58,
+                                ),
+                              ),
+                              status: AppStatusBadge(
+                                label: module.isActive ? 'Active' : 'Inactive',
+                                type: module.isActive
+                                    ? AppStatusType.active
+                                    : AppStatusType.inactive,
+                              ),
+                              metadata: [
+                                PageHeaderMetadata(
+                                  icon: Icons.storage_outlined,
+                                  label: module.schemaName,
+                                ),
+                                PageHeaderMetadata(
+                                  icon: Icons.table_chart_outlined,
+                                  label: module.tableName,
+                                ),
+                                PageHeaderMetadata(
+                                  icon: Icons.api_outlined,
+                                  label: module.apiBasePath.isEmpty
+                                      ? 'Not set'
+                                      : module.apiBasePath,
+                                ),
+                                PageHeaderMetadata(
+                                  icon: Icons.layers_outlined,
+                                  label: module.currentVersion == 0
+                                      ? 'Not created'
+                                      : 'v${module.currentVersion}',
+                                ),
+                              ],
+                              actions: [
+                                OutlinedButton.icon(
+                                  onPressed: () {
+                                    // Open application edit page.
+                                  },
+                                  icon: const Icon(Icons.edit_outlined),
+                                  label: const Text('Edit'),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 24),
+                            _ModuleVersionsSection(module: module),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           );
+
+          // return PageResponsiveLayout(
+          //   header: const _Header(),
+          //   desktopChild: _DesktopModuleLayout(module: module),
+          //   mobileChild: _MobileModuleLayout(module: module),
+          // );
         },
       ),
     );
   }
 }
 
-// -----------------------------------------------------------------------------
-// Page Header
-// -----------------------------------------------------------------------------
-
-class _Header extends StatelessWidget {
-  const _Header();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Row(
-        children: [
-          IconButton(
-            tooltip: 'Back',
-            onPressed: () {
-              if (context.canPop()) {
-                context.pop();
-              }
-            },
-            icon: const Icon(Icons.arrow_back_rounded),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              'Configure Module',
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          Icon(Icons.tune_rounded, color: scheme.onSurfaceVariant, size: 20),
-        ],
-      ),
-    );
-  }
-}
-
-// -----------------------------------------------------------------------------
-// Desktop Layout
-// -----------------------------------------------------------------------------
-
-class _DesktopModuleLayout extends StatelessWidget {
-  const _DesktopModuleLayout({required this.module});
-
-  final MetaModule module;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(flex: 1, child: _ModuleSummaryCard(module: module)),
-        const SizedBox(width: AppTheme.spaceMd),
-        Expanded(
-          flex: 2,
-          child: _ModuleVersionsCard(module: module, shrinkWrap: false),
-        ),
-      ],
-    );
-  }
-}
-
-// -----------------------------------------------------------------------------
-// Mobile and Tablet Layout
-// -----------------------------------------------------------------------------
-
-class _MobileModuleLayout extends StatelessWidget {
-  const _MobileModuleLayout({required this.module});
-
-  final MetaModule module;
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _ModuleSummaryCard(module: module),
-          const SizedBox(height: 10),
-          _ModuleVersionsCard(module: module, shrinkWrap: true),
-        ],
-      ),
-    );
-  }
-}
-
-// -----------------------------------------------------------------------------
-// Module Summary Card
-// -----------------------------------------------------------------------------
-
-class _ModuleSummaryCard extends StatelessWidget {
-  const _ModuleSummaryCard({required this.module});
+class _ModuleVersionsSection extends StatelessWidget {
+  const _ModuleVersionsSection({required this.module});
 
   final MetaModule module;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-
-    final description = module.description?.trim();
+    final versions = module.metaModuleVersions;
 
     return Card(
       margin: EdgeInsets.zero,
       elevation: 0,
-      color: scheme.surfaceContainerLow,
+      color: theme.colorScheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
-        side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.5)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Module identity
-            TitleHeader(
-              title: module.moduleName,
-              subTitle: module.moduleCode,
-              status: module.isActive,
-              icon: _moduleIcon(module.icon),
-            ),
-            if (description != null && description.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Text(
-                description,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                  height: 1.4,
-                ),
-              ),
-            ],
-            const SizedBox(height: 12),
-            Divider(
-              height: 1,
-              color: scheme.outlineVariant.withValues(alpha: 0.6),
-            ),
-            const SizedBox(height: 12),
-
-            // Module properties
-            _SummaryValue(
-              icon: Icons.storage_outlined,
-              label: 'Database schema',
-              value: module.schemaName,
-            ),
-            _SummaryValue(
-              icon: Icons.table_chart_outlined,
-              label: 'Table',
-              value: module.tableName,
-            ),
-            _SummaryValue(
-              icon: Icons.api_outlined,
-              label: 'API base path',
-              value: module.apiBasePath.isEmpty
-                  ? 'Not set'
-                  : module.apiBasePath,
-            ),
-            _SummaryValue(
-              icon: Icons.layers_outlined,
-              label: 'Current version',
-              value: module.currentVersion == 0
-                  ? 'Not created'
-                  : 'v${module.currentVersion}',
-              showBottomPadding: false,
-            ),
-          ],
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
         ),
       ),
-    );
-  }
-
-  IconData _moduleIcon(String? icon) => switch (icon) {
-    'users' => Icons.people_outline,
-    'settings' => Icons.settings_outlined,
-    'file' => Icons.insert_drive_file_outlined,
-    _ => Icons.inventory_2_outlined,
-  };
-}
-
-// -----------------------------------------------------------------------------
-// Module Status
-// -----------------------------------------------------------------------------
-
-class _ModuleStatus extends StatelessWidget {
-  const _ModuleStatus({required this.isActive});
-
-  final bool isActive;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
-    final background = isActive
-        ? scheme.tertiaryContainer
-        : scheme.surfaceContainerHighest;
-
-    final foreground = isActive
-        ? scheme.onTertiaryContainer
-        : scheme.onSurfaceVariant;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            isActive ? Icons.check_circle : Icons.pause_circle_outline,
-            size: 13,
-            color: foreground,
-          ),
-          const SizedBox(width: 5),
-          Text(
-            isActive ? 'Active' : 'Inactive',
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: foreground,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// -----------------------------------------------------------------------------
-// Module Versions Card
-// -----------------------------------------------------------------------------
-
-class _ModuleVersionsCard extends StatelessWidget {
-  const _ModuleVersionsCard({required this.module, required this.shrinkWrap});
-
-  final MetaModule module;
-  final bool shrinkWrap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-
-    return Card(
-      margin: EdgeInsets.zero,
-      elevation: 0,
-      color: scheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
-        side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.5)),
-      ),
-      clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -328,166 +183,68 @@ class _ModuleVersionsCard extends StatelessWidget {
                     children: [
                       Text(
                         'Schema Versions',
-                        style: theme.textTheme.titleSmall?.copyWith(
+                        style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 4),
                       Text(
-                        '${module.metaModuleVersions.length} versions available',
+                        '${versions.length} versions available',
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
+                          color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],
                   ),
                 ),
-                Icon(
-                  Icons.layers_outlined,
-                  color: scheme.onSurfaceVariant,
-                  size: 19,
+                IconButton(
+                  tooltip: 'Add version',
+                  onPressed: () => _addVersion(context),
+                  icon: const Icon(Icons.add_rounded),
                 ),
               ],
             ),
             const SizedBox(height: 12),
-            Divider(
-              height: 1,
-              color: scheme.outlineVariant.withValues(alpha: 0.6),
-            ),
-            const SizedBox(height: 12),
-            if (shrinkWrap)
-              AppSliverGrid<MetaModuleVersion>(
-                items: module.metaModuleVersions,
-                showAddCard: true,
-                addCardTitle: 'Add Version',
-                addCardDescription: 'Create schema version',
-                addCardIcon: Icons.add_rounded,
-                onAddTap: () {
-                  context.push(
-                    ApplicationRoutesConstants.metadataVersionNew(
-                      module.moduleId,
-                    ),
-                  );
-                },
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                minCardWidth: 230,
-                mainAxisSpacing: 10,
-                crossAxisSpacing: 10,
-                mobileChildAspectRatio: 3.0,
-                childAspectRatio: 2.5,
-                itemBuilder: (context, version, index) {
-                  return _versionCard(context, module, version);
-                },
-              )
-            else
-              Expanded(
-                child: AppSliverGrid<MetaModuleVersion>(
-                  items: module.metaModuleVersions,
-                  showAddCard: true,
-                  addCardTitle: 'Add Version',
-                  addCardDescription: 'Create schema version',
-                  addCardIcon: Icons.add_rounded,
-                  onAddTap: () {
-                    context.push(
-                      ApplicationRoutesConstants.metadataVersionNew(
-                        module.moduleId,
-                      ),
-                    );
-                  },
-                  minCardWidth: 230,
-                  mainAxisSpacing: 10,
-                  crossAxisSpacing: 10,
-                  childAspectRatio: 2.5,
-                  mobileChildAspectRatio: 3.0,
-                  itemBuilder: (context, version, index) {
-                    return _versionCard(context, module, version);
-                  },
-                ),
+            EntityListContent<MetaModuleVersion>(
+              items: versions,
+              isEmpty: versions.isEmpty,
+              itemBuilder: (context, version, _) => ModuleVersionCard(
+                version: version,
+                onTap: () => _openVersion(context, version),
               ),
+              isGridView: true,
+              showGrid: true,
+              maxGridColumns: 4,
+              gridItemHeight: 140,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              listItemSpacing: 8,
+              emptyTitle: 'No schema versions',
+              emptyMessage: 'Create a version to define this module schema.',
+              onCreate: () => _addVersion(context),
+              createButtonLabel: 'Add Version',
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _versionCard(
-    BuildContext context,
-    MetaModule module,
-    MetaModuleVersion version,
-  ) {
-    return ModuleVersionCard(
-      version: version,
-      onTap: () {
-        context.read<MetadataBloc>().add(
-          SelectModuleVersionMetadata(module: module, version: version),
-        );
-
-        final uri = ApplicationRoutesConstants.metadataVersion(
-          version.moduleId!,
-          version.moduleVersionId!,
-        );
-
-        context.go(uri);
-      },
+  void _addVersion(BuildContext context) {
+    context.push(
+      ApplicationRoutesConstants.metadataVersionNew(module.moduleId),
     );
   }
-}
 
-// -----------------------------------------------------------------------------
-// Summary Value
-// -----------------------------------------------------------------------------
+  void _openVersion(BuildContext context, MetaModuleVersion version) {
+    final versionId = version.moduleVersionId;
+    if (versionId == null || versionId.isEmpty) return;
 
-class _SummaryValue extends StatelessWidget {
-  const _SummaryValue({
-    required this.icon,
-    required this.label,
-    required this.value,
-    this.showBottomPadding = true,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-  final bool showBottomPadding;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: showBottomPadding ? 10 : 0),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 16, color: scheme.onSurfaceVariant),
-          const SizedBox(width: 9),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  value,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: scheme.onSurface,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+    context.read<MetadataBloc>().add(
+      SelectModuleVersionMetadata(module: module, version: version),
+    );
+    context.go(
+      ApplicationRoutesConstants.metadataVersion(module.moduleId, versionId),
     );
   }
 }

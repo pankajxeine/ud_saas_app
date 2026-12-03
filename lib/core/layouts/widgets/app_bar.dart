@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../layout/layout_scope.dart';
-import '../../theme/app_theme.dart';
 
 class AppTopBar extends StatelessWidget {
   const AppTopBar({
@@ -9,10 +8,13 @@ class AppTopBar extends StatelessWidget {
     required this.isMobile,
     this.collapsed = false,
     this.onToggle,
+    this.backgroundDecoration,
+    this.onBack,
 
     // Page information
     this.title = 'UD SaaS',
     this.subtitle,
+    this.breadcrumbs = const [],
     this.leading,
     this.titleWidget,
 
@@ -40,9 +42,12 @@ class AppTopBar extends StatelessWidget {
   final bool isMobile;
   final bool collapsed;
   final VoidCallback? onToggle;
+  final Decoration? backgroundDecoration;
+  final VoidCallback? onBack;
 
   final String title;
   final String? subtitle;
+  final List<String> breadcrumbs;
   final Widget? leading;
   final Widget? titleWidget;
 
@@ -70,68 +75,98 @@ class AppTopBar extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
-    return Material(
-      color: colors.surface,
-      child: Container(
-        height: height,
-        padding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 8),
-        child: Row(
-          children: [
-            _buildLeading(context),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = isMobile || constraints.maxWidth < 700;
 
-            const SizedBox(width: 12),
+        return Material(
+          color: Colors.transparent,
+          child: Container(
+            decoration:
+                backgroundDecoration ?? BoxDecoration(color: colors.surface),
+            height: height,
+            padding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 8),
+            child: Row(
+              children: [
+                _buildLeading(context),
 
-            Expanded(child: titleWidget ?? _buildTitle(context)),
+                SizedBox(width: compact ? 4 : 12),
 
-            if (showSearch && !isMobile) ...[
-              _buildSearchButton(context),
-              const SizedBox(width: 8),
-            ],
+                Expanded(
+                  child:
+                      titleWidget ??
+                      (breadcrumbs.isEmpty
+                          ? _buildTitle(context)
+                          : _buildBreadcrumbs(context)),
+                ),
 
-            ...actions,
+                if (showSearch && !compact) ...[
+                  _buildSearchButton(context),
+                  const SizedBox(width: 8),
+                ],
 
-            if (showNotifications) ...[
-              _buildNotificationButton(context),
-              const SizedBox(width: 4),
-            ],
+                ...actions,
 
-            if (showSettings && !isMobile) ...[
-              _buildActionButton(
-                context,
-                icon: Icons.settings_outlined,
-                tooltip: 'Settings',
-                onPressed: onSettings,
-              ),
-              const SizedBox(width: 8),
-            ],
+                if (showNotifications) ...[
+                  _buildNotificationButton(context),
+                  const SizedBox(width: 4),
+                ],
 
-            if (showProfile) _buildProfile(context),
-          ],
-        ),
-      ),
+                if (showSettings && !compact) ...[
+                  _buildActionButton(
+                    context,
+                    icon: Icons.settings_outlined,
+                    tooltip: 'Settings',
+                    onPressed: onSettings,
+                  ),
+                  const SizedBox(width: 8),
+                ],
+
+                if (showProfile) _buildProfile(context, compact: compact),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
   Widget _buildLeading(BuildContext context) {
     if (leading != null) return leading!;
 
+    final children = <Widget>[];
+
     if (isMobile) {
-      return IconButton(
-        tooltip: 'Open navigation',
-        onPressed: MainLayoutScope.of(context).openDrawer,
-        icon: const Icon(Icons.menu_rounded),
+      children.add(
+        IconButton(
+          tooltip: 'Open navigation',
+          onPressed: MainLayoutScope.of(context).openDrawer,
+          icon: const Icon(Icons.menu_rounded),
+        ),
+      );
+    } else if (collapsed && onToggle != null) {
+      children.add(
+        IconButton(
+          tooltip: 'Expand navigation',
+          onPressed: onToggle,
+          icon: const Icon(Icons.menu_open_rounded),
+        ),
       );
     }
 
-    if (onToggle != null) {
-      return IconButton(
-        tooltip: collapsed ? 'Expand navigation' : 'Collapse navigation',
-        onPressed: onToggle,
-        icon: Icon(collapsed ? Icons.menu_open_rounded : Icons.menu_rounded),
+    if (onBack != null) {
+      children.add(
+        IconButton(
+          tooltip: 'Back',
+          onPressed: onBack,
+          icon: const Icon(Icons.arrow_back_rounded),
+        ),
       );
     }
 
-    return const SizedBox(width: 8);
+    if (children.isEmpty) return const SizedBox(width: 8);
+
+    return Row(mainAxisSize: MainAxisSize.min, children: children);
   }
 
   Widget _buildTitle(BuildContext context) {
@@ -160,6 +195,42 @@ class AppTopBar extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+
+  Widget _buildBreadcrumbs(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var index = 0; index < breadcrumbs.length; index++) ...[
+            if (index > 0)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Icon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            Text(
+              breadcrumbs[index],
+              maxLines: 1,
+              style: index == breadcrumbs.length - 1
+                  ? theme.textTheme.titleSmall?.copyWith(
+                      color: theme.colorScheme.onSurface,
+                      fontWeight: FontWeight.w700,
+                    )
+                  : theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 
@@ -211,7 +282,7 @@ class AppTopBar extends StatelessWidget {
     );
   }
 
-  Widget _buildProfile(BuildContext context) {
+  Widget _buildProfile(BuildContext context, {required bool compact}) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
@@ -282,7 +353,7 @@ class AppTopBar extends StatelessWidget {
                 ),
               ),
             ),
-            if (!isMobile) ...[
+            if (!compact) ...[
               const SizedBox(width: 8),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 110),

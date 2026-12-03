@@ -5,6 +5,7 @@ import '../layout/entity_form_layout.dart';
 import '../models/entity_meta.dart';
 import '../models/field_meta.dart';
 import '../registry/entity_field_widget_registry.dart';
+import '../widgets/form_meta_field.dart';
 
 import 'entity_form_array.dart';
 import 'entity_form_field_renderer.dart';
@@ -73,6 +74,10 @@ class EntityFormRenderer extends StatelessWidget {
         mode: mode,
         registry: registry,
       );
+    }
+
+    if (mode == EntityMode.view) {
+      return FormMetaField(field: field, value: control.value);
     }
 
     return EntityFormFieldRenderer(

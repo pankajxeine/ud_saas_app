@@ -10,6 +10,8 @@ import 'validation/entity_custom_validator_registry.dart';
 import 'validation/entity_validation_factory.dart';
 import 'validation/entity_validation_message_resolver.dart';
 
+export 'widgets/form_meta_field.dart';
+
 IconData _sectionIcon(String? iconName) {
   final name = iconName
       ?.trim()
@@ -50,6 +52,7 @@ class AppReactiveForm extends StatefulWidget {
     this.registry,
     this.customValidators,
     this.onSubmit,
+    this.showBorder = true,
   });
 
   final EntityMeta meta;
@@ -62,6 +65,7 @@ class AppReactiveForm extends StatefulWidget {
   final EntityCustomValidatorRegistry? customValidators;
 
   final Future<void> Function(Map<String, dynamic> data)? onSubmit;
+  final bool showBorder;
 
   @override
   State<AppReactiveForm> createState() => _EntityReactiveFormState();
@@ -278,6 +282,7 @@ class _EntityReactiveFormState extends State<AppReactiveForm> {
   Widget _buildFieldsCard(List<FieldMeta<dynamic>> fields, {String? title}) {
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 8),
+      shape: _formCardShape,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -328,6 +333,7 @@ class _EntityReactiveFormState extends State<AppReactiveForm> {
     debugPrint("form layout section fields : $section.id $fields");
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 8),
+      shape: _formCardShape,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: EntityFormRenderer(
@@ -337,6 +343,20 @@ class _EntityReactiveFormState extends State<AppReactiveForm> {
           registry: _registry,
         ),
       ),
+    );
+  }
+
+  ShapeBorder? get _formCardShape {
+    if (widget.showBorder) return null;
+
+    final themeShape = Theme.of(context).cardTheme.shape;
+    if (themeShape is RoundedRectangleBorder) {
+      return themeShape.copyWith(side: BorderSide.none);
+    }
+
+    return RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(12),
+      side: BorderSide.none,
     );
   }
 }

@@ -9,12 +9,14 @@ class EntityListHeader extends StatelessWidget {
     this.description,
     this.createButtonLabel = 'Create',
     this.onCreate,
+    this.actions = const [],
   });
 
   final String title;
   final String? description;
   final String createButtonLabel;
   final VoidCallback? onCreate;
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +55,7 @@ class EntityListHeader extends StatelessWidget {
             label: Text(createButtonLabel),
           ),
         ],
+        for (final action in actions) ...[const SizedBox(width: 8), action],
       ],
     );
   }

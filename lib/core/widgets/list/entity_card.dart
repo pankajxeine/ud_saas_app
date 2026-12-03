@@ -8,6 +8,8 @@ class EntityCard<T> extends StatelessWidget {
   final T item;
 
   final String title;
+  final Color? titleColor;
+  final FontWeight? titleFontWeight;
   final String? subtitle;
   final String? description;
 
@@ -31,6 +33,8 @@ class EntityCard<T> extends StatelessWidget {
     super.key,
     required this.item,
     required this.title,
+    this.titleColor,
+    this.titleFontWeight,
     this.subtitle,
     this.description,
     required this.icon,
@@ -260,9 +264,13 @@ class EntityCard<T> extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style:
-                    titleStyle ??
+                    titleStyle?.copyWith(
+                      color: titleColor ?? titleStyle.color,
+                      fontWeight: titleFontWeight ?? titleStyle.fontWeight,
+                    ) ??
                     theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
+                      color: titleColor,
+                      fontWeight: titleFontWeight ?? FontWeight.w600,
                     ),
               ),
             ),

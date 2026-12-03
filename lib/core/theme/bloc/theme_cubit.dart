@@ -12,7 +12,6 @@ import 'package:ud_sass_app/core/theme/theme_utils.dart'
         kPrefsDensityBaseContainerPadding,
         kPrefsDensityBaseContentPadding,
         kPrefsDensityBaseGap,
-        kPrefsLayoutAppBar,
         kPrefsLayoutShowAppBar,
         kPrefsLayoutShowSidebar,
         kPrefsLayoutShowNavigationRail,
@@ -197,13 +196,6 @@ class ThemeCubit extends Cubit<ThemeState> {
       }
     }
 
-    if (!await preferences.setString(
-      kPrefsLayoutAppBar,
-      config.appBarLayout.name,
-    )) {
-      throw StateError('Failed to save the application bar layout.');
-    }
-
     emit(
       state.copyWith(
         settings: _copySettings(state.settings, layoutConfig: config),
@@ -224,7 +216,6 @@ class ThemeCubit extends Cubit<ThemeState> {
       kPrefsDensityBaseContainerPadding,
       kPrefsDensityBaseGap,
       kPrefsDensityBaseContentPadding,
-      kPrefsLayoutAppBar,
       kPrefsLayoutShowAppBar,
       kPrefsLayoutShowSidebar,
       kPrefsLayoutShowNavigationRail,

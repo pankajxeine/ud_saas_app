@@ -1,19 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ud_sass_app/core/config/environment.dart';
 import 'package:ud_sass_app/core/widgets/components/loading.dart';
 import 'package:ud_sass_app/core/widgets/components/page_header.dart';
 import 'package:ud_sass_app/core/widgets/components/status_badge.dart';
 
 import '../../bloc/catalog_bloc.dart';
 import '../../bloc/catalog_state.dart';
-import '../../bloc/catalog_event.dart';
 
 import '../../models/catalog_application.dart';
 import '../../models/catalog_module.dart';
 import '../../models/catalog_category.dart';
-
-import '../../services/catalog_service.dart';
 
 class ApplicationDetailPage extends StatelessWidget {
   const ApplicationDetailPage({super.key, required this.applicationId});
@@ -72,9 +68,11 @@ class _ApplicationWorkspace extends StatelessWidget {
                             size: 58,
                           ),
                         ),
-                        status: const AppStatusBadge(
-                          label: 'Active',
-                          type: AppStatusType.active,
+                        status: AppStatusBadge(
+                          label: application.isActive ? 'Active' : 'Inactive',
+                          type: application.isActive
+                              ? AppStatusType.active
+                              : AppStatusType.inactive,
                         ),
                         metadata: [
                           PageHeaderMetadata(

@@ -5,6 +5,7 @@ import '../factory/entity_form_control_factory.dart';
 import '../models/entity_meta.dart';
 import '../models/field_meta.dart';
 import '../registry/entity_field_widget_registry.dart';
+import '../widgets/form_meta_field.dart';
 
 import 'entity_form_renderer.dart';
 
@@ -86,12 +87,21 @@ class EntityFormArray extends StatelessWidget {
       );
     }
 
-    return _buildPrimitiveItem(control);
+    return _buildPrimitiveItem(control, index);
   }
 
-  Widget _buildPrimitiveItem(AbstractControl<dynamic> control) {
+  Widget _buildPrimitiveItem(AbstractControl<dynamic> control, int index) {
     if (control is! FormControl<dynamic>) {
       return const Text('Array item renderer is not configured.');
+    }
+
+    if (mode == EntityMode.view) {
+      final itemMeta = field.itemMeta ?? field;
+      return FormMetaField(
+        field: itemMeta,
+        title: itemMeta == field ? '${field.label} ${index + 1}' : null,
+        value: control.value,
+      );
     }
 
     return ReactiveFormField<dynamic, dynamic>(
