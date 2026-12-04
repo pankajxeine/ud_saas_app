@@ -3,6 +3,7 @@ import 'package:reactive_forms/reactive_forms.dart';
 import '../models/entity_meta.dart';
 import '../models/field_meta.dart';
 import '../validation/entity_validation_factory.dart';
+import '../models/json_file_value.dart';
 
 typedef EntityValidatorBuilder =
     List<Validator<dynamic>> Function(FieldMeta<dynamic> field);
@@ -212,6 +213,11 @@ class EntityFormControlFactory {
           asyncValidators: asyncValidators,
         );
 
+      case EntityFieldType.jsonFile:
+        return FormControl<JsonFileValue>(
+          value: normalized as JsonFileValue?,
+          validators: validators,
+        );
       // Multi-select.
       case EntityFieldType.multiselect:
         return FormControl<List<String>>(
@@ -300,12 +306,29 @@ class EntityFormControlFactory {
           return value.map((item) => item.toString()).toList();
         }
         return <String>[];
+
       case EntityFieldType.reference:
         return value;
+
       case EntityFieldType.date:
       case EntityFieldType.time:
         if (value is DateTime) return value;
         return DateTime.tryParse(value.toString());
+
+      case EntityFieldType.jsonFile:
+        if (value is JsonFileValue) {
+          return value;
+        }
+
+        if (value is Map) {
+          try {
+            return JsonFileValue.fromJson(Map<String, dynamic>.from(value));
+          } catch (_) {
+            return null;
+          }
+        }
+
+        return null;
 
       case EntityFieldType.dateRange:
       case EntityFieldType.custom:

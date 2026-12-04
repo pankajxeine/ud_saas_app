@@ -141,26 +141,6 @@ class _ModulesPageState extends State<ModulesPage> {
               ),
             ],
 
-            // extraFilters: ApplicationFilters(
-            //   categories: state.categories
-            //       .map((category) => category.name)
-            //       .toList(),
-
-            //   modules: state.modules.map((module) => module.name).toList(),
-
-            //   // selectedCategory: state.selectedCategory,
-            //   // selectedModule: state.selectedModule,
-            //   onCategoryChanged: (value) {
-            //     context.read<CatalogBloc>().add(
-            //       FilterApplicationByCategory(value),
-            //     );
-            //   },
-
-            //   onModuleChanged: (value) {
-            //     context.read<CatalogBloc>().add(FilterApplicationByModule(value));
-            //   },
-            // ),
-
             // appliedFilterCount: state.activeFilterCount,
             onClearFilters: () {
               context.read<CatalogBloc>().add(ClearApplicationFilters());

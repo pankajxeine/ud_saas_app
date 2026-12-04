@@ -7,6 +7,8 @@ import 'field_meta.dart';
 import 'entity_grid_layout.dart';
 import '../factory/entity_form_control_factory.dart';
 
+import 'json_file_value.dart';
+
 enum EntityMode { view, edit, create }
 
 enum EntityFormLayoutMode { basic, tabs, stepper }
@@ -299,6 +301,12 @@ class EntityMeta {
           validators: validators,
         );
         break;
+      case EntityFieldType.jsonFile:
+        control = FormControl<JsonFileValue>(
+          value: normalizedValue as JsonFileValue?,
+          validators: validators,
+        );
+        break;
       // These are already handled above.
       case EntityFieldType.group:
       case EntityFieldType.custom:
@@ -434,6 +442,23 @@ class EntityMeta {
         return value;
       case EntityFieldType.custom:
         return value;
+      // ==========================================================
+      // JSON File
+      // ==========================================================
+      case EntityFieldType.jsonFile:
+        if (value is JsonFileValue) {
+          return value;
+        }
+
+        if (value is Map) {
+          try {
+            return JsonFileValue.fromJson(Map<String, dynamic>.from(value));
+          } catch (_) {
+            return null;
+          }
+        }
+
+        return null;
     }
   }
 }

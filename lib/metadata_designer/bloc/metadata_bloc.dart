@@ -749,6 +749,9 @@ class MetadataBloc extends Bloc<MetadataEvent, MetadataState> {
     CreateNewModule event,
     Emitter<MetadataState> emit,
   ) async {
+    final data = event.data;
+    print("CreateNewModule data: $data");
+
     /// Check duplicate locally.
     // final module = state.allMetadata.any(
     //   (module) =>

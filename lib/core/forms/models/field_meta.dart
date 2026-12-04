@@ -20,6 +20,7 @@ enum EntityFieldType {
   array,
   custom,
   reference,
+  jsonFile,
 }
 
 /// Select option with separate display label and API value.

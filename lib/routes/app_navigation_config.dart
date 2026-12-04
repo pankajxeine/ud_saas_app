@@ -1,29 +1,36 @@
-// import 'package:flutter/material.dart';
-// import 'package:go_router/go_router.dart';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ud_sass_app/features/catalog/bloc/catalog_event.dart';
-import '../features/catalog/bloc/catalog_bloc.dart';
+import 'package:ud_sass_app/features/catalog/pages/application/application.dart';
 
+// Core navigation
 import '../core/navigation/app_route_definition.dart';
 import '../core/navigation/app_route_registry.dart';
 
+// Global BLoCs
+import '../features/catalog/bloc/catalog_bloc.dart';
+import '../features/catalog/bloc/catalog_event.dart';
+
+// Common pages
 import '../features/auth/login_page.dart';
 import '../features/settings/settings_page.dart';
-import '../features/catalog/pages/application/application.dart';
 import '../features/products/product_list_page.dart';
+
+// Example pages
 import '../features/example/data_grid_page.dart';
 import '../features/example/generic_crud_demo_page.dart';
-// import '../features/example/validation_demo_page.dart';
-// import '../features/example/sample_page.dart';
 
+// Catalog routes
+import '../features/catalog/catalog_routes.dart';
+
+// Metadata routes
+import '../metadata_designer/metadata_router.dart';
+
+// Metadata designer pages (database-driven page types)
 import '../metadata_designer/modules/modules.dart';
 import '../metadata_designer/modules/add_module_page.dart';
 import '../metadata_designer/module/module.dart';
 import '../metadata_designer/module/add_module_version_page.dart';
 import '../metadata_designer/module_version/module_version.dart';
-import '../features/catalog/catalog_routes.dart';
 
 class AppNavigationConfig {
   AppNavigationConfig._();
@@ -41,27 +48,39 @@ class AppNavigationConfig {
   static const settings = 'settings';
   static const login = 'login';
   static const crudDemo = 'crud-demo';
+
   // ---------------------------------------------------------------------------
   // Static routes
   // ---------------------------------------------------------------------------
 
   static final List<AppRouteDefinition> staticRoutes = [
+    // -------------------------------------------------------------------------
+    // Dashboard
+    // -------------------------------------------------------------------------
     AppRouteDefinition(
       name: dashboard,
       path: '/dashboard',
       builder: (context, state) {
-        context.read<CatalogBloc>().add(LoadApplications());
+        final bloc = context.read<CatalogBloc>();
+
+        if (bloc.state.applications.isEmpty && !bloc.state.loading) {
+          bloc.add(LoadApplications());
+        }
+
         return const ApplicationsPage();
       },
       localizationKey: 'dashboard',
       label: 'Dashboard',
-      usesCatalogBloc: true,
       icon: 0xe871,
       showInSidebar: true,
       showInRail: true,
       showInBottomBar: true,
       bottomBarOrder: 1,
     ),
+
+    // -------------------------------------------------------------------------
+    // Authentication
+    // -------------------------------------------------------------------------
     AppRouteDefinition(
       name: login,
       path: '/login',
@@ -70,6 +89,10 @@ class AppNavigationConfig {
       requiresAuth: false,
       showInBreadcrumb: false,
     ),
+
+    // -------------------------------------------------------------------------
+    // Orders
+    // -------------------------------------------------------------------------
     AppRouteDefinition(
       name: orders,
       path: '/orders',
@@ -84,6 +107,9 @@ class AppNavigationConfig {
       bottomBarOrder: 3,
     ),
 
+    // -------------------------------------------------------------------------
+    // Users
+    // -------------------------------------------------------------------------
     AppRouteDefinition(
       name: users,
       path: '/users',
@@ -96,6 +122,9 @@ class AppNavigationConfig {
       showInRail: true,
     ),
 
+    // -------------------------------------------------------------------------
+    // Settings
+    // -------------------------------------------------------------------------
     AppRouteDefinition(
       name: settings,
       path: '/settings',
@@ -106,6 +135,10 @@ class AppNavigationConfig {
       showInSidebar: true,
       showInRail: true,
     ),
+
+    // -------------------------------------------------------------------------
+    // CRUD Demo
+    // -------------------------------------------------------------------------
     AppRouteDefinition(
       name: crudDemo,
       path: '/crud-demo',
@@ -116,84 +149,93 @@ class AppNavigationConfig {
       showInRail: false,
       showInBreadcrumb: false,
     ),
+
+    // -------------------------------------------------------------------------
+    // Feature routes
+    // -------------------------------------------------------------------------
     ...CatalogRoutes.staticRoutes,
+
+    ...MetadataRoutes.staticRoutes,
   ];
 
   // ---------------------------------------------------------------------------
   // Dynamic page builders
   // ---------------------------------------------------------------------------
 
-  /// Page types are registered here, not in AppRouter.
+  /// Resolves database pageType values to Flutter widgets.
   ///
-  /// The database stores the pageType and pageConfig.
-  /// Flutter resolves pageType to the actual widget.
-  static String _moduleId(Uri uri) {
-    final segments = uri.pathSegments;
-
-    if (segments.length < 2 || segments[0] != 'modules') {
-      throw FormatException('Invalid module URI: $uri');
-    }
-
-    return segments[1];
-  }
-
-  static ({String moduleId, String versionId}) _versionIds(Uri uri) {
-    final segments = uri.pathSegments;
-
-    if (segments.length < 4 ||
-        segments[0] != 'modules' ||
-        segments[2] != 'version') {
-      throw FormatException('Invalid module version URI: $uri');
-    }
-
-    return (moduleId: segments[1], versionId: segments[3]);
-  }
-
+  /// These page types are registered once and reused by dynamic routes.
   static void registerPageBuilders({bool replace = false}) {
     AppRouteRegistry.registerPageTypes({
+      // -----------------------------------------------------------------------
+      // Metadata modules list
+      // -----------------------------------------------------------------------
       'modules': (context, state, config) {
         return const MetadataModules();
       },
 
+      // -----------------------------------------------------------------------
+      // Create metadata module
+      // -----------------------------------------------------------------------
       'createModule': (context, state, config) {
         return const AddModulePage();
       },
 
+      // -----------------------------------------------------------------------
+      // Create metadata module version
+      // -----------------------------------------------------------------------
       'createVersion': (context, state, config) {
         final segments = state.uri.pathSegments;
 
         if (segments.length < 5) {
-          throw StateError('Module ID is missing from the route.');
-        }
-
-        return AddModuleVersionPage(moduleId: segments[2]);
-      },
-
-      'module': (context, state, config) {
-        final segments = state.uri.pathSegments;
-
-        if (segments.length < 2) {
-          throw StateError('Module ID is missing from route.');
+          throw StateError(
+            'Module ID is missing from the create version route.',
+          );
         }
 
         final moduleId = segments[2];
-        debugPrint("*** moduleId : $moduleId  ");
+
+        return AddModuleVersionPage(moduleId: moduleId);
+      },
+
+      // -----------------------------------------------------------------------
+      // Metadata module detail
+      // -----------------------------------------------------------------------
+      'module': (context, state, config) {
+        final segments = state.uri.pathSegments;
+
+        if (segments.length < 3) {
+          throw StateError(
+            'Module ID is missing from the module detail route.',
+          );
+        }
+
+        final moduleId = segments[2];
+
+        debugPrint('Metadata module ID: $moduleId');
+
         return MetadataModule(
           key: ValueKey('metadata-module-$moduleId'),
           moduleId: moduleId,
         );
       },
 
+      // -----------------------------------------------------------------------
+      // Metadata module version detail
+      // -----------------------------------------------------------------------
       'moduleVersion': (context, state, config) {
         final segments = state.uri.pathSegments;
 
         if (segments.length < 5) {
-          throw StateError('Module ID or version ID is missing.');
+          throw StateError(
+            'Module ID or version ID is missing from the version route.',
+          );
         }
 
         final moduleId = segments[2];
         final versionId = segments[4];
-        debugPrint("*** moduleId : $moduleId  versionID : $versionId");
+
+        debugPrint('Metadata module ID: $moduleId, Version ID: $versionId');
 
         return MetadataVersionDesign(
           key: ValueKey('metadata-version-$moduleId-$versionId'),
@@ -203,6 +245,10 @@ class AppNavigationConfig {
       },
     }, replace: replace);
   }
+
+  // ---------------------------------------------------------------------------
+  // Build all routes
+  // ---------------------------------------------------------------------------
 
   static List<AppRouteDefinition> buildRoutes({
     List<dynamic> dynamicJson = const [],
@@ -215,10 +261,11 @@ class AppNavigationConfig {
 
     return routes;
   }
+
+  // ---------------------------------------------------------------------------
   // Database-driven route definitions
   // ---------------------------------------------------------------------------
 
-  /// Converts routes received from the backend into AppRouteDefinition.
   static List<AppRouteDefinition> dynamicRoutesFromJson(
     List<Map<String, dynamic>> json,
   ) {
@@ -229,6 +276,7 @@ class AppNavigationConfig {
   // Route getters
   // ---------------------------------------------------------------------------
 
-  static AppRouteDefinition get dashboardRoute =>
-      staticRoutes.firstWhere((route) => route.name == dashboard);
+  static AppRouteDefinition get dashboardRoute {
+    return staticRoutes.firstWhere((route) => route.name == dashboard);
+  }
 }

@@ -512,7 +512,8 @@ class LoadMetadataModuleVersionById extends MetadataEvent {
 /// CREATE NEW MODULE
 /// ------------------------------------------------------------
 class CreateNewModule extends MetadataEvent {
-  const CreateNewModule();
+  final Map<String, dynamic> data;
+  const CreateNewModule(this.data);
 }
 
 class SelectEntityMetadata extends MetadataEvent {

@@ -5,9 +5,9 @@ import 'package:go_router/go_router.dart';
 
 import 'app_route_definition.dart';
 import 'app_route_registry.dart';
+
 import '../layouts/app_layout.dart';
 import '../layouts/layout/app_layout_config.dart';
-import '../../features/catalog/catalog_page.dart';
 
 class AppRouter {
   AppRouter._();
@@ -23,10 +23,16 @@ class AppRouter {
     String loginPath = '/login',
     String homePath = '/dashboard',
   }) {
+    // ------------------------------------------------------------
+    // Validate routes
+    // ------------------------------------------------------------
     AppRouteRegistry.validate(routes);
 
     final enabledRoutes = routes.where((route) => route.enabled).toList();
 
+    // ------------------------------------------------------------
+    // Separate public and protected routes
+    // ------------------------------------------------------------
     final publicRoutes = enabledRoutes
         .where((route) => !route.requiresAuth)
         .toList();
@@ -34,25 +40,29 @@ class AppRouter {
     final protectedRoutes = enabledRoutes
         .where((route) => route.requiresAuth)
         .toList();
-    final catalogRoutes = protectedRoutes
-        .where((route) => route.usesCatalogBloc)
-        .toList();
-    final otherProtectedRoutes = protectedRoutes
-        .where((route) => !route.usesCatalogBloc)
-        .toList();
 
-    // Temporary diagnostics.
+    // ------------------------------------------------------------
+    // Router diagnostics
+    // ------------------------------------------------------------
     debugPrint('========== APP ROUTER ==========');
     debugPrint('Initial location: $initialLocation');
+
     debugPrint('Public routes: ${publicRoutes.map((e) => e.path).toList()}');
+
     debugPrint(
       'Protected routes: ${protectedRoutes.map((e) => e.path).toList()}',
     );
+
     debugPrint('================================');
 
+    // ------------------------------------------------------------
+    // GoRouter route configuration
+    // ------------------------------------------------------------
     final goRoutes = <RouteBase>[
+      // Public routes (Login, Forgot Password, etc.)
       ...AppRouteRegistry.toGoRoutes(publicRoutes),
 
+      // Protected application routes
       if (protectedRoutes.isNotEmpty)
         ShellRoute(
           builder: (context, state, child) {
@@ -66,14 +76,7 @@ class AppRouter {
               ),
             );
           },
-          routes: [
-            ...AppRouteRegistry.toGoRoutes(otherProtectedRoutes),
-            if (catalogRoutes.isNotEmpty)
-              ShellRoute(
-                builder: (context, state, child) => CatalogPage(child: child),
-                routes: AppRouteRegistry.toGoRoutes(catalogRoutes),
-              ),
-          ],
+          routes: AppRouteRegistry.toGoRoutes(protectedRoutes),
         ),
     ];
 
@@ -84,6 +87,9 @@ class AppRouter {
       refreshListenable: refreshListenable,
       routes: goRoutes,
 
+      // ----------------------------------------------------------
+      // Authentication redirect
+      // ----------------------------------------------------------
       redirect: (context, state) async {
         final currentPath = state.uri.path;
 
@@ -91,7 +97,9 @@ class AppRouter {
         debugPrint('Router requested path: $currentPath');
 
         final loggedIn = await isLoggedIn();
+
         final tokenExpired = loggedIn ? await isTokenExpired() : false;
+
         final authenticated = loggedIn && !tokenExpired;
 
         final isLoginPage = currentPath == loginPath;
@@ -102,8 +110,13 @@ class AppRouter {
               (route) => AppRouteRegistry.matchesPath(route.path, currentPath),
             );
 
+        // --------------------------------------------------------
+        // Not authenticated
+        // --------------------------------------------------------
         if (!authenticated) {
-          if (isPublicRoute) return null;
+          if (isPublicRoute) {
+            return null;
+          }
 
           return Uri(
             path: loginPath,
@@ -111,6 +124,9 @@ class AppRouter {
           ).toString();
         }
 
+        // --------------------------------------------------------
+        // Already authenticated - redirect from login
+        // --------------------------------------------------------
         if (isLoginPage) {
           final requestedPath = state.uri.queryParameters['from'];
 
@@ -126,7 +142,10 @@ class AppRouter {
     );
   }
 
-  /// Prevents external and unsafe redirects after login.
+  // --------------------------------------------------------------
+  // Safe internal redirect validation
+  // --------------------------------------------------------------
+
   static bool _isSafeInternalPath(String? path, {required String loginPath}) {
     if (path == null || path.isEmpty) {
       return false;

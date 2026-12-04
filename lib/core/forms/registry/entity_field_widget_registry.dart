@@ -4,6 +4,7 @@ import 'package:reactive_forms/reactive_forms.dart';
 import '../../api/api.dart';
 import '../../config/environment.dart';
 import '../../lookup/lookup_respository.dart';
+
 import '../models/entity_meta.dart';
 import '../models/field_meta.dart';
 
@@ -14,6 +15,7 @@ import '../widgets/input_multiselect_field.dart';
 import '../widgets/input_number_field.dart';
 import '../widgets/reference_field.dart';
 import '../widgets/reactive_field_layout.dart';
+import '../widgets/json_file_picker_field.dart';
 
 import 'entity_field_widget_builder.dart';
 
@@ -24,11 +26,17 @@ class EntityFieldWidgetRegistry {
   }) : _builders = {} {
     _builders
       ..addAll(_defaultBuilders())
-      ..addAll(builders ?? const {});
+      ..addAll({
+        for (final MapEntry<String, EntityFieldWidgetBuilder> entry
+            in (builders ?? <String, EntityFieldWidgetBuilder>{}).entries)
+          _normalizeWidgetName(entry.key): entry.value,
+      });
   }
 
   final Map<String, EntityFieldWidgetBuilder> _builders;
+
   final LookupRepository? lookupRepository;
+
   LookupRepository? _resolvedLookupRepository;
 
   LookupRepository get _referenceRepository =>
@@ -60,12 +68,33 @@ class EntityFieldWidgetRegistry {
   }
 
   String _resolveWidgetName(FieldMeta<dynamic> field) {
-    // Prefer explicit JSON widget.
-    if (field.widget != null && field.widget!.isNotEmpty) {
-      return field.widget!;
+    if (field.widget != null && field.widget!.trim().isNotEmpty) {
+      return _normalizeWidgetName(field.widget!);
     }
 
     return _defaultWidgetForType(field.type);
+  }
+
+  String _normalizeWidgetName(String value) {
+    final normalized = value
+        .trim()
+        .replaceAll('-', '')
+        .replaceAll('_', '')
+        .toLowerCase();
+
+    switch (normalized) {
+      case 'jsonfile':
+        return 'jsonFile';
+
+      case 'multiselect':
+        return 'multiselect';
+
+      case 'daterange':
+        return 'dateRange';
+
+      default:
+        return normalized;
+    }
   }
 
   String _defaultWidgetForType(EntityFieldType type) {
@@ -111,8 +140,12 @@ class EntityFieldWidgetRegistry {
 
       case EntityFieldType.slider:
         return 'slider';
+
       case EntityFieldType.reference:
         return 'reference';
+
+      case EntityFieldType.jsonFile:
+        return 'jsonFile';
 
       case EntityFieldType.group:
       case EntityFieldType.array:
@@ -128,6 +161,7 @@ class EntityFieldWidgetRegistry {
       'password': _textBuilder,
       'phone': _textBuilder,
       'textarea': _textBuilder,
+
       'number': _numberBuilder,
       'currency': _numberBuilder,
 
@@ -137,6 +171,8 @@ class EntityFieldWidgetRegistry {
       'select': _selectBuilder,
       'reference': _referenceBuilder,
       'multiselect': _multiselectBuilder,
+
+      'jsonFile': _jsonFileBuilder,
     };
   }
 
@@ -190,6 +226,21 @@ class EntityFieldWidgetRegistry {
     return AppMultiSelectField(field: field);
   }
 
+  static Widget _jsonFileBuilder({
+    required BuildContext context,
+    required FieldMeta<dynamic> field,
+    required FormGroup form,
+    required AbstractControl<dynamic> control,
+    required EntityMode mode,
+  }) {
+    return ReactiveJsonFileField(
+      formControlName: field.name,
+      label: field.label,
+      hint: field.placeholder,
+      //required: field.required,
+    );
+  }
+
   Widget _referenceBuilder({
     required BuildContext context,
     required FieldMeta<dynamic> field,
@@ -198,6 +249,7 @@ class EntityFieldWidgetRegistry {
     required EntityMode mode,
   }) {
     final reference = field.reference;
+
     if (reference == null) {
       return Text('Reference configuration is missing for ${field.name}.');
     }
@@ -267,6 +319,7 @@ class EntityFieldWidgetRegistry {
 
   LookupRepository _createDefaultLookupRepository() {
     final api = RestApi(baseUrl: ProfileConstants.api.toString());
+
     return LookupRepository(
       fetcher: (endpoint, {query}) async {
         final response = await api.requestWithResponse<dynamic>(
@@ -274,7 +327,9 @@ class EntityFieldWidgetRegistry {
           method: 'GET',
           queryParams: query,
         );
+
         final responseData = _unwrapLookupResponse(response.data);
+
         return ApiParser.parseList<Map<String, dynamic>>(
           responseData,
           (json) => Map<String, dynamic>.from(json),
@@ -288,6 +343,7 @@ class EntityFieldWidgetRegistry {
 
     final map = Map<String, dynamic>.from(response);
     final status = map['status'];
+
     if (status == false ||
         (status is String &&
             const {
@@ -304,6 +360,7 @@ class EntityFieldWidgetRegistry {
 
     if (map.containsKey('body')) return map['body'];
     if (map.containsKey('data')) return map['data'];
+
     return response;
   }
 }

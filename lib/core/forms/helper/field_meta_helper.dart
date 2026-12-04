@@ -2,6 +2,8 @@ import '../models/field_meta.dart';
 import '../models/entity_grid_layout.dart';
 import '../models/entity_meta.dart';
 
+import '../models/json_file_value.dart';
+
 FieldMeta<dynamic> fieldMetaFromJson(Map<String, dynamic> json) {
   final name = json['name']?.toString();
 
@@ -9,8 +11,13 @@ FieldMeta<dynamic> fieldMetaFromJson(Map<String, dynamic> json) {
     throw const FormatException('Field schema requires a non-empty "name".');
   }
 
+  // A jsonFile widget should resolve to the jsonFile field type,
+  // even when the metadata declares its underlying type as object.
+  final widgetName = json['widget']?.toString().toLowerCase();
   // Resolve the data type independently from the widget.
-  final type = _parseFieldType(json['type']);
+  final type = widgetName == 'jsonfile'
+      ? EntityFieldType.jsonFile
+      : _parseFieldType(json['type']);
 
   // UI configuration can be supplied inside "ui" or at the root
   // for backward compatibility with older metadata.
@@ -224,9 +231,15 @@ FieldMeta<dynamic> _fieldMetaFromJsonSchema(
   final isMultiSelect =
       schema['widget']?.toString() == 'multiselect' ||
       (itemSchema is Map && itemSchema['enum'] is List);
-  final type = isMultiSelect
+  final widgetName = schema['widget']?.toString().toLowerCase();
+  final format = schema['format']?.toString().toLowerCase();
+
+  final type = widgetName == 'jsonfile' || format == 'json-file'
+      ? EntityFieldType.jsonFile
+      : isMultiSelect
       ? EntityFieldType.multiselect
       : _schemaType(schema['type']?.toString(), schema['format']?.toString());
+
   final json = <String, dynamic>{
     'name': name,
     'label':
@@ -303,18 +316,25 @@ EntityFieldType _schemaType(String? type, String? format) {
 }
 
 String _schemaWidget(EntityFieldType type) {
-  print("_schemaWidget: type=$type");
   switch (type) {
     case EntityFieldType.boolean:
       return 'switch';
+
     case EntityFieldType.number:
       return 'number';
+
     case EntityFieldType.date:
       return 'date';
+
     case EntityFieldType.group:
       return 'group';
+
     case EntityFieldType.array:
       return 'array';
+
+    case EntityFieldType.jsonFile:
+      return 'jsonFile';
+
     default:
       return 'text';
   }
@@ -421,7 +441,10 @@ extension on FieldMeta<dynamic> {
     'label': label,
     'type': type.name,
     if (widget != null) 'widget': widget,
-    if (initialValue != null) 'initialValue': initialValue,
+    if (initialValue != null)
+      'initialValue': initialValue is JsonFileValue
+          ? initialValue.toJson()
+          : initialValue,
     if (placeholder != null) 'placeholder': placeholder,
     if (helpText != null) 'helpText': helpText,
     if (options.isNotEmpty)
@@ -508,6 +531,10 @@ EntityFieldType _parseFieldType(dynamic value) {
 
     case 'custom':
       return EntityFieldType.custom;
+    case 'jsonfile':
+    case 'json-file':
+    case 'json_file':
+      return EntityFieldType.jsonFile;
   }
 
   // Also accept any additional exact enum names defined by the app.
@@ -570,6 +597,8 @@ String _defaultWidgetForType(EntityFieldType type) {
 
     case EntityFieldType.custom:
       return 'custom';
+    case EntityFieldType.jsonFile:
+      return 'jsonFile';
   }
 }
 
@@ -629,6 +658,20 @@ dynamic _parseInitialValue(dynamic value, EntityFieldType type) {
     case EntityFieldType.array:
       return value is List ? List<dynamic>.from(value) : <dynamic>[];
 
+    case EntityFieldType.jsonFile:
+      if (value is JsonFileValue) {
+        return value;
+      }
+
+      if (value is Map) {
+        try {
+          return JsonFileValue.fromJson(Map<String, dynamic>.from(value));
+        } catch (_) {
+          return null;
+        }
+      }
+
+      return null;
     case EntityFieldType.custom:
       return value;
     case EntityFieldType.reference:

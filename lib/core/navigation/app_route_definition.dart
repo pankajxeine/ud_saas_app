@@ -38,7 +38,6 @@ class AppRouteDefinition {
     this.requiresAuth = true,
     this.isDynamic = false,
     this.enabled = true,
-    this.usesCatalogBloc = false,
   });
 
   final String name;
@@ -76,7 +75,6 @@ class AppRouteDefinition {
 
   final bool isDynamic;
   final bool enabled;
-  final bool usesCatalogBloc;
 
   AppRouteDefinition copyWith({
     String? name,
@@ -100,7 +98,6 @@ class AppRouteDefinition {
     bool? isDynamic,
     bool? enabled,
     bool? requiresAuth,
-    bool? usesCatalogBloc,
   }) {
     return AppRouteDefinition(
       name: name ?? this.name,
@@ -124,7 +121,6 @@ class AppRouteDefinition {
       isDynamic: isDynamic ?? this.isDynamic,
       enabled: enabled ?? this.enabled,
       requiresAuth: requiresAuth ?? this.requiresAuth,
-      usesCatalogBloc: usesCatalogBloc ?? this.usesCatalogBloc,
     );
   }
 }
