@@ -3,33 +3,43 @@
   "title": "EntitlementSnapshot",
   "table": "entitlement_entitlement_snapshot",
   "primaryKey": "entitlement_snapshot_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/entitlement_snapshot",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "entitlement_entitlement_snapshot.operation.list"
     },
-    "create": {
+    {
       "path": "/entitlement_snapshot",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "entitlement_entitlement_snapshot.operation.create"
     },
-    "detail": {
+    {
       "path": "/entitlement_snapshot/{entitlement_snapshot_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "entitlement_entitlement_snapshot.operation.detail"
     },
-    "update": {
+    {
       "path": "/entitlement_snapshot/{entitlement_snapshot_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "entitlement_entitlement_snapshot.operation.update"
     },
-    "delete": {
+    {
       "path": "/entitlement_snapshot/{entitlement_snapshot_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "entitlement_entitlement_snapshot.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,84 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "EntitlementSnapshot"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "entitlement_snapshot_id",
-        "label": "Entitlement Snapshot Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "tenant_application_id",
-        "label": "Tenant Application Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "version",
-        "label": "Version",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "access_mode",
-        "label": "Access Mode",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "reason",
-        "label": "Reason",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "valid_until",
-        "label": "Valid Until",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "payload",
-        "label": "Payload",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "payload_hash",
-        "label": "Payload Hash",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "computed_at",
-        "label": "Computed At",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total EntitlementSnapshots",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "entitlement.snapshot.read",
@@ -132,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -153,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "entitlement_snapshot_id",
       "label": "Entitlement Snapshot Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "entitlement.snapshot.read",
@@ -180,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Entitlement Snapshot Id",
         "placeholder": "Select Entitlement Snapshot Id",
@@ -201,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -212,6 +171,7 @@
     {
       "name": "tenant_application_id",
       "label": "Tenant Application Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -219,6 +179,7 @@
       "reference": {
         "table": "tenancy_tenant_application",
         "column": "tenant_application_id",
+        "responseField": "tenancy_tenant_application",
         "lookup": {
           "endpoint": "/tenancy_tenant_application",
           "strategy": "remote",
@@ -228,11 +189,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "entitlement.snapshot.read",
@@ -266,7 +222,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -277,16 +233,12 @@
     {
       "name": "version",
       "label": "Version",
+      "section": "basic",
       "type": "integer",
       "format": "int64",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "entitlement.snapshot.read",
@@ -320,7 +272,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int64"
@@ -331,16 +283,12 @@
     {
       "name": "access_mode",
       "label": "Access Mode",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "entitlement.snapshot.read",
@@ -374,22 +322,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "reason",
       "label": "Reason",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "entitlement.snapshot.read",
@@ -423,22 +367,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "valid_until",
       "label": "Valid Until",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "entitlement.snapshot.read",
@@ -472,7 +412,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -483,16 +423,12 @@
     {
       "name": "payload",
       "label": "Payload",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "entitlement.snapshot.read",
@@ -526,22 +462,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "payload_hash",
       "label": "Payload Hash",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "entitlement.snapshot.read",
@@ -575,22 +507,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "computed_at",
       "label": "Computed At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "entitlement.snapshot.read",
@@ -623,7 +551,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"

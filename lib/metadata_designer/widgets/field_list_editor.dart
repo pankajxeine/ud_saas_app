@@ -6,6 +6,7 @@ import 'package:ud_sass_app/core/forms/forms.dart';
 import 'package:ud_sass_app/core/forms/helper/entity_meta_helper.dart';
 import 'package:ud_sass_app/core/forms/models/entity_meta.dart';
 import 'package:ud_sass_app/core/widgets/common/responsive_dropdown.dart';
+import 'package:ud_sass_app/core/widgets/components/page_state_view.dart';
 
 import '../bloc/metadata_bloc.dart';
 import '../bloc/metadata_event.dart';
@@ -390,7 +391,10 @@ class _FieldEditorState extends State<FieldEditor> {
   Widget build(BuildContext context) {
     final initialData = _selectedFieldJson();
     if (initialData == null || _selectedFieldName == null) {
-      return const Center(child: Text('No fields available'));
+      return const PageStateView(
+        type: PageStateType.empty,
+        title: 'No fields available',
+      );
     }
 
     return Column(

@@ -1,0 +1,1241 @@
+{
+  "entity": "Account",
+  "title": "Account",
+  "table": "crm_account",
+  "primaryKey": "tax_id",
+  "api": [
+    {
+      "path": "/account",
+      "method": "GET",
+      "operation": "list",
+      "enabled": true,
+      "permission": "crm_account.operation.list"
+    },
+    {
+      "path": "/account",
+      "method": "POST",
+      "operation": "create",
+      "enabled": true,
+      "permission": "crm_account.operation.create"
+    },
+    {
+      "path": "/account/{account_id}",
+      "method": "GET",
+      "operation": "detail",
+      "enabled": true,
+      "permission": "crm_account.operation.detail"
+    },
+    {
+      "path": "/account/{account_id}",
+      "method": "PUT",
+      "operation": "update",
+      "enabled": true,
+      "permission": "crm_account.operation.update"
+    },
+    {
+      "path": "/account/{account_id}",
+      "method": "DELETE",
+      "operation": "delete",
+      "enabled": true,
+      "permission": "crm_account.operation.delete"
+    }
+  ],
+  "grid": {
+    "pageSize": 20,
+    "defaultSort": {
+      "field": "record_code",
+      "direction": "desc"
+    }
+  },
+  "search": {
+    "quickSearch": [
+      "record_code"
+    ],
+    "filters": []
+  },
+  "presentation": {
+    "title": {
+      "fields": [
+        "display_name",
+        "account_name",
+        "legal_name",
+        "account_number"
+      ],
+      "fallback": "Account"
+    },
+    "subtitle": {
+      "fields": [
+        "account_number",
+        "record_code"
+      ]
+    },
+    "description": {
+      "fields": [
+        "account_type",
+        "industry_code",
+        "country_code"
+      ]
+    },
+    "icon": "business",
+    "metadata": [
+      {
+        "field": "account_type",
+        "label": "Type",
+        "icon": "category"
+      },
+      {
+        "field": "country_code",
+        "label": "Country",
+        "icon": "public"
+      },
+      {
+        "field": "employee_band",
+        "label": "Employees",
+        "icon": "groups"
+      }
+    ],
+    "statistics": [
+      {
+        "label": "Total Accounts",
+        "source": "pagination.total",
+        "icon": "business",
+        "color": "primary"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
+  "fields": [
+    {
+      "name": "record_code",
+      "label": "Record Code",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "account.read",
+          "create": "account.create",
+          "update": "account.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Record Code",
+        "placeholder": "Enter Record Code",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "table",
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "account_id",
+      "label": "Account Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "account.read",
+          "create": "account.create",
+          "update": "account.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Account Id",
+        "placeholder": "Select Account Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "table",
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "account_number",
+      "label": "Account Number",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "account.read",
+          "create": "account.create",
+          "update": "account.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Account Number",
+        "placeholder": "Enter Account Number",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "maxLength",
+          "value": 20
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "account_type",
+      "label": "Account Type",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "account.read",
+          "create": "account.create",
+          "update": "account.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Account Type",
+        "placeholder": "Enter Account Type",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "maxLength",
+          "value": 20
+        }
+      ],
+      "rules": [],
+      "default": "prospect"
+    },
+    {
+      "name": "legal_name",
+      "label": "Legal Name",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "account.read",
+          "create": "account.create",
+          "update": "account.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Legal Name",
+        "placeholder": "Enter Legal Name",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "display_name",
+      "label": "Display Name",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "account.read",
+          "create": "account.create",
+          "update": "account.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Display Name",
+        "placeholder": "Enter Display Name",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "industry_code",
+      "label": "Industry Code",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "reference",
+      "group": "Industry",
+      "reference": {
+        "table": "platform_industry",
+        "column": "industry_code",
+        "responseField": "platform_industry",
+        "lookup": {
+          "endpoint": "/platform_industry",
+          "strategy": "remote",
+          "valueField": "industry_code",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "account.read",
+          "create": "account.create",
+          "update": "account.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Industry Code",
+        "placeholder": "Select Industry Code",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "country_code",
+      "label": "Country Code",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "reference",
+      "group": "Country",
+      "reference": {
+        "table": "platform_country",
+        "column": "country_code",
+        "responseField": "platform_country",
+        "lookup": {
+          "endpoint": "/platform_country",
+          "strategy": "remote",
+          "valueField": "country_code",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "account.read",
+          "create": "account.create",
+          "update": "account.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Country Code",
+        "placeholder": "Select Country Code",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "tax_id",
+      "label": "Tax Id",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "account.read",
+          "create": "account.create",
+          "update": "account.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Tax Id",
+        "placeholder": "Enter Tax Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "maxLength",
+          "value": 40
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "website",
+      "label": "Website",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "account.read",
+          "create": "account.create",
+          "update": "account.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Website",
+        "placeholder": "Enter Website",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "employee_band",
+      "label": "Employee Band",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "account.read",
+          "create": "account.create",
+          "update": "account.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Employee Band",
+        "placeholder": "Enter Employee Band",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "billing_address",
+      "label": "Billing Address",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "account.read",
+          "create": "account.create",
+          "update": "account.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Billing Address",
+        "placeholder": "Enter Billing Address",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "owner_user_id",
+      "label": "Owner User Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "App User",
+      "reference": {
+        "table": "iam_app_user",
+        "column": "app_user_id",
+        "responseField": "iam_app_user",
+        "lookup": {
+          "endpoint": "/iam_app_user",
+          "strategy": "remote",
+          "valueField": "app_user_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "account.read",
+          "create": "account.create",
+          "update": "account.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Owner User Id",
+        "placeholder": "Select Owner User Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "branch_id",
+      "label": "Branch Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "Branch",
+      "reference": {
+        "table": "org_branch",
+        "column": "branch_id",
+        "responseField": "org_branch",
+        "lookup": {
+          "endpoint": "/org_branch",
+          "strategy": "remote",
+          "valueField": "branch_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "account.read",
+          "create": "account.create",
+          "update": "account.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Branch Id",
+        "placeholder": "Select Branch Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "territory_id",
+      "label": "Territory Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "Territory",
+      "reference": {
+        "table": "org_territory",
+        "column": "territory_id",
+        "responseField": "org_territory",
+        "lookup": {
+          "endpoint": "/org_territory",
+          "strategy": "remote",
+          "valueField": "territory_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "account.read",
+          "create": "account.create",
+          "update": "account.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Territory Id",
+        "placeholder": "Select Territory Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "sales_agent_id",
+      "label": "Sales Agent Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "Sales Agent",
+      "reference": {
+        "table": "partner_sales_agent",
+        "column": "sales_agent_id",
+        "responseField": "partner_sales_agent",
+        "lookup": {
+          "endpoint": "/partner_sales_agent",
+          "strategy": "remote",
+          "valueField": "sales_agent_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "account.read",
+          "create": "account.create",
+          "update": "account.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Sales Agent Id",
+        "placeholder": "Select Sales Agent Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "parent_account_id",
+      "label": "Parent Account Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "Account",
+      "reference": {
+        "table": "crm_account",
+        "column": "account_id",
+        "responseField": "crm_account",
+        "lookup": {
+          "endpoint": "/crm_account",
+          "strategy": "remote",
+          "valueField": "account_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "account.read",
+          "create": "account.create",
+          "update": "account.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Parent Account Id",
+        "placeholder": "Select Parent Account Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "created_at",
+      "label": "Created At",
+      "section": "basic",
+      "type": "datetime",
+      "format": "date-time",
+      "widget": "datetime",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "account.read",
+          "create": "account.create",
+          "update": "account.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Created At",
+        "placeholder": "Enter Created At",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date-time"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "created_by",
+      "label": "Created By",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "account.read",
+          "create": "account.create",
+          "update": "account.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Created By",
+        "placeholder": "Select Created By",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "updated_at",
+      "label": "Updated At",
+      "section": "basic",
+      "type": "datetime",
+      "format": "date-time",
+      "widget": "datetime",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "account.read",
+          "create": "account.create",
+          "update": "account.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Updated At",
+        "placeholder": "Enter Updated At",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date-time"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "updated_by",
+      "label": "Updated By",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "account.read",
+          "create": "account.create",
+          "update": "account.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Updated By",
+        "placeholder": "Select Updated By",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "deleted_at",
+      "label": "Deleted At",
+      "section": "basic",
+      "type": "datetime",
+      "format": "date-time",
+      "widget": "datetime",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "account.read",
+          "create": "account.create",
+          "update": "account.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Deleted At",
+        "placeholder": "Enter Deleted At",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date-time"
+        }
+      ],
+      "rules": []
+    }
+  ]
+}

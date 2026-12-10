@@ -3,33 +3,43 @@
   "title": "LoginAttempt",
   "table": "iam_login_attempt",
   "primaryKey": "login_attempt_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/login_attempt",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "iam_login_attempt.operation.list"
     },
-    "create": {
+    {
       "path": "/login_attempt",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "iam_login_attempt.operation.create"
     },
-    "detail": {
+    {
       "path": "/login_attempt/{login_attempt_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "iam_login_attempt.operation.detail"
     },
-    "update": {
+    {
       "path": "/login_attempt/{login_attempt_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "iam_login_attempt.operation.update"
     },
-    "delete": {
+    {
       "path": "/login_attempt/{login_attempt_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "iam_login_attempt.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,96 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "LoginAttempt"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "login_attempt_id",
-        "label": "Login Attempt Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "app_user_id",
-        "label": "App User Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "username_entered",
-        "label": "Username Entered",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "auth_method",
-        "label": "Auth Method",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "attempted_at",
-        "label": "Attempted At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "is_success",
-        "label": "Is Success",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "failure_reason",
-        "label": "Failure Reason",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "ip_address",
-        "label": "Ip Address",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "geo_country",
-        "label": "Geo Country",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "user_agent",
-        "label": "User Agent",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "risk_score",
-        "label": "Risk Score",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total LoginAttempts",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "login.attempt.read",
@@ -144,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -165,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "login_attempt_id",
       "label": "Login Attempt Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "login.attempt.read",
@@ -192,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Login Attempt Id",
         "placeholder": "Select Login Attempt Id",
@@ -213,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -224,6 +171,7 @@
     {
       "name": "app_user_id",
       "label": "App User Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -231,6 +179,7 @@
       "reference": {
         "table": "iam_app_user",
         "column": "app_user_id",
+        "responseField": "iam_app_user",
         "lookup": {
           "endpoint": "/iam_app_user",
           "strategy": "remote",
@@ -240,11 +189,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "login.attempt.read",
@@ -278,7 +222,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -289,16 +233,12 @@
     {
       "name": "username_entered",
       "label": "Username Entered",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "login.attempt.read",
@@ -332,7 +272,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 254
@@ -343,16 +283,12 @@
     {
       "name": "auth_method",
       "label": "Auth Method",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "login.attempt.read",
@@ -385,7 +321,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 10
@@ -397,16 +333,12 @@
     {
       "name": "attempted_at",
       "label": "Attempted At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "login.attempt.read",
@@ -439,7 +371,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -450,16 +382,12 @@
     {
       "name": "is_success",
       "label": "Is Success",
+      "section": "basic",
       "type": "boolean",
       "format": "boolean",
       "widget": "switch",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "login.attempt.read",
@@ -493,22 +421,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "failure_reason",
       "label": "Failure Reason",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "login.attempt.read",
@@ -542,7 +466,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 20
@@ -553,16 +477,12 @@
     {
       "name": "ip_address",
       "label": "Ip Address",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "login.attempt.read",
@@ -596,22 +516,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "geo_country",
       "label": "Geo Country",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "login.attempt.read",
@@ -645,7 +561,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 2
@@ -656,16 +572,12 @@
     {
       "name": "user_agent",
       "label": "User Agent",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "login.attempt.read",
@@ -699,22 +611,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "risk_score",
       "label": "Risk Score",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "login.attempt.read",
@@ -748,7 +656,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"

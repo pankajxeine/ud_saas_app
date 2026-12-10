@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/config/app_logger.dart';
+import '../../../core/utils/application_context.dart';
 import '../repository/catalog_repository.dart';
 import 'catalog_event.dart';
 import 'catalog_state.dart';
@@ -61,12 +62,18 @@ class CatalogBloc extends Bloc<CatalogEvent, CatalogState> {
   Future<void> _loadApplications(
     LoadApplications event,
     Emitter<CatalogState> emit,
-  ) => _run(emit, () async {
-    final result = await repository.applications();
-    emit(
-      state.copyWith(applications: result, loading: false, clearError: true),
-    );
-  });
+  ) async {
+    if (!event.force && state.applications.isNotEmpty) {
+      return;
+    }
+
+    await _run(emit, () async {
+      final result = await repository.applications();
+      emit(
+        state.copyWith(applications: result, loading: false, clearError: true),
+      );
+    });
+  }
 
   Future<void> _onLoadApplicationDetail(
     LoadApplicationDetail event,
@@ -120,8 +127,8 @@ class CatalogBloc extends Bloc<CatalogEvent, CatalogState> {
       ),
     );
     if (event.id == null) return;
-    add(LoadCategories());
-    add(LoadModules());
+    add(LoadCategories(force: true));
+    add(LoadModules(force: true));
   }
 
   Future<void> _saveApplication(
@@ -159,18 +166,28 @@ class CatalogBloc extends Bloc<CatalogEvent, CatalogState> {
   Future<void> _loadCategories(
     LoadCategories event,
     Emitter<CatalogState> emit,
-  ) => _run(emit, () async {
-    final result = await repository.categories(
-      applicationId: state.selectedApplicationId,
-    );
-    emit(state.copyWith(categories: result, loading: false));
-  });
+  ) async {
+    if (!event.force && state.categories.isNotEmpty) {
+      return;
+    }
+
+    await _run(emit, () async {
+      final applicationId = await ApplicationContext.applicationId(
+        stateApplicationId: state.selectedApplicationId,
+      );
+      final result = await repository.categories(applicationId: applicationId);
+      emit(state.copyWith(categories: result, loading: false));
+    });
+  }
 
   Future<void> _saveCategory(SaveCategory event, Emitter<CatalogState> emit) =>
       _run(emit, () async {
         await repository.saveCategory(event.data, id: event.id);
+        final applicationId = await ApplicationContext.applicationId(
+          stateApplicationId: state.selectedApplicationId,
+        );
         final result = await repository.categories(
-          applicationId: state.selectedApplicationId,
+          applicationId: applicationId,
         );
         emit(state.copyWith(categories: result, loading: false, saving: false));
       }, saving: true);
@@ -180,9 +197,10 @@ class CatalogBloc extends Bloc<CatalogEvent, CatalogState> {
     Emitter<CatalogState> emit,
   ) => _run(emit, () async {
     await repository.deleteCategory(event.id);
-    final result = await repository.categories(
-      applicationId: state.selectedApplicationId,
+    final applicationId = await ApplicationContext.applicationId(
+      stateApplicationId: state.selectedApplicationId,
     );
+    final result = await repository.categories(applicationId: applicationId);
     emit(state.copyWith(categories: result, loading: false, saving: false));
   }, saving: true);
 
@@ -193,20 +211,6 @@ class CatalogBloc extends Bloc<CatalogEvent, CatalogState> {
     if (event.id == null) {
       emit(state.copyWith(clearCategoryId: true, clearSelectedCategory: true));
       return;
-    }
-
-    for (final catagory in state.categories) {
-      if (catagory.categoryId == event.id) {
-        emit(
-          state.copyWith(
-            selectedCategoryId: event.id,
-            selectedCategory: catagory,
-            loading: false,
-            clearError: true,
-          ),
-        );
-        return;
-      }
     }
 
     emit(
@@ -233,13 +237,22 @@ class CatalogBloc extends Bloc<CatalogEvent, CatalogState> {
     }
   }
 
-  Future<void> _loadModules(LoadModules event, Emitter<CatalogState> emit) =>
-      _run(emit, () async {
-        final result = await repository.modules(
-          applicationId: state.selectedApplicationId,
-        );
-        emit(state.copyWith(modules: result, loading: false));
-      });
+  Future<void> _loadModules(
+    LoadModules event,
+    Emitter<CatalogState> emit,
+  ) async {
+    if (!event.force && state.modules.isNotEmpty) {
+      return;
+    }
+
+    await _run(emit, () async {
+      final applicationId = await ApplicationContext.applicationId(
+        stateApplicationId: state.selectedApplicationId,
+      );
+      final result = await repository.modules(applicationId: applicationId);
+      emit(state.copyWith(modules: result, loading: false));
+    });
+  }
 
   Future<void> _selectModule(
     SelectModule event,
@@ -257,19 +270,19 @@ class CatalogBloc extends Bloc<CatalogEvent, CatalogState> {
       return;
     }
 
-    for (final module in state.modules) {
-      if (module.moduleId == event.id) {
-        emit(
-          state.copyWith(
-            selectedModuleId: event.id,
-            selectedModule: module,
-            loading: false,
-            clearError: true,
-          ),
-        );
-        return;
-      }
-    }
+    // for (final module in state.modules) {
+    //   if (module.moduleId == event.id) {
+    //     emit(
+    //       state.copyWith(
+    //         selectedModuleId: event.id,
+    //         selectedModule: module,
+    //         loading: false,
+    //         clearError: true,
+    //       ),
+    //     );
+    //     return;
+    //   }
+    // }
 
     emit(
       state.copyWith(
@@ -298,9 +311,10 @@ class CatalogBloc extends Bloc<CatalogEvent, CatalogState> {
   Future<void> _saveModule(SaveModule event, Emitter<CatalogState> emit) =>
       _run(emit, () async {
         final saved = await repository.saveModule(event.data, id: event.id);
-        final result = await repository.modules(
-          applicationId: state.selectedApplicationId,
+        final applicationId = await ApplicationContext.applicationId(
+          stateApplicationId: state.selectedApplicationId,
         );
+        final result = await repository.modules(applicationId: applicationId);
         emit(
           state.copyWith(
             modules: result,
@@ -315,9 +329,10 @@ class CatalogBloc extends Bloc<CatalogEvent, CatalogState> {
   Future<void> _deleteModule(DeleteModule event, Emitter<CatalogState> emit) =>
       _run(emit, () async {
         await repository.deleteModule(event.id);
-        final result = await repository.modules(
-          applicationId: state.selectedApplicationId,
+        final applicationId = await ApplicationContext.applicationId(
+          stateApplicationId: state.selectedApplicationId,
         );
+        final result = await repository.modules(applicationId: applicationId);
         emit(
           state.copyWith(
             modules: result,

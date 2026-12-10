@@ -3,33 +3,43 @@
   "title": "EntitlementGrant",
   "table": "entitlement_entitlement_grant",
   "primaryKey": "entitlement_grant_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/entitlement_grant",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "entitlement_entitlement_grant.operation.list"
     },
-    "create": {
+    {
       "path": "/entitlement_grant",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "entitlement_entitlement_grant.operation.create"
     },
-    "detail": {
+    {
       "path": "/entitlement_grant/{entitlement_grant_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "entitlement_entitlement_grant.operation.detail"
     },
-    "update": {
+    {
       "path": "/entitlement_grant/{entitlement_grant_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "entitlement_entitlement_grant.operation.update"
     },
-    "delete": {
+    {
       "path": "/entitlement_grant/{entitlement_grant_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "entitlement_entitlement_grant.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,84 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "EntitlementGrant"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "entitlement_grant_id",
-        "label": "Entitlement Grant Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "tenant_application_id",
-        "label": "Tenant Application Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "module_id",
-        "label": "Module Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "feature_id",
-        "label": "Feature Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "source",
-        "label": "Source",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "source_ref_id",
-        "label": "Source Ref Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "value",
-        "label": "Value",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "valid_from",
-        "label": "Valid From",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "valid_to",
-        "label": "Valid To",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total EntitlementGrants",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "entitlement.grant.read",
@@ -132,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -153,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "entitlement_grant_id",
       "label": "Entitlement Grant Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "entitlement.grant.read",
@@ -180,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Entitlement Grant Id",
         "placeholder": "Select Entitlement Grant Id",
@@ -201,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -212,6 +171,7 @@
     {
       "name": "tenant_application_id",
       "label": "Tenant Application Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -219,6 +179,7 @@
       "reference": {
         "table": "tenancy_tenant_application",
         "column": "tenant_application_id",
+        "responseField": "tenancy_tenant_application",
         "lookup": {
           "endpoint": "/tenancy_tenant_application",
           "strategy": "remote",
@@ -228,11 +189,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "entitlement.grant.read",
@@ -266,7 +222,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -277,6 +233,7 @@
     {
       "name": "module_id",
       "label": "Module Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -284,6 +241,7 @@
       "reference": {
         "table": "catalog_module",
         "column": "module_id",
+        "responseField": "catalog_module",
         "lookup": {
           "endpoint": "/catalog_module",
           "strategy": "remote",
@@ -293,11 +251,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "entitlement.grant.read",
@@ -331,7 +284,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -342,6 +295,7 @@
     {
       "name": "feature_id",
       "label": "Feature Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -349,6 +303,7 @@
       "reference": {
         "table": "catalog_feature",
         "column": "feature_id",
+        "responseField": "catalog_feature",
         "lookup": {
           "endpoint": "/catalog_feature",
           "strategy": "remote",
@@ -358,11 +313,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "entitlement.grant.read",
@@ -396,7 +346,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -407,16 +357,12 @@
     {
       "name": "source",
       "label": "Source",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "entitlement.grant.read",
@@ -450,22 +396,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "source_ref_id",
       "label": "Source Ref Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "entitlement.grant.read",
@@ -499,7 +441,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -510,16 +452,12 @@
     {
       "name": "value",
       "label": "Value",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "entitlement.grant.read",
@@ -553,22 +491,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "valid_from",
       "label": "Valid From",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "entitlement.grant.read",
@@ -602,7 +536,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -613,16 +547,12 @@
     {
       "name": "valid_to",
       "label": "Valid To",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "entitlement.grant.read",
@@ -656,7 +586,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"

@@ -3,33 +3,43 @@
   "title": "TemplateLocale",
   "table": "notify_template_locale",
   "primaryKey": "template_locale_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/template_locale",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "notify_template_locale.operation.list"
     },
-    "create": {
+    {
       "path": "/template_locale",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "notify_template_locale.operation.create"
     },
-    "detail": {
+    {
       "path": "/template_locale/{template_locale_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "notify_template_locale.operation.detail"
     },
-    "update": {
+    {
       "path": "/template_locale/{template_locale_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "notify_template_locale.operation.update"
     },
-    "delete": {
+    {
       "path": "/template_locale/{template_locale_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "notify_template_locale.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,66 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "TemplateLocale"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "template_locale_id",
-        "label": "Template Locale Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "template_version_id",
-        "label": "Template Version Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "locale",
-        "label": "Locale",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "subject",
-        "label": "Subject",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "body_html",
-        "label": "Body Html",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "body_text",
-        "label": "Body Text",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total TemplateLocales",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "template.locale.read",
@@ -114,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -135,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "template_locale_id",
       "label": "Template Locale Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "template.locale.read",
@@ -162,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Template Locale Id",
         "placeholder": "Select Template Locale Id",
@@ -183,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -194,6 +171,7 @@
     {
       "name": "template_version_id",
       "label": "Template Version Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -201,6 +179,7 @@
       "reference": {
         "table": "notify_template_version",
         "column": "template_version_id",
+        "responseField": "notify_template_version",
         "lookup": {
           "endpoint": "/notify_template_version",
           "strategy": "remote",
@@ -210,11 +189,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "template.locale.read",
@@ -248,7 +222,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -259,16 +233,12 @@
     {
       "name": "locale",
       "label": "Locale",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "template.locale.read",
@@ -302,22 +272,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "subject",
       "label": "Subject",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "template.locale.read",
@@ -351,22 +317,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "body_html",
       "label": "Body Html",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "template.locale.read",
@@ -400,22 +362,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "body_text",
       "label": "Body Text",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "template.locale.read",
@@ -449,7 +407,7 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     }
   ]

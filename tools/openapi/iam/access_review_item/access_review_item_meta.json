@@ -3,33 +3,43 @@
   "title": "AccessReviewItem",
   "table": "iam_access_review_item",
   "primaryKey": "access_review_item_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/access_review_item",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "iam_access_review_item.operation.list"
     },
-    "create": {
+    {
       "path": "/access_review_item",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "iam_access_review_item.operation.create"
     },
-    "detail": {
+    {
       "path": "/access_review_item/{access_review_item_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "iam_access_review_item.operation.detail"
     },
-    "update": {
+    {
       "path": "/access_review_item/{access_review_item_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "iam_access_review_item.operation.update"
     },
-    "delete": {
+    {
       "path": "/access_review_item/{access_review_item_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "iam_access_review_item.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,72 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "AccessReviewItem"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "access_review_item_id",
-        "label": "Access Review Item Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "access_review_id",
-        "label": "Access Review Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "user_role_id",
-        "label": "User Role Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "reviewer_user_id",
-        "label": "Reviewer User Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "decision",
-        "label": "Decision",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "decided_at",
-        "label": "Decided At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "comment",
-        "label": "Comment",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total AccessReviewItems",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "access.review.item.read",
@@ -120,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -141,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "access_review_item_id",
       "label": "Access Review Item Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "access.review.item.read",
@@ -168,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Access Review Item Id",
         "placeholder": "Select Access Review Item Id",
@@ -189,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -200,6 +171,7 @@
     {
       "name": "access_review_id",
       "label": "Access Review Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -207,6 +179,7 @@
       "reference": {
         "table": "iam_access_review",
         "column": "access_review_id",
+        "responseField": "iam_access_review",
         "lookup": {
           "endpoint": "/iam_access_review",
           "strategy": "remote",
@@ -216,11 +189,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "access.review.item.read",
@@ -254,7 +222,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -265,6 +233,7 @@
     {
       "name": "user_role_id",
       "label": "User Role Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -272,6 +241,7 @@
       "reference": {
         "table": "iam_user_role",
         "column": "user_role_id",
+        "responseField": "iam_user_role",
         "lookup": {
           "endpoint": "/iam_user_role",
           "strategy": "remote",
@@ -281,11 +251,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "access.review.item.read",
@@ -319,7 +284,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -330,6 +295,7 @@
     {
       "name": "reviewer_user_id",
       "label": "Reviewer User Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -337,6 +303,7 @@
       "reference": {
         "table": "iam_app_user",
         "column": "app_user_id",
+        "responseField": "iam_app_user",
         "lookup": {
           "endpoint": "/iam_app_user",
           "strategy": "remote",
@@ -346,11 +313,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "access.review.item.read",
@@ -384,7 +346,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -395,16 +357,12 @@
     {
       "name": "decision",
       "label": "Decision",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "access.review.item.read",
@@ -438,7 +396,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 10
@@ -449,16 +407,12 @@
     {
       "name": "decided_at",
       "label": "Decided At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "access.review.item.read",
@@ -492,7 +446,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -503,16 +457,12 @@
     {
       "name": "comment",
       "label": "Comment",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "access.review.item.read",
@@ -546,7 +496,7 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     }
   ]

@@ -326,7 +326,7 @@ class _EntityReactiveFormState extends State<AppReactiveForm> {
                     .toList(),
               ),
               SizedBox(
-                height: 560,
+                height: _formTabsHeight(context),
                 child: TabBarView(
                   children: sections
                       .map(
@@ -356,6 +356,22 @@ class _EntityReactiveFormState extends State<AppReactiveForm> {
       case EntityFormLayoutMode.basic:
         return _buildBasicLayout();
     }
+  }
+
+  double _formTabsHeight(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final factor = size.width < 600
+        ? .48
+        : size.width < 1024
+        ? .56
+        : .64;
+    final minimum = size.width < 600
+        ? 260.0
+        : size.width < 1024
+        ? 340.0
+        : 420.0;
+
+    return (size.height * factor).clamp(minimum, 600.0).toDouble();
   }
 
   Widget _buildBasicLayout() {

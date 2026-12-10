@@ -3,33 +3,43 @@
   "title": "AccessReview",
   "table": "iam_access_review",
   "primaryKey": "access_review_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/access_review",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "iam_access_review.operation.list"
     },
-    "create": {
+    {
       "path": "/access_review",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "iam_access_review.operation.create"
     },
-    "detail": {
+    {
       "path": "/access_review/{access_review_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "iam_access_review.operation.detail"
     },
-    "update": {
+    {
       "path": "/access_review/{access_review_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "iam_access_review.operation.update"
     },
-    "delete": {
+    {
       "path": "/access_review/{access_review_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "iam_access_review.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,78 +53,62 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
-      {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "access_review_id",
-        "label": "Access Review Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "name",
-        "label": "Name",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "period_label",
-        "label": "Period Label",
-        "tableEnable": true,
-        "viewEnable": true
-      },
+  "presentation": {
+    "title": {
+      "fields": [
+        "name",
+        "record_code"
+      ],
+      "fallback": "AccessReview"
+    },
+    "description": {
+      "fields": [
+        "status"
+      ]
+    },
+    "icon": "category",
+    "status": {
+      "field": "status",
+      "mapping": {
+        "active": "active",
+        "inactive": "inactive",
+        "draft": "draft",
+        "pending": "pending",
+        "archived": "archived"
+      }
+    },
+    "metadata": [
       {
         "field": "status",
         "label": "Status",
-        "tableEnable": true,
-        "viewEnable": true
-      },
+        "icon": "check"
+      }
+    ],
+    "statistics": [
       {
-        "field": "due_at",
-        "label": "Due At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "closed_at",
-        "label": "Closed At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "created_at",
-        "label": "Created At",
-        "tableEnable": false,
-        "viewEnable": true
-      },
-      {
-        "field": "created_by",
-        "label": "Created By",
-        "tableEnable": false,
-        "viewEnable": true
+        "label": "Total AccessReviews",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "access.review.read",
@@ -126,7 +120,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -147,22 +140,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "access_review_id",
       "label": "Access Review Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "access.review.read",
@@ -174,7 +163,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Access Review Id",
         "placeholder": "Select Access Review Id",
@@ -195,7 +183,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -206,16 +194,12 @@
     {
       "name": "name",
       "label": "Name",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "access.review.read",
@@ -249,22 +233,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "period_label",
       "label": "Period Label",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "access.review.read",
@@ -298,7 +278,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 20
@@ -309,16 +289,12 @@
     {
       "name": "status",
       "label": "Status",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "access.review.read",
@@ -351,7 +327,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 10
@@ -363,16 +339,12 @@
     {
       "name": "due_at",
       "label": "Due At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "access.review.read",
@@ -406,7 +378,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -417,16 +389,12 @@
     {
       "name": "closed_at",
       "label": "Closed At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "access.review.read",
@@ -460,7 +428,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -471,16 +439,12 @@
     {
       "name": "created_at",
       "label": "Created At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "access.review.read",
@@ -492,7 +456,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Created At",
         "placeholder": "Enter Created At",
@@ -512,7 +475,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -523,16 +486,12 @@
     {
       "name": "created_by",
       "label": "Created By",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "access.review.read",
@@ -545,7 +504,6 @@
         }
       },
       "nullable": true,
-      "readOnly": true,
       "ui": {
         "label": "Created By",
         "placeholder": "Select Created By",
@@ -565,7 +523,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"

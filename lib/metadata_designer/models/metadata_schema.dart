@@ -2,6 +2,7 @@ import 'metadata_api.dart';
 import 'metadata_field.dart';
 import 'metadata_grid.dart';
 import 'metadata_sections.dart';
+import 'metadata_presentation.dart';
 
 class MetadataSchema {
   final String? entity;
@@ -30,6 +31,7 @@ class MetadataSchema {
   final Map<String, dynamic> search;
   final Map<String, dynamic> datatable;
   final Map<String, dynamic> detail;
+  final MetadataPresentation? presentation;
 
   final List<MetadataField> fields;
 
@@ -47,6 +49,7 @@ class MetadataSchema {
     this.search = const {},
     this.datatable = const {},
     this.detail = const {},
+    this.presentation,
     this.fields = const [],
     this.extra = const {},
   });
@@ -63,6 +66,7 @@ class MetadataSchema {
       'search',
       'datatable',
       'detail',
+      'presentation',
       'fields',
       'meta_module',
     };
@@ -84,6 +88,11 @@ class MetadataSchema {
       search: _map(json['search']),
       datatable: _map(json['datatable']),
       detail: _map(json['detail']),
+      presentation: json['presentation'] is Map
+          ? MetadataPresentation.fromJson(
+              Map<String, dynamic>.from(json['presentation'] as Map),
+            )
+          : null,
 
       fields: _parseFields(json['fields']),
 
@@ -111,6 +120,8 @@ class MetadataSchema {
 
       'search': search,
       'datatable': datatable,
+      'detail': detail,
+      if (presentation != null) 'presentation': presentation!.toJson(),
       'fields': fields.map((field) => field.toJson()).toList(),
     };
   }
@@ -126,6 +137,7 @@ class MetadataSchema {
     Map<String, dynamic>? search,
     Map<String, dynamic>? datatable,
     Map<String, dynamic>? detail,
+    MetadataPresentation? presentation,
     List<MetadataField>? fields,
     Map<String, dynamic>? extra,
   }) {
@@ -140,6 +152,7 @@ class MetadataSchema {
       search: search ?? this.search,
       datatable: datatable ?? this.datatable,
       detail: detail ?? this.detail,
+      presentation: presentation ?? this.presentation,
       fields: fields ?? this.fields,
       extra: extra ?? this.extra,
     );
@@ -242,6 +255,15 @@ class MetadataSchema {
       search: {'quickSearch': <String>[], 'filters': <Map<String, dynamic>>[]},
 
       datatable: {'columns': <Map<String, dynamic>>[]},
+
+      // Keep presentation in the generated schema from the beginning. The
+      // designer can then refine field mappings without requiring a raw JSON
+      // edit, while the runtime still falls back when fields are unavailable.
+      presentation: MetadataPresentation(
+        title: MetadataPresentationValue(
+          fallback: title ?? _toTitleCase(normalizedEntity),
+        ),
+      ),
 
       fields: const [],
 

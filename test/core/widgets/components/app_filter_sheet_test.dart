@@ -52,24 +52,12 @@ void main() {
       ),
       findsNothing,
     );
+    final panelCard = tester.widget<Card>(find.byType(Card));
+    expect(panelCard.color, Colors.transparent);
+    final panelShape = panelCard.shape! as RoundedRectangleBorder;
     expect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is Material &&
-            widget.color == theme.colorScheme.surfaceContainer,
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.byWidgetPredicate((widget) {
-        if (widget is! DecoratedBox) return false;
-        final decoration = widget.decoration;
-        if (decoration is! BoxDecoration) return false;
-        final border = decoration.border;
-        return border is Border &&
-            border.right.color == theme.colorScheme.outlineVariant;
-      }),
-      findsOneWidget,
+      panelShape.side.color,
+      theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
     );
   });
 }

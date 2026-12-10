@@ -8,6 +8,7 @@ import 'app_route_registry.dart';
 
 import '../layouts/app_layout.dart';
 import '../layouts/layout/app_layout_config.dart';
+import '../utils/security_utils.dart';
 
 class AppRouter {
   AppRouter._();
@@ -99,6 +100,10 @@ class AppRouter {
         final loggedIn = await isLoggedIn();
 
         final tokenExpired = loggedIn ? await isTokenExpired() : false;
+
+        if (tokenExpired) {
+          await SecurityUtils.clearAuthSession();
+        }
 
         final authenticated = loggedIn && !tokenExpired;
 

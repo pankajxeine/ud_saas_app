@@ -3,33 +3,43 @@
   "title": "TicketMessage",
   "table": "support_ticket_message",
   "primaryKey": "ticket_message_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/ticket_message",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "support_ticket_message.operation.list"
     },
-    "create": {
+    {
       "path": "/ticket_message",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "support_ticket_message.operation.create"
     },
-    "detail": {
+    {
       "path": "/ticket_message/{ticket_message_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "support_ticket_message.operation.detail"
     },
-    "update": {
+    {
       "path": "/ticket_message/{ticket_message_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "support_ticket_message.operation.update"
     },
-    "delete": {
+    {
       "path": "/ticket_message/{ticket_message_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "support_ticket_message.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,90 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "TicketMessage"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "ticket_message_id",
-        "label": "Ticket Message Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "ticket_id",
-        "label": "Ticket Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "author_type",
-        "label": "Author Type",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "author_user_id",
-        "label": "Author User Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "author_contact_id",
-        "label": "Author Contact Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "body",
-        "label": "Body",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "is_internal",
-        "label": "Is Internal",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "channel",
-        "label": "Channel",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "attachments",
-        "label": "Attachments",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "created_at",
-        "label": "Created At",
-        "tableEnable": false,
-        "viewEnable": true
+        "label": "Total TicketMessages",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "ticket.message.read",
@@ -138,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -159,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "ticket_message_id",
       "label": "Ticket Message Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "ticket.message.read",
@@ -186,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Ticket Message Id",
         "placeholder": "Select Ticket Message Id",
@@ -207,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -218,6 +171,7 @@
     {
       "name": "ticket_id",
       "label": "Ticket Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -225,6 +179,7 @@
       "reference": {
         "table": "support_ticket",
         "column": "ticket_id",
+        "responseField": "support_ticket",
         "lookup": {
           "endpoint": "/support_ticket",
           "strategy": "remote",
@@ -234,11 +189,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "ticket.message.read",
@@ -272,7 +222,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -283,16 +233,12 @@
     {
       "name": "author_type",
       "label": "Author Type",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "ticket.message.read",
@@ -326,7 +272,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 8
@@ -337,6 +283,7 @@
     {
       "name": "author_user_id",
       "label": "Author User Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -344,6 +291,7 @@
       "reference": {
         "table": "iam_app_user",
         "column": "app_user_id",
+        "responseField": "iam_app_user",
         "lookup": {
           "endpoint": "/iam_app_user",
           "strategy": "remote",
@@ -353,11 +301,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "ticket.message.read",
@@ -391,7 +334,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -402,6 +345,7 @@
     {
       "name": "author_contact_id",
       "label": "Author Contact Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -409,6 +353,7 @@
       "reference": {
         "table": "crm_contact",
         "column": "contact_id",
+        "responseField": "crm_contact",
         "lookup": {
           "endpoint": "/crm_contact",
           "strategy": "remote",
@@ -418,11 +363,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "ticket.message.read",
@@ -456,7 +396,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -467,16 +407,12 @@
     {
       "name": "body",
       "label": "Body",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "ticket.message.read",
@@ -510,22 +446,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "is_internal",
       "label": "Is Internal",
+      "section": "basic",
       "type": "boolean",
       "format": "boolean",
       "widget": "switch",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "ticket.message.read",
@@ -558,23 +490,19 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": [],
       "default": false
     },
     {
       "name": "channel",
       "label": "Channel",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "ticket.message.read",
@@ -607,7 +535,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 8
@@ -619,16 +547,12 @@
     {
       "name": "attachments",
       "label": "Attachments",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "ticket.message.read",
@@ -662,22 +586,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "created_at",
       "label": "Created At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "ticket.message.read",
@@ -689,7 +609,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Created At",
         "placeholder": "Enter Created At",
@@ -709,7 +628,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"

@@ -3,33 +3,43 @@
   "title": "SlaTarget",
   "table": "support_sla_target",
   "primaryKey": "sla_target_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/sla_target",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "support_sla_target.operation.list"
     },
-    "create": {
+    {
       "path": "/sla_target",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "support_sla_target.operation.create"
     },
-    "detail": {
+    {
       "path": "/sla_target/{sla_target_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "support_sla_target.operation.detail"
     },
-    "update": {
+    {
       "path": "/sla_target/{sla_target_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "support_sla_target.operation.update"
     },
-    "delete": {
+    {
       "path": "/sla_target/{sla_target_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "support_sla_target.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,60 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "SlaTarget"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "sla_target_id",
-        "label": "Sla Target Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "sla_policy_id",
-        "label": "Sla Policy Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "priority",
-        "label": "Priority",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "first_response_minutes",
-        "label": "First Response Minutes",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "resolution_minutes",
-        "label": "Resolution Minutes",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total SlaTargets",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "sla.target.read",
@@ -108,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -129,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "sla_target_id",
       "label": "Sla Target Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "sla.target.read",
@@ -156,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Sla Target Id",
         "placeholder": "Select Sla Target Id",
@@ -177,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -188,6 +171,7 @@
     {
       "name": "sla_policy_id",
       "label": "Sla Policy Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -195,6 +179,7 @@
       "reference": {
         "table": "support_sla_policy",
         "column": "sla_policy_id",
+        "responseField": "support_sla_policy",
         "lookup": {
           "endpoint": "/support_sla_policy",
           "strategy": "remote",
@@ -204,11 +189,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "sla.target.read",
@@ -242,7 +222,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -253,16 +233,12 @@
     {
       "name": "priority",
       "label": "Priority",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "sla.target.read",
@@ -296,22 +272,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "first_response_minutes",
       "label": "First Response Minutes",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "sla.target.read",
@@ -345,7 +317,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"
@@ -356,16 +328,12 @@
     {
       "name": "resolution_minutes",
       "label": "Resolution Minutes",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "sla.target.read",
@@ -399,7 +367,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"

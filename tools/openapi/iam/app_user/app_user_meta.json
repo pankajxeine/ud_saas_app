@@ -3,33 +3,43 @@
   "title": "AppUser",
   "table": "iam_app_user",
   "primaryKey": "app_user_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/app_user",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "iam_app_user.operation.list"
     },
-    "create": {
+    {
       "path": "/app_user",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "iam_app_user.operation.create"
     },
-    "detail": {
+    {
       "path": "/app_user/{app_user_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "iam_app_user.operation.detail"
     },
-    "update": {
+    {
       "path": "/app_user/{app_user_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "iam_app_user.operation.update"
     },
-    "delete": {
+    {
       "path": "/app_user/{app_user_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "iam_app_user.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,210 +53,61 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
-      {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "app_user_id",
-        "label": "App User Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "user_type",
-        "label": "User Type",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "username",
-        "label": "Username",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "email",
-        "label": "Email",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "full_name",
-        "label": "Full Name",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "phone",
-        "label": "Phone",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "employee_code",
-        "label": "Employee Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "password_hash",
-        "label": "Password Hash",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "sso_provider",
-        "label": "Sso Provider",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "sso_subject",
-        "label": "Sso Subject",
-        "tableEnable": true,
-        "viewEnable": true
-      },
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "AppUser"
+    },
+    "description": {
+      "fields": [
+        "status"
+      ]
+    },
+    "icon": "person",
+    "status": {
+      "field": "status",
+      "mapping": {
+        "active": "active",
+        "inactive": "inactive",
+        "draft": "draft",
+        "pending": "pending",
+        "archived": "archived"
+      }
+    },
+    "metadata": [
       {
         "field": "status",
         "label": "Status",
-        "tableEnable": true,
-        "viewEnable": true
-      },
+        "icon": "check"
+      }
+    ],
+    "statistics": [
       {
-        "field": "default_scope_type",
-        "label": "Default Scope Type",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "default_scope_id",
-        "label": "Default Scope Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "manager_user_id",
-        "label": "Manager User Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "last_login_at",
-        "label": "Last Login At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "failed_login_count",
-        "label": "Failed Login Count",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "locked_until",
-        "label": "Locked Until",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "password_changed_at",
-        "label": "Password Changed At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "must_change_password",
-        "label": "Must Change Password",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "is_mfa_enabled",
-        "label": "Is Mfa Enabled",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "locale",
-        "label": "Locale",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "timezone",
-        "label": "Timezone",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "invited_at",
-        "label": "Invited At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "activated_at",
-        "label": "Activated At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "deactivated_at",
-        "label": "Deactivated At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "created_at",
-        "label": "Created At",
-        "tableEnable": false,
-        "viewEnable": true
-      },
-      {
-        "field": "created_by",
-        "label": "Created By",
-        "tableEnable": false,
-        "viewEnable": true
-      },
-      {
-        "field": "updated_at",
-        "label": "Updated At",
-        "tableEnable": false,
-        "viewEnable": true
-      },
-      {
-        "field": "updated_by",
-        "label": "Updated By",
-        "tableEnable": false,
-        "viewEnable": true
-      },
-      {
-        "field": "deleted_at",
-        "label": "Deleted At",
-        "tableEnable": false,
-        "viewEnable": true
+        "label": "Total AppUsers",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -258,7 +119,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -279,22 +139,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "app_user_id",
       "label": "App User Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -306,7 +162,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "App User Id",
         "placeholder": "Select App User Id",
@@ -327,7 +182,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -338,16 +193,12 @@
     {
       "name": "user_type",
       "label": "User Type",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -380,23 +231,19 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": [],
       "default": "staff"
     },
     {
       "name": "username",
       "label": "Username",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -430,7 +277,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 60
@@ -441,16 +288,12 @@
     {
       "name": "email",
       "label": "Email",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -484,22 +327,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "full_name",
       "label": "Full Name",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -533,22 +372,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "phone",
       "label": "Phone",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -582,22 +417,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "employee_code",
       "label": "Employee Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -631,7 +462,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 30
@@ -642,16 +473,12 @@
     {
       "name": "password_hash",
       "label": "Password Hash",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -685,22 +512,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "sso_provider",
       "label": "Sso Provider",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -734,7 +557,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 30
@@ -745,16 +568,12 @@
     {
       "name": "sso_subject",
       "label": "Sso Subject",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -788,22 +607,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "status",
       "label": "Status",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -836,23 +651,19 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": [],
       "default": "invited"
     },
     {
       "name": "default_scope_type",
       "label": "Default Scope Type",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -885,23 +696,19 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": [],
       "default": "global"
     },
     {
       "name": "default_scope_id",
       "label": "Default Scope Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -935,7 +742,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -946,6 +753,7 @@
     {
       "name": "manager_user_id",
       "label": "Manager User Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -953,6 +761,7 @@
       "reference": {
         "table": "iam_app_user",
         "column": "app_user_id",
+        "responseField": "iam_app_user",
         "lookup": {
           "endpoint": "/iam_app_user",
           "strategy": "remote",
@@ -962,11 +771,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -1000,7 +804,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -1011,16 +815,12 @@
     {
       "name": "last_login_at",
       "label": "Last Login At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -1054,7 +854,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -1065,16 +865,12 @@
     {
       "name": "failed_login_count",
       "label": "Failed Login Count",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -1107,7 +903,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "minimum",
           "value": 0
@@ -1127,16 +923,12 @@
     {
       "name": "locked_until",
       "label": "Locked Until",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -1170,7 +962,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -1181,16 +973,12 @@
     {
       "name": "password_changed_at",
       "label": "Password Changed At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -1224,7 +1012,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -1235,16 +1023,12 @@
     {
       "name": "must_change_password",
       "label": "Must Change Password",
+      "section": "basic",
       "type": "boolean",
       "format": "boolean",
       "widget": "switch",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -1277,23 +1061,19 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": [],
       "default": false
     },
     {
       "name": "is_mfa_enabled",
       "label": "Is Mfa Enabled",
+      "section": "basic",
       "type": "boolean",
       "format": "boolean",
       "widget": "switch",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -1326,23 +1106,19 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": [],
       "default": false
     },
     {
       "name": "locale",
       "label": "Locale",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -1375,23 +1151,19 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": [],
       "default": "en-US"
     },
     {
       "name": "timezone",
       "label": "Timezone",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -1424,23 +1196,19 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": [],
       "default": "UTC"
     },
     {
       "name": "invited_at",
       "label": "Invited At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -1474,7 +1242,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -1485,16 +1253,12 @@
     {
       "name": "activated_at",
       "label": "Activated At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -1528,7 +1292,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -1539,16 +1303,12 @@
     {
       "name": "deactivated_at",
       "label": "Deactivated At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -1582,7 +1342,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -1593,16 +1353,12 @@
     {
       "name": "created_at",
       "label": "Created At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -1614,7 +1370,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Created At",
         "placeholder": "Enter Created At",
@@ -1634,7 +1389,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -1645,16 +1400,12 @@
     {
       "name": "created_by",
       "label": "Created By",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -1667,7 +1418,6 @@
         }
       },
       "nullable": true,
-      "readOnly": true,
       "ui": {
         "label": "Created By",
         "placeholder": "Select Created By",
@@ -1687,7 +1437,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -1698,16 +1448,12 @@
     {
       "name": "updated_at",
       "label": "Updated At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -1719,7 +1465,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Updated At",
         "placeholder": "Enter Updated At",
@@ -1739,7 +1484,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -1750,16 +1495,12 @@
     {
       "name": "updated_by",
       "label": "Updated By",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -1772,7 +1513,6 @@
         }
       },
       "nullable": true,
-      "readOnly": true,
       "ui": {
         "label": "Updated By",
         "placeholder": "Select Updated By",
@@ -1792,7 +1532,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -1803,16 +1543,12 @@
     {
       "name": "deleted_at",
       "label": "Deleted At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "app.user.read",
@@ -1825,7 +1561,6 @@
         }
       },
       "nullable": true,
-      "readOnly": true,
       "ui": {
         "label": "Deleted At",
         "placeholder": "Enter Deleted At",
@@ -1845,7 +1580,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"

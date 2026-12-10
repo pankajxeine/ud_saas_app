@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:ud_sass_app/core/widgets/components/loading.dart';
-import 'package:ud_sass_app/core/widgets/components/retry_page_state.dart';
+import 'package:ud_sass_app/core/widgets/components/page_state_view.dart';
 import 'package:ud_sass_app/core/widgets/components/search_empty_state.dart';
 import 'package:ud_sass_app/core/widgets/list/list.dart';
 import 'package:ud_sass_app/features/catalog/models/catalog_module.dart';
@@ -63,17 +63,17 @@ class _ModulesPageState extends State<ModulesPage> {
 
   Widget _buildContent(BuildContext context, CatalogState state, List modules) {
     if (state.loading && state.modules.isEmpty) {
-      return const Center(child: Loading());
+      return const Loading();
     }
 
     if (state.error != null && state.modules.isEmpty) {
-      return RetryPageState(
+      return PageStateView(
         icon: Icons.error_outline,
         title: 'Unable to load Modules',
         message: state.error!,
         action: FilledButton.icon(
           onPressed: () {
-            context.read<CatalogBloc>().add(LoadModules());
+            context.read<CatalogBloc>().add(LoadModules(force: true));
           },
           icon: const Icon(Icons.refresh),
           label: const Text('Retry'),
@@ -107,6 +107,14 @@ class _ModulesPageState extends State<ModulesPage> {
           child: EntityListPage<CatalogModule>(
             title: 'Modules',
             description: 'Explore and manage catalog modules',
+            headerActions: [
+              IconButton(
+                tooltip: 'Refresh modules',
+                onPressed: () =>
+                    context.read<CatalogBloc>().add(LoadModules(force: true)),
+                icon: const Icon(Icons.refresh_rounded),
+              ),
+            ],
 
             items: state.modules,
             formMeta: catalogModuleFormMeta,

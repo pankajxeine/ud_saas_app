@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:ud_sass_app/core/widgets/components/page_state_view.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:ud_sass_app/core/forms/forms.dart';
@@ -224,7 +225,10 @@ class _SectionsEditorState extends State<SectionsEditor> {
                     onSubmit: _saveSection,
                   ),
                 )
-              : const Center(child: Text('No sections available')),
+              : const PageStateView(
+                  type: PageStateType.empty,
+                  title: 'No sections available',
+                ),
         ),
       ],
     );

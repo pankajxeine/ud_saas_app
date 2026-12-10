@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:ud_sass_app/core/config/environment.dart';
 import 'package:ud_sass_app/core/widgets/components/loading.dart';
-import 'package:ud_sass_app/core/widgets/components/retry_page_state.dart';
+import 'package:ud_sass_app/core/widgets/components/page_state_view.dart';
 import 'package:ud_sass_app/core/widgets/components/tooltip_button.dart';
 import 'package:ud_sass_app/core/theme/app_theme.dart';
 import '../bloc/metadata_bloc.dart';
@@ -23,7 +23,9 @@ import '../widgets/field_validation_editor.dart';
 import '../widgets/section_list_editor.dart';
 import '../widgets/api_editor.dart';
 import '../widgets/grid_search_editor.dart';
+import '../widgets/detail_editor.dart';
 import '../widgets/reference_lookup_editor.dart';
+import '../widgets/presentation_editor.dart';
 
 class MetadataVersionDesign extends StatelessWidget {
   const MetadataVersionDesign({
@@ -60,7 +62,7 @@ class MetadataVersionDesign extends StatelessWidget {
 
           if (state.metadata == null) {
             if (state.loadError != null) {
-              return RetryPageState(
+              return PageStateView(
                 icon: Icons.error_outline,
                 title: 'Unable to load metadata version',
                 message: state.loadError!,
@@ -346,6 +348,12 @@ class MetadataVersionDesign extends StatelessWidget {
 
       case 'grid':
         return const GridSearchEditor();
+
+      case 'detail':
+        return const DetailEditor();
+
+      case 'presentation':
+        return const PresentationEditor();
 
       case 'preview':
         return _buildPreviewSection();

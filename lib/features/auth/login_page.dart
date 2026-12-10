@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ud_sass_app/core/config/environment.dart';
+import 'package:go_router/go_router.dart';
 import 'package:ud_sass_app/core/forms/forms.dart';
 import 'package:ud_sass_app/core/forms/helper/entity_meta_helper.dart';
 import 'package:ud_sass_app/core/forms/models/entity_meta.dart';
-import 'package:ud_sass_app/core/navigation/app_navigation.dart';
 import 'package:ud_sass_app/features/auth/auth.dart';
 import 'package:ud_sass_app/routes/app_routes_constants.dart';
 
@@ -39,81 +38,76 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) =>
-          AuthLoginBloc(AuthService(baseUrl: ProfileConstants.api.toString())),
-      child: BlocConsumer<AuthLoginBloc, AuthLoginState>(
-        listener: (context, state) {
-          if (state is AuthLoginSuccess) {
-            context.go(ApplicationRoutesConstants.dashboard);
-          }
-        },
-        builder: (context, state) => Scaffold(
-          body: SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 440),
-                  child: Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(28),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Icon(
-                            Icons.lock_outline,
-                            size: 44,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                          const SizedBox(height: 20),
-                          Text(
-                            'Welcome back',
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.headlineSmall
-                                ?.copyWith(fontWeight: FontWeight.w700),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Sign in to manage your workspace.',
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
-                                ),
-                          ),
-                          const SizedBox(height: 28),
-                          if (state is AuthLoginError) ...[
-                            _LoginError(message: state.message),
-                            const SizedBox(height: 16),
-                          ],
-                          AppReactiveForm(
-                            meta: _meta,
-                            initialData: const {'email': 'admin@cloudsuite.io'},
-                            onSubmit: (data) async {
-                              context.read<AuthLoginBloc>().add(
-                                LoadAuthLoginEvent(
-                                  request: LoginRequest(
-                                    email: data['email']?.toString() ?? '',
-                                    password:
-                                        data['password']?.toString() ?? '',
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                          const SizedBox(height: 8),
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: TextButton(
-                              onPressed: () {},
-                              child: const Text('Forgot password'),
-                            ),
-                          ),
+    return BlocConsumer<AuthLoginBloc, AuthLoginState>(
+      listener: (context, state) {
+        if (state is AuthLoginSuccess) {
+          context.go(ApplicationRoutesConstants.dashboard);
+        }
+      },
+      builder: (context, state) => Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(28),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Icon(
+                          Icons.lock_outline,
+                          size: 44,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                        const SizedBox(height: 20),
+                        Text(
+                          'Welcome back',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Sign in to manage your workspace.',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
+                        ),
+                        const SizedBox(height: 28),
+                        if (state is AuthLoginError) ...[
+                          _LoginError(message: state.message),
+                          const SizedBox(height: 16),
                         ],
-                      ),
+                        AppReactiveForm(
+                          meta: _meta,
+                          initialData: const {'email': 'admin@cloudsuite.io'},
+                          onSubmit: (data) async {
+                            context.read<AuthLoginBloc>().add(
+                              LoadAuthLoginEvent(
+                                request: LoginRequest(
+                                  email: data['email']?.toString() ?? '',
+                                  password: data['password']?.toString() ?? '',
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: () {},
+                            child: const Text('Forgot password'),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

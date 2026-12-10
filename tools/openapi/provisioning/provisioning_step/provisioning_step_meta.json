@@ -3,33 +3,43 @@
   "title": "ProvisioningStep",
   "table": "provisioning_provisioning_step",
   "primaryKey": "provisioning_step_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/provisioning_step",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "provisioning_provisioning_step.operation.list"
     },
-    "create": {
+    {
       "path": "/provisioning_step",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "provisioning_provisioning_step.operation.create"
     },
-    "detail": {
+    {
       "path": "/provisioning_step/{provisioning_step_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "provisioning_provisioning_step.operation.detail"
     },
-    "update": {
+    {
       "path": "/provisioning_step/{provisioning_step_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "provisioning_provisioning_step.operation.update"
     },
-    "delete": {
+    {
       "path": "/provisioning_step/{provisioning_step_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "provisioning_provisioning_step.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,96 +53,61 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
-      {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "provisioning_step_id",
-        "label": "Provisioning Step Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "job_id",
-        "label": "Job Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "step_no",
-        "label": "Step No",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "step_code",
-        "label": "Step Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "compensation_step_code",
-        "label": "Compensation Step Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "ProvisioningStep"
+    },
+    "description": {
+      "fields": [
+        "status"
+      ]
+    },
+    "icon": "category",
+    "status": {
+      "field": "status",
+      "mapping": {
+        "active": "active",
+        "inactive": "inactive",
+        "draft": "draft",
+        "pending": "pending",
+        "archived": "archived"
+      }
+    },
+    "metadata": [
       {
         "field": "status",
         "label": "Status",
-        "tableEnable": true,
-        "viewEnable": true
-      },
+        "icon": "check"
+      }
+    ],
+    "statistics": [
       {
-        "field": "attempts",
-        "label": "Attempts",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "started_at",
-        "label": "Started At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "finished_at",
-        "label": "Finished At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "output",
-        "label": "Output",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "error",
-        "label": "Error",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total ProvisioningSteps",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "provisioning.step.read",
@@ -144,7 +119,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -165,22 +139,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "provisioning_step_id",
       "label": "Provisioning Step Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "provisioning.step.read",
@@ -192,7 +162,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Provisioning Step Id",
         "placeholder": "Select Provisioning Step Id",
@@ -213,7 +182,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -224,6 +193,7 @@
     {
       "name": "job_id",
       "label": "Job Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -231,6 +201,7 @@
       "reference": {
         "table": "provisioning_provisioning_job",
         "column": "job_id",
+        "responseField": "provisioning_provisioning_job",
         "lookup": {
           "endpoint": "/provisioning_provisioning_job",
           "strategy": "remote",
@@ -240,11 +211,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "provisioning.step.read",
@@ -278,7 +244,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -289,16 +255,12 @@
     {
       "name": "step_no",
       "label": "Step No",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "provisioning.step.read",
@@ -332,7 +294,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"
@@ -343,16 +305,12 @@
     {
       "name": "step_code",
       "label": "Step Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "provisioning.step.read",
@@ -386,22 +344,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "compensation_step_code",
       "label": "Compensation Step Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "provisioning.step.read",
@@ -435,22 +389,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "status",
       "label": "Status",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "provisioning.step.read",
@@ -483,7 +433,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 12
@@ -495,16 +445,12 @@
     {
       "name": "attempts",
       "label": "Attempts",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "provisioning.step.read",
@@ -537,7 +483,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"
@@ -549,16 +495,12 @@
     {
       "name": "started_at",
       "label": "Started At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "provisioning.step.read",
@@ -592,7 +534,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -603,16 +545,12 @@
     {
       "name": "finished_at",
       "label": "Finished At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "provisioning.step.read",
@@ -646,7 +584,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -657,16 +595,12 @@
     {
       "name": "output",
       "label": "Output",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "provisioning.step.read",
@@ -700,22 +634,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "error",
       "label": "Error",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "provisioning.step.read",
@@ -749,7 +679,7 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     }
   ]

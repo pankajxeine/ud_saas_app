@@ -3,33 +3,43 @@
   "title": "BillingAccount",
   "table": "billing_billing_account",
   "primaryKey": "billing_account_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/billing_account",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "billing_billing_account.operation.list"
     },
-    "create": {
+    {
       "path": "/billing_account",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "billing_billing_account.operation.create"
     },
-    "detail": {
+    {
       "path": "/billing_account/{billing_account_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "billing_billing_account.operation.detail"
     },
-    "update": {
+    {
       "path": "/billing_account/{billing_account_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "billing_billing_account.operation.update"
     },
-    "delete": {
+    {
       "path": "/billing_account/{billing_account_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "billing_billing_account.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,138 +53,61 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
-      {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "billing_account_id",
-        "label": "Billing Account Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "account_id",
-        "label": "Account Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "legal_entity_id",
-        "label": "Legal Entity Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "currency_code",
-        "label": "Currency Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "tax_jurisdiction_code",
-        "label": "Tax Jurisdiction Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "tax_id",
-        "label": "Tax Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "is_tax_exempt",
-        "label": "Is Tax Exempt",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "bill_to_contact_id",
-        "label": "Bill To Contact Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "invoice_email",
-        "label": "Invoice Email",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "billing_address",
-        "label": "Billing Address",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "payment_terms_days",
-        "label": "Payment Terms Days",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "auto_collect",
-        "label": "Auto Collect",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "dunning_policy_id",
-        "label": "Dunning Policy Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "BillingAccount"
+    },
+    "description": {
+      "fields": [
+        "status"
+      ]
+    },
+    "icon": "business",
+    "status": {
+      "field": "status",
+      "mapping": {
+        "active": "active",
+        "inactive": "inactive",
+        "draft": "draft",
+        "pending": "pending",
+        "archived": "archived"
+      }
+    },
+    "metadata": [
       {
         "field": "status",
         "label": "Status",
-        "tableEnable": true,
-        "viewEnable": true
-      },
+        "icon": "check"
+      }
+    ],
+    "statistics": [
       {
-        "field": "created_at",
-        "label": "Created At",
-        "tableEnable": false,
-        "viewEnable": true
-      },
-      {
-        "field": "created_by",
-        "label": "Created By",
-        "tableEnable": false,
-        "viewEnable": true
-      },
-      {
-        "field": "updated_at",
-        "label": "Updated At",
-        "tableEnable": false,
-        "viewEnable": true
-      },
-      {
-        "field": "updated_by",
-        "label": "Updated By",
-        "tableEnable": false,
-        "viewEnable": true
+        "label": "Total BillingAccounts",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "billing.account.read",
@@ -186,7 +119,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -207,22 +139,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "billing_account_id",
       "label": "Billing Account Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "billing.account.read",
@@ -234,7 +162,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Billing Account Id",
         "placeholder": "Select Billing Account Id",
@@ -255,7 +182,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -266,6 +193,7 @@
     {
       "name": "account_id",
       "label": "Account Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -273,6 +201,7 @@
       "reference": {
         "table": "crm_account",
         "column": "account_id",
+        "responseField": "crm_account",
         "lookup": {
           "endpoint": "/crm_account",
           "strategy": "remote",
@@ -282,11 +211,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "billing.account.read",
@@ -320,7 +244,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -331,6 +255,7 @@
     {
       "name": "legal_entity_id",
       "label": "Legal Entity Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -338,6 +263,7 @@
       "reference": {
         "table": "org_legal_entity",
         "column": "legal_entity_id",
+        "responseField": "org_legal_entity",
         "lookup": {
           "endpoint": "/org_legal_entity",
           "strategy": "remote",
@@ -347,11 +273,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "billing.account.read",
@@ -385,7 +306,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -396,6 +317,7 @@
     {
       "name": "currency_code",
       "label": "Currency Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "reference",
@@ -403,6 +325,7 @@
       "reference": {
         "table": "platform_currency",
         "column": "currency_code",
+        "responseField": "platform_currency",
         "lookup": {
           "endpoint": "/platform_currency",
           "strategy": "remote",
@@ -412,11 +335,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "billing.account.read",
@@ -450,12 +368,13 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "tax_jurisdiction_code",
       "label": "Tax Jurisdiction Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "reference",
@@ -463,6 +382,7 @@
       "reference": {
         "table": "platform_tax_jurisdiction",
         "column": "jurisdiction_code",
+        "responseField": "platform_tax_jurisdiction",
         "lookup": {
           "endpoint": "/platform_tax_jurisdiction",
           "strategy": "remote",
@@ -472,11 +392,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "billing.account.read",
@@ -510,22 +425,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "tax_id",
       "label": "Tax Id",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "billing.account.read",
@@ -559,7 +470,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 40
@@ -570,16 +481,12 @@
     {
       "name": "is_tax_exempt",
       "label": "Is Tax Exempt",
+      "section": "basic",
       "type": "boolean",
       "format": "boolean",
       "widget": "switch",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "billing.account.read",
@@ -612,13 +519,14 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": [],
       "default": false
     },
     {
       "name": "bill_to_contact_id",
       "label": "Bill To Contact Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -626,6 +534,7 @@
       "reference": {
         "table": "crm_contact",
         "column": "contact_id",
+        "responseField": "crm_contact",
         "lookup": {
           "endpoint": "/crm_contact",
           "strategy": "remote",
@@ -635,11 +544,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "billing.account.read",
@@ -673,7 +577,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -684,16 +588,12 @@
     {
       "name": "invoice_email",
       "label": "Invoice Email",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "billing.account.read",
@@ -727,22 +627,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "billing_address",
       "label": "Billing Address",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "billing.account.read",
@@ -776,22 +672,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "payment_terms_days",
       "label": "Payment Terms Days",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "billing.account.read",
@@ -824,7 +716,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "minimum",
           "value": 0
@@ -844,16 +736,12 @@
     {
       "name": "auto_collect",
       "label": "Auto Collect",
+      "section": "basic",
       "type": "boolean",
       "format": "boolean",
       "widget": "switch",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "billing.account.read",
@@ -886,13 +774,14 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": [],
       "default": true
     },
     {
       "name": "dunning_policy_id",
       "label": "Dunning Policy Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -900,6 +789,7 @@
       "reference": {
         "table": "billing_dunning_policy",
         "column": "dunning_policy_id",
+        "responseField": "billing_dunning_policy",
         "lookup": {
           "endpoint": "/billing_dunning_policy",
           "strategy": "remote",
@@ -909,11 +799,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "billing.account.read",
@@ -947,7 +832,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -958,16 +843,12 @@
     {
       "name": "status",
       "label": "Status",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "billing.account.read",
@@ -1000,7 +881,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 8
@@ -1012,16 +893,12 @@
     {
       "name": "created_at",
       "label": "Created At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "billing.account.read",
@@ -1033,7 +910,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Created At",
         "placeholder": "Enter Created At",
@@ -1053,7 +929,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -1064,16 +940,12 @@
     {
       "name": "created_by",
       "label": "Created By",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "billing.account.read",
@@ -1086,7 +958,6 @@
         }
       },
       "nullable": true,
-      "readOnly": true,
       "ui": {
         "label": "Created By",
         "placeholder": "Select Created By",
@@ -1106,7 +977,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -1117,16 +988,12 @@
     {
       "name": "updated_at",
       "label": "Updated At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "billing.account.read",
@@ -1138,7 +1005,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Updated At",
         "placeholder": "Enter Updated At",
@@ -1158,7 +1024,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -1169,16 +1035,12 @@
     {
       "name": "updated_by",
       "label": "Updated By",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "billing.account.read",
@@ -1191,7 +1053,6 @@
         }
       },
       "nullable": true,
-      "readOnly": true,
       "ui": {
         "label": "Updated By",
         "placeholder": "Select Updated By",
@@ -1211,7 +1072,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"

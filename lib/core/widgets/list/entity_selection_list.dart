@@ -233,9 +233,9 @@ class _EntitySelectionListState<T> extends State<EntitySelectionList<T>> {
       child: InkWell(
         onHover: (hovering) {
           if (hovering && _hoveredKey != key) {
-            setState(() => _hoveredKey = key);
+            _updateHoveredKey(key);
           } else if (!hovering && _hoveredKey == key) {
-            setState(() => _hoveredKey = null);
+            _updateHoveredKey(null);
           }
         },
         onTap: () => widget.onSelected(item),
@@ -268,6 +268,14 @@ class _EntitySelectionListState<T> extends State<EntitySelectionList<T>> {
         ),
       ),
     );
+  }
+
+  void _updateHoveredKey(Object? key) {
+    if (_hoveredKey == key) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _hoveredKey == key) return;
+      setState(() => _hoveredKey = key);
+    });
   }
 
   Widget _buildDefaultCard(

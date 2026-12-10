@@ -3,33 +3,43 @@
   "title": "Consent",
   "table": "audit_consent",
   "primaryKey": "consent_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/consent",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "audit_consent.operation.list"
     },
-    "create": {
+    {
       "path": "/consent",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "audit_consent.operation.create"
     },
-    "detail": {
+    {
       "path": "/consent/{consent_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "audit_consent.operation.detail"
     },
-    "update": {
+    {
       "path": "/consent/{consent_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "audit_consent.operation.update"
     },
-    "delete": {
+    {
       "path": "/consent/{consent_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "audit_consent.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,90 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "Consent"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "consent_id",
-        "label": "Consent Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "subject_type",
-        "label": "Subject Type",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "subject_id",
-        "label": "Subject Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "purpose",
-        "label": "Purpose",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "granted",
-        "label": "Granted",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "source",
-        "label": "Source",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "policy_version",
-        "label": "Policy Version",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "evidence_ref",
-        "label": "Evidence Ref",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "captured_at",
-        "label": "Captured At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "withdrawn_at",
-        "label": "Withdrawn At",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total Consents",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "consent.read",
@@ -138,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -159,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "consent_id",
       "label": "Consent Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "consent.read",
@@ -186,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Consent Id",
         "placeholder": "Select Consent Id",
@@ -207,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -218,16 +171,12 @@
     {
       "name": "subject_type",
       "label": "Subject Type",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "consent.read",
@@ -261,7 +210,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 10
@@ -272,16 +221,12 @@
     {
       "name": "subject_id",
       "label": "Subject Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "consent.read",
@@ -315,7 +260,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -326,16 +271,12 @@
     {
       "name": "purpose",
       "label": "Purpose",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "consent.read",
@@ -369,7 +310,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 30
@@ -380,16 +321,12 @@
     {
       "name": "granted",
       "label": "Granted",
+      "section": "basic",
       "type": "boolean",
       "format": "boolean",
       "widget": "switch",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "consent.read",
@@ -423,22 +360,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "source",
       "label": "Source",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "consent.read",
@@ -472,7 +405,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 20
@@ -483,16 +416,12 @@
     {
       "name": "policy_version",
       "label": "Policy Version",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "consent.read",
@@ -526,7 +455,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 20
@@ -537,16 +466,12 @@
     {
       "name": "evidence_ref",
       "label": "Evidence Ref",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "consent.read",
@@ -580,22 +505,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "captured_at",
       "label": "Captured At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "consent.read",
@@ -628,7 +549,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -639,16 +560,12 @@
     {
       "name": "withdrawn_at",
       "label": "Withdrawn At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "consent.read",
@@ -682,7 +599,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"

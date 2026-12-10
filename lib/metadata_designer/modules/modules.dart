@@ -2,20 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:ud_sass_app/core/widgets/components/loading.dart';
-import 'package:ud_sass_app/core/config/environment.dart';
-import 'package:ud_sass_app/core/widgets/components/retry_page_state.dart';
+import 'package:ud_sass_app/core/widgets/components/page_state_view.dart';
 import 'package:ud_sass_app/core/widgets/components/search_empty_state.dart';
 import 'package:ud_sass_app/core/widgets/list/list.dart';
-import 'package:ud_sass_app/routes/app_routes_constants.dart';
 
 import '../bloc/metadata_bloc.dart';
 import '../bloc/metadata_event.dart';
 import '../bloc/metadata_state.dart';
-import '../repository/metadata_repository.dart';
+
 import '../models/metadata_module.dart';
 import '../meta_endpoints.dart';
 import 'config/metadata_module_form_meta.dart';
@@ -78,7 +73,7 @@ class _MetadataModulesState extends State<MetadataModules> {
     }
 
     if (state.loadError != null && state.allMetadata.isEmpty) {
-      return RetryPageState(
+      return PageStateView(
         icon: Icons.error_outline,
         title: 'Unable to load Modules',
         message: state.loadError!,
@@ -168,6 +163,9 @@ class _MetadataModulesState extends State<MetadataModules> {
               context.go(MetadataApiPaths.appModuleById(app.moduleId));
             },
 
+            onRetry: () {
+              context.read<MetadataBloc>().add(const LoadMetadataModules());
+            },
             onEdit: (app) {
               // Open edit application
             },

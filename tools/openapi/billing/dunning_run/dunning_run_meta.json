@@ -3,33 +3,43 @@
   "title": "DunningRun",
   "table": "billing_dunning_run",
   "primaryKey": "dunning_run_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/dunning_run",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "billing_dunning_run.operation.list"
     },
-    "create": {
+    {
       "path": "/dunning_run",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "billing_dunning_run.operation.create"
     },
-    "detail": {
+    {
       "path": "/dunning_run/{dunning_run_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "billing_dunning_run.operation.detail"
     },
-    "update": {
+    {
       "path": "/dunning_run/{dunning_run_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "billing_dunning_run.operation.update"
     },
-    "delete": {
+    {
       "path": "/dunning_run/{dunning_run_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "billing_dunning_run.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,66 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "DunningRun"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "dunning_run_id",
-        "label": "Dunning Run Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "invoice_id",
-        "label": "Invoice Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "step_no",
-        "label": "Step No",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "action",
-        "label": "Action",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "executed_at",
-        "label": "Executed At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "result",
-        "label": "Result",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total DunningRuns",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "dunning.run.read",
@@ -114,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -135,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "dunning_run_id",
       "label": "Dunning Run Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "dunning.run.read",
@@ -162,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Dunning Run Id",
         "placeholder": "Select Dunning Run Id",
@@ -183,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -194,6 +171,7 @@
     {
       "name": "invoice_id",
       "label": "Invoice Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -201,6 +179,7 @@
       "reference": {
         "table": "billing_invoice",
         "column": "invoice_id",
+        "responseField": "billing_invoice",
         "lookup": {
           "endpoint": "/billing_invoice",
           "strategy": "remote",
@@ -210,11 +189,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "dunning.run.read",
@@ -248,7 +222,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -259,16 +233,12 @@
     {
       "name": "step_no",
       "label": "Step No",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "dunning.run.read",
@@ -302,7 +272,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"
@@ -313,16 +283,12 @@
     {
       "name": "action",
       "label": "Action",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "dunning.run.read",
@@ -356,7 +322,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 14
@@ -367,16 +333,12 @@
     {
       "name": "executed_at",
       "label": "Executed At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "dunning.run.read",
@@ -409,7 +371,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -420,16 +382,12 @@
     {
       "name": "result",
       "label": "Result",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "dunning.run.read",
@@ -463,7 +421,7 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     }
   ]

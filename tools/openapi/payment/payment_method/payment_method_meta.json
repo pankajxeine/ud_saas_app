@@ -3,33 +3,43 @@
   "title": "PaymentMethod",
   "table": "payment_payment_method",
   "primaryKey": "payment_method_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/payment_method",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "payment_payment_method.operation.list"
     },
-    "create": {
+    {
       "path": "/payment_method",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "payment_payment_method.operation.create"
     },
-    "detail": {
+    {
       "path": "/payment_method/{payment_method_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "payment_payment_method.operation.detail"
     },
-    "update": {
+    {
       "path": "/payment_method/{payment_method_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "payment_payment_method.operation.update"
     },
-    "delete": {
+    {
       "path": "/payment_method/{payment_method_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "payment_payment_method.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,132 +53,61 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
-      {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "payment_method_id",
-        "label": "Payment Method Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "billing_account_id",
-        "label": "Billing Account Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "gateway",
-        "label": "Gateway",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "gateway_customer_ref",
-        "label": "Gateway Customer Ref",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "gateway_method_ref",
-        "label": "Gateway Method Ref",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "method_type",
-        "label": "Method Type",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "brand",
-        "label": "Brand",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "last4",
-        "label": "Last4",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "exp_month",
-        "label": "Exp Month",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "exp_year",
-        "label": "Exp Year",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "fingerprint",
-        "label": "Fingerprint",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "is_default",
-        "label": "Is Default",
-        "tableEnable": true,
-        "viewEnable": true
-      },
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "PaymentMethod"
+    },
+    "description": {
+      "fields": [
+        "status"
+      ]
+    },
+    "icon": "category",
+    "status": {
+      "field": "status",
+      "mapping": {
+        "active": "active",
+        "inactive": "inactive",
+        "draft": "draft",
+        "pending": "pending",
+        "archived": "archived"
+      }
+    },
+    "metadata": [
       {
         "field": "status",
         "label": "Status",
-        "tableEnable": true,
-        "viewEnable": true
-      },
+        "icon": "check"
+      }
+    ],
+    "statistics": [
       {
-        "field": "created_at",
-        "label": "Created At",
-        "tableEnable": false,
-        "viewEnable": true
-      },
-      {
-        "field": "created_by",
-        "label": "Created By",
-        "tableEnable": false,
-        "viewEnable": true
-      },
-      {
-        "field": "updated_at",
-        "label": "Updated At",
-        "tableEnable": false,
-        "viewEnable": true
-      },
-      {
-        "field": "updated_by",
-        "label": "Updated By",
-        "tableEnable": false,
-        "viewEnable": true
+        "label": "Total PaymentMethods",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "payment.method.read",
@@ -180,7 +119,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -201,22 +139,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "payment_method_id",
       "label": "Payment Method Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "payment.method.read",
@@ -228,7 +162,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Payment Method Id",
         "placeholder": "Select Payment Method Id",
@@ -249,7 +182,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -260,6 +193,7 @@
     {
       "name": "billing_account_id",
       "label": "Billing Account Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -267,6 +201,7 @@
       "reference": {
         "table": "billing_billing_account",
         "column": "billing_account_id",
+        "responseField": "billing_billing_account",
         "lookup": {
           "endpoint": "/billing_billing_account",
           "strategy": "remote",
@@ -276,11 +211,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "payment.method.read",
@@ -314,7 +244,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -325,16 +255,12 @@
     {
       "name": "gateway",
       "label": "Gateway",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "payment.method.read",
@@ -368,7 +294,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 20
@@ -379,16 +305,12 @@
     {
       "name": "gateway_customer_ref",
       "label": "Gateway Customer Ref",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "payment.method.read",
@@ -422,7 +344,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 100
@@ -433,16 +355,12 @@
     {
       "name": "gateway_method_ref",
       "label": "Gateway Method Ref",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "payment.method.read",
@@ -476,7 +394,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 100
@@ -487,16 +405,12 @@
     {
       "name": "method_type",
       "label": "Method Type",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "payment.method.read",
@@ -530,7 +444,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 14
@@ -541,16 +455,12 @@
     {
       "name": "brand",
       "label": "Brand",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "payment.method.read",
@@ -584,7 +494,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 20
@@ -595,16 +505,12 @@
     {
       "name": "last4",
       "label": "Last4",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "payment.method.read",
@@ -638,7 +544,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 4
@@ -649,16 +555,12 @@
     {
       "name": "exp_month",
       "label": "Exp Month",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "payment.method.read",
@@ -692,7 +594,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"
@@ -703,16 +605,12 @@
     {
       "name": "exp_year",
       "label": "Exp Year",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "payment.method.read",
@@ -746,7 +644,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"
@@ -757,16 +655,12 @@
     {
       "name": "fingerprint",
       "label": "Fingerprint",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "payment.method.read",
@@ -800,7 +694,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 64
@@ -811,16 +705,12 @@
     {
       "name": "is_default",
       "label": "Is Default",
+      "section": "basic",
       "type": "boolean",
       "format": "boolean",
       "widget": "switch",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "payment.method.read",
@@ -853,23 +743,19 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": [],
       "default": false
     },
     {
       "name": "status",
       "label": "Status",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "payment.method.read",
@@ -902,7 +788,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 8
@@ -914,16 +800,12 @@
     {
       "name": "created_at",
       "label": "Created At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "payment.method.read",
@@ -935,7 +817,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Created At",
         "placeholder": "Enter Created At",
@@ -955,7 +836,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -966,16 +847,12 @@
     {
       "name": "created_by",
       "label": "Created By",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "payment.method.read",
@@ -988,7 +865,6 @@
         }
       },
       "nullable": true,
-      "readOnly": true,
       "ui": {
         "label": "Created By",
         "placeholder": "Select Created By",
@@ -1008,7 +884,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -1019,16 +895,12 @@
     {
       "name": "updated_at",
       "label": "Updated At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "payment.method.read",
@@ -1040,7 +912,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Updated At",
         "placeholder": "Enter Updated At",
@@ -1060,7 +931,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -1071,16 +942,12 @@
     {
       "name": "updated_by",
       "label": "Updated By",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "payment.method.read",
@@ -1093,7 +960,6 @@
         }
       },
       "nullable": true,
-      "readOnly": true,
       "ui": {
         "label": "Updated By",
         "placeholder": "Select Updated By",
@@ -1113,7 +979,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"

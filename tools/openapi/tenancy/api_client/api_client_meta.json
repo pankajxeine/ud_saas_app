@@ -3,33 +3,43 @@
   "title": "ApiClient",
   "table": "tenancy_api_client",
   "primaryKey": "api_client_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/api_client",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "tenancy_api_client.operation.list"
     },
-    "create": {
+    {
       "path": "/api_client",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "tenancy_api_client.operation.create"
     },
-    "detail": {
+    {
       "path": "/api_client/{api_client_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "tenancy_api_client.operation.detail"
     },
-    "update": {
+    {
       "path": "/api_client/{api_client_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "tenancy_api_client.operation.update"
     },
-    "delete": {
+    {
       "path": "/api_client/{api_client_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "tenancy_api_client.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,108 +53,40 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "name",
+        "record_code"
+      ],
+      "fallback": "ApiClient"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "api_client_id",
-        "label": "Api Client Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "name",
-        "label": "Name",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "tenant_application_id",
-        "label": "Tenant Application Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "application_id",
-        "label": "Application Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "client_key",
-        "label": "Client Key",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "secret_hash",
-        "label": "Secret Hash",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "scopes",
-        "label": "Scopes",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "ip_allowlist",
-        "label": "Ip Allowlist",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "expires_at",
-        "label": "Expires At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "last_used_at",
-        "label": "Last Used At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "revoked_at",
-        "label": "Revoked At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "created_at",
-        "label": "Created At",
-        "tableEnable": false,
-        "viewEnable": true
-      },
-      {
-        "field": "created_by",
-        "label": "Created By",
-        "tableEnable": false,
-        "viewEnable": true
+        "label": "Total ApiClients",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "api.client.read",
@@ -156,7 +98,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -177,22 +118,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "api_client_id",
       "label": "Api Client Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "api.client.read",
@@ -204,7 +141,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Api Client Id",
         "placeholder": "Select Api Client Id",
@@ -225,7 +161,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -236,16 +172,12 @@
     {
       "name": "name",
       "label": "Name",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "api.client.read",
@@ -279,7 +211,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 60
@@ -290,6 +222,7 @@
     {
       "name": "tenant_application_id",
       "label": "Tenant Application Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -297,6 +230,7 @@
       "reference": {
         "table": "tenancy_tenant_application",
         "column": "tenant_application_id",
+        "responseField": "tenancy_tenant_application",
         "lookup": {
           "endpoint": "/tenancy_tenant_application",
           "strategy": "remote",
@@ -306,11 +240,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "api.client.read",
@@ -344,7 +273,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -355,6 +284,7 @@
     {
       "name": "application_id",
       "label": "Application Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -362,6 +292,7 @@
       "reference": {
         "table": "catalog_application",
         "column": "application_id",
+        "responseField": "catalog_application",
         "lookup": {
           "endpoint": "/catalog_application",
           "strategy": "remote",
@@ -371,11 +302,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "api.client.read",
@@ -409,7 +335,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -420,16 +346,12 @@
     {
       "name": "client_key",
       "label": "Client Key",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "api.client.read",
@@ -463,7 +385,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 40
@@ -474,16 +396,12 @@
     {
       "name": "secret_hash",
       "label": "Secret Hash",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "api.client.read",
@@ -517,22 +435,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "scopes",
       "label": "Scopes",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "api.client.read",
@@ -565,23 +479,19 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": [],
       "default": "{access:read}"
     },
     {
       "name": "ip_allowlist",
       "label": "Ip Allowlist",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "api.client.read",
@@ -615,22 +525,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "expires_at",
       "label": "Expires At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "api.client.read",
@@ -664,7 +570,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -675,16 +581,12 @@
     {
       "name": "last_used_at",
       "label": "Last Used At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "api.client.read",
@@ -718,7 +620,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -729,16 +631,12 @@
     {
       "name": "revoked_at",
       "label": "Revoked At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "api.client.read",
@@ -772,7 +670,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -783,16 +681,12 @@
     {
       "name": "created_at",
       "label": "Created At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "api.client.read",
@@ -804,7 +698,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Created At",
         "placeholder": "Enter Created At",
@@ -824,7 +717,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -835,16 +728,12 @@
     {
       "name": "created_by",
       "label": "Created By",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "api.client.read",
@@ -857,7 +746,6 @@
         }
       },
       "nullable": true,
-      "readOnly": true,
       "ui": {
         "label": "Created By",
         "placeholder": "Select Created By",
@@ -877,7 +765,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"

@@ -3,33 +3,43 @@
   "title": "Event",
   "table": "audit_event",
   "primaryKey": "event_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/event",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "audit_event.operation.list"
     },
-    "create": {
+    {
       "path": "/event",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "audit_event.operation.create"
     },
-    "detail": {
+    {
       "path": "/event/{event_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "audit_event.operation.detail"
     },
-    "update": {
+    {
       "path": "/event/{event_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "audit_event.operation.update"
     },
-    "delete": {
+    {
       "path": "/event/{event_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "audit_event.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,144 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "Event"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "event_id",
-        "label": "Event Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "event_seq",
-        "label": "Event Seq",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "occurred_at",
-        "label": "Occurred At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "actor_type",
-        "label": "Actor Type",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "actor_id",
-        "label": "Actor Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "actor_ip",
-        "label": "Actor Ip",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "request_id",
-        "label": "Request Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "impersonating_tenant_id",
-        "label": "Impersonating Tenant Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "tenant_id",
-        "label": "Tenant Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "action",
-        "label": "Action",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "entity_schema",
-        "label": "Entity Schema",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "entity_table",
-        "label": "Entity Table",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "entity_id",
-        "label": "Entity Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "changed_columns",
-        "label": "Changed Columns",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "old_values",
-        "label": "Old Values",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "new_values",
-        "label": "New Values",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "reason",
-        "label": "Reason",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "prev_hash",
-        "label": "Prev Hash",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "row_hash",
-        "label": "Row Hash",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total Events",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "event.read",
@@ -192,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -213,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "event_id",
       "label": "Event Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "event.read",
@@ -240,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Event Id",
         "placeholder": "Select Event Id",
@@ -261,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -272,16 +171,12 @@
     {
       "name": "event_seq",
       "label": "Event Seq",
+      "section": "basic",
       "type": "integer",
       "format": "int64",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "event.read",
@@ -314,7 +209,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int64"
@@ -325,16 +220,12 @@
     {
       "name": "occurred_at",
       "label": "Occurred At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "event.read",
@@ -346,7 +237,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Occurred At",
         "placeholder": "Enter Occurred At",
@@ -367,7 +257,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -378,16 +268,12 @@
     {
       "name": "actor_type",
       "label": "Actor Type",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "event.read",
@@ -421,7 +307,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 10
@@ -432,16 +318,12 @@
     {
       "name": "actor_id",
       "label": "Actor Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "event.read",
@@ -475,7 +357,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -486,16 +368,12 @@
     {
       "name": "actor_ip",
       "label": "Actor Ip",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "event.read",
@@ -529,22 +407,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "request_id",
       "label": "Request Id",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "event.read",
@@ -578,22 +452,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "impersonating_tenant_id",
       "label": "Impersonating Tenant Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "event.read",
@@ -627,7 +497,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -638,16 +508,12 @@
     {
       "name": "tenant_id",
       "label": "Tenant Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "event.read",
@@ -681,7 +547,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -692,16 +558,12 @@
     {
       "name": "action",
       "label": "Action",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "event.read",
@@ -735,7 +597,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 10
@@ -746,16 +608,12 @@
     {
       "name": "entity_schema",
       "label": "Entity Schema",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "event.read",
@@ -789,22 +647,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "entity_table",
       "label": "Entity Table",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "event.read",
@@ -838,22 +692,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "entity_id",
       "label": "Entity Id",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "event.read",
@@ -887,22 +737,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "changed_columns",
       "label": "Changed Columns",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "event.read",
@@ -936,22 +782,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "old_values",
       "label": "Old Values",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "event.read",
@@ -985,22 +827,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "new_values",
       "label": "New Values",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "event.read",
@@ -1034,22 +872,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "reason",
       "label": "Reason",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "event.read",
@@ -1083,22 +917,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "prev_hash",
       "label": "Prev Hash",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "event.read",
@@ -1132,22 +962,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "row_hash",
       "label": "Row Hash",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "event.read",
@@ -1181,7 +1007,7 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     }
   ]

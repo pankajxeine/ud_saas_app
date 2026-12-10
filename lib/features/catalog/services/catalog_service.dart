@@ -1,6 +1,7 @@
 import '../../../core/api/rest_api.dart';
 import '../../../core/api/api_parser.dart';
 import '../../../core/config/app_logger.dart';
+import '../../../core/database/reference_cache_service.dart';
 
 import '../models/catalog_application.dart';
 import '../models/catalog_category.dart';
@@ -14,37 +15,55 @@ import '../repository/catalog_repository.dart';
 
 class CatalogRepositoryImpl implements CatalogRepository {
   final RestApi api;
+  final ReferenceCacheService? referenceCache;
 
   final log = AppLogger.getLogger('CatalogRepositoryImpl');
 
   CatalogRepositoryImpl({
     required String baseUrl,
     Map<String, String> headers = const {},
+    this.referenceCache,
   }) : api = RestApi(baseUrl: baseUrl, defaultHeaders: headers);
-  // CatalogRepositoryImpl({RestApi? api}) : _api = api ?? RestApi.global();
 
-  // ------------------------------------------------------------
-  // Endpoints
-  // ------------------------------------------------------------
+  String _referenceKey(String resource) =>
+      referenceCache?.key(resource: resource) ?? resource;
 
-  // static const String _applicationEndpoint = '/application';
-  // static const String _moduleEndpoint = '/module';
-  // static const String _categoryEndpoint = '/module_category';
-  // static const String _navigationEndpoint = '/module_navigation';
-  // static const String _surfaceEndpoint = '/navigation_surface';
+  Future<T> _cached<T>({
+    required String resource,
+    required Future<T> Function() load,
+    required Object? Function(T) encode,
+    required T Function(Object?) decode,
+  }) {
+    final cache = referenceCache;
+    if (cache == null) return load();
+    return cache.getOrFetch(
+      key: _referenceKey(resource),
+      load: load,
+      encode: encode,
+      decode: decode,
+    );
+  }
 
-  // String _moduleById(String id) =>
-  //     '$_moduleEndpoint/${Uri.encodeComponent(id)}';
+  List<Map<String, dynamic>> _jsonList<T>(
+    List<T> values,
+    Map<String, dynamic> Function(T) toJson,
+  ) => values.map(toJson).toList();
 
-  // String _categoryById(String id) =>
-  //     '$_categoryEndpoint/${Uri.encodeComponent(id)}';
+  Future<void> _invalidate(String resource) async {
+    final cache = referenceCache;
+    if (cache != null) await cache.invalidate(_referenceKey(resource));
+  }
 
-  // String _navigationById(String id) =>
-  //     '$_navigationEndpoint/${Uri.encodeComponent(id)}';
+  Future<void> _invalidatePrefix(String resourcePrefix) async {
+    final cache = referenceCache;
+    if (cache != null) {
+      await cache.invalidateResource(resourcePrefix: resourcePrefix);
+    }
+  }
 
-  // ------------------------------------------------------------
-  // Common response handling
-  // ------------------------------------------------------------
+  // ============================================================
+  // COMMON RESPONSE HANDLING
+  // ============================================================
 
   dynamic _unwrap(dynamic response) {
     if (response == null) return null;
@@ -52,11 +71,8 @@ class CatalogRepositoryImpl implements CatalogRepository {
     if (response is Map) {
       final json = Map<String, dynamic>.from(response);
 
-      // Existing ApiOperationResponse JSON envelope.
       if (json.containsKey('status')) {
-        final status = json['status'];
-
-        if (status == false) {
+        if (json['status'] == false) {
           throw Exception(
             json['message']?.toString() ?? 'API operation failed',
           );
@@ -67,7 +83,6 @@ class CatalogRepositoryImpl implements CatalogRepository {
         }
       }
 
-      // Common API data envelope.
       if (json.containsKey('data')) {
         return json['data'];
       }
@@ -98,6 +113,7 @@ class CatalogRepositoryImpl implements CatalogRepository {
       if (data.isEmpty) {
         throw Exception('API returned an empty result');
       }
+
       return fromJson(Map<String, dynamic>.from(data.first as Map));
     }
 
@@ -121,18 +137,26 @@ class CatalogRepositoryImpl implements CatalogRepository {
 
   @override
   Future<List<CatalogApplication>> applications() async {
-    final response = await api.get<dynamic>(CatalogEndpoints.application);
-
-    return _parseList(response, CatalogApplication.fromJson);
+    return _cached(
+      resource: 'applications',
+      load: () async => _parseList(
+        await api.get<dynamic>(CatalogEndpoints.applicationList()),
+        CatalogApplication.fromJson,
+      ),
+      encode: (value) => _jsonList(value, (e) => e.toJson()),
+      decode: (value) => (value as List)
+          .whereType<Map>()
+          .map((e) => CatalogApplication.fromJson(Map<String, dynamic>.from(e)))
+          .toList(),
+    );
   }
 
   @override
   Future<CatalogApplication> applicationById(String id) async {
-    // No application-by-ID endpoint was specified.
-    // Retrieve the collection and find the requested application.
     final response = await api.get<dynamic>(
       CatalogEndpoints.applicationById(id),
     );
+
     return _parseObject(response, CatalogApplication.fromJson);
   }
 
@@ -144,18 +168,19 @@ class CatalogRepositoryImpl implements CatalogRepository {
     final response = id == null || id.isEmpty
         ? await api.post<dynamic>(CatalogEndpoints.application, body: data)
         : await api.put<dynamic>(
-            CatalogEndpoints.application,
-            body: {...data, 'application_id': id},
+            CatalogEndpoints.applicationPut(id),
+            body: data,
           );
 
-    return _parseObject(response, CatalogApplication.fromJson);
+    final result = _parseObject(response, CatalogApplication.fromJson);
+    await _invalidate('applications');
+    return result;
   }
 
   @override
   Future<void> deleteApplication(String id) async {
-    // The collection endpoint is used because no application-by-ID
-    // endpoint was specified.
-    await _delete(CatalogEndpoints.applicationById(id));
+    await _delete(CatalogEndpoints.applicationDelete(id));
+    await _invalidate('applications');
   }
 
   // ============================================================
@@ -166,24 +191,30 @@ class CatalogRepositoryImpl implements CatalogRepository {
   Future<List<CatalogModuleCategory>> categories({
     String? applicationId,
   }) async {
-    final response = await api.get<dynamic>(
-      CatalogEndpoints.categoryEndpoint,
-      queryParams: {
-        if (applicationId != null && applicationId.isNotEmpty)
-          'application_id': applicationId,
-      },
+    final scope = applicationId ?? 'all';
+    return _cached(
+      resource: 'categories:$scope',
+      load: () async => _parseList(
+        await api.get<dynamic>(
+          CatalogEndpoints.categoryList(applicationId: applicationId),
+        ),
+        CatalogModuleCategory.fromJson,
+      ),
+      encode: (value) => _jsonList(value, (e) => e.toJson()),
+      decode: (value) => (value as List)
+          .whereType<Map>()
+          .map((e) => CatalogModuleCategory.fromJson(Map<String, dynamic>.from(e)))
+          .toList(),
     );
-
-    return _parseList(response, CatalogModuleCategory.fromJson);
   }
 
   @override
   Future<CatalogModuleCategory> categoryById(String id) async {
-    final response = await api.get<dynamic>(
-      CatalogEndpoints.moduleCategoryById(id),
-    );
+    final response = await api.get<dynamic>(CatalogEndpoints.categoryById(id));
 
-    return _parseObject(response, CatalogModuleCategory.fromJson);
+    final result = _parseObject(response, CatalogModuleCategory.fromJson);
+    await _invalidate('categories:${result.applicationId}');
+    return result;
   }
 
   @override
@@ -192,18 +223,18 @@ class CatalogRepositoryImpl implements CatalogRepository {
     String? id,
   }) async {
     final response = id == null || id.isEmpty
-        ? await api.post<dynamic>(CatalogEndpoints.categoryEndpoint, body: data)
-        : await api.put<dynamic>(
-            CatalogEndpoints.moduleCategoryById(id),
-            body: data,
-          );
+        ? await api.post<dynamic>(CatalogEndpoints.moduleCategory, body: data)
+        : await api.put<dynamic>(CatalogEndpoints.categoryPut(id), body: data);
 
-    return _parseObject(response, CatalogModuleCategory.fromJson);
+    final result = _parseObject(response, CatalogModuleCategory.fromJson);
+    await _invalidate('categories:${result.applicationId}');
+    return result;
   }
 
   @override
   Future<void> deleteCategory(String id) async {
-    await _delete(CatalogEndpoints.moduleCategoryById(id));
+    await _delete(CatalogEndpoints.categoryDelete(id));
+    await _invalidatePrefix('categories:');
   }
 
   // ============================================================
@@ -215,24 +246,38 @@ class CatalogRepositoryImpl implements CatalogRepository {
     String? applicationId,
     String? categoryId,
   }) async {
-    final response = await api.get<dynamic>(
-      CatalogEndpoints.module,
-      queryParams: {
-        if (applicationId != null && applicationId.isNotEmpty)
-          'application_id': applicationId,
-        if (categoryId != null && categoryId.isNotEmpty)
-          'category_id': categoryId,
-      },
-    );
+    if (applicationId == null || applicationId.isEmpty) {
+      throw ArgumentError(
+        'applicationId is required to fetch application modules',
+      );
+    }
 
-    return _parseList(response, CatalogModule.fromJson);
+    return _cached(
+      resource: 'modules:$applicationId:${categoryId ?? 'all'}',
+      load: () async => _parseList(
+        await api.get<dynamic>(
+          CatalogEndpoints.moduleList(
+            applicationId: applicationId,
+            categoryId: categoryId,
+          ),
+        ),
+        CatalogModule.fromJson,
+      ),
+      encode: (value) => _jsonList(value, (e) => e.toJson()),
+      decode: (value) => (value as List)
+          .whereType<Map>()
+          .map((e) => CatalogModule.fromJson(Map<String, dynamic>.from(e)))
+          .toList(),
+    );
   }
 
   @override
   Future<CatalogModule> moduleById(String id) async {
     final response = await api.get<dynamic>(CatalogEndpoints.moduleById(id));
 
-    return _parseObject(response, CatalogModule.fromJson);
+    final result = _parseObject(response, CatalogModule.fromJson);
+    await _invalidate('modules:${result.applicationId}:all');
+    return result;
   }
 
   @override
@@ -242,14 +287,17 @@ class CatalogRepositoryImpl implements CatalogRepository {
   }) async {
     final response = id == null || id.isEmpty
         ? await api.post<dynamic>(CatalogEndpoints.module, body: data)
-        : await api.put<dynamic>(CatalogEndpoints.moduleById(id), body: data);
+        : await api.put<dynamic>(CatalogEndpoints.modulePut(id), body: data);
 
-    return _parseObject(response, CatalogModule.fromJson);
+    final result = _parseObject(response, CatalogModule.fromJson);
+    await _invalidate('modules:${result.applicationId}:all');
+    return result;
   }
 
   @override
   Future<void> deleteModule(String id) async {
-    await _delete(CatalogEndpoints.moduleById(id));
+    await _delete(CatalogEndpoints.moduleDelete(id));
+    await _invalidatePrefix('modules:');
   }
 
   // ============================================================
@@ -258,21 +306,31 @@ class CatalogRepositoryImpl implements CatalogRepository {
 
   @override
   Future<List<CatalogNavigation>> navigation({required String moduleId}) async {
-    final response = await api.get<dynamic>(
-      CatalogEndpoints.navigationEndpoint,
-      queryParams: {'module_id': moduleId},
+    return _cached(
+      resource: 'navigation:$moduleId',
+      load: () async => _parseList(
+        await api.get<dynamic>(
+          CatalogEndpoints.navigationList(moduleId: moduleId),
+        ),
+        CatalogNavigation.fromJson,
+      ),
+      encode: (value) => _jsonList(value, (e) => e.toJson()),
+      decode: (value) => (value as List)
+          .whereType<Map>()
+          .map((e) => CatalogNavigation.fromJson(Map<String, dynamic>.from(e)))
+          .toList(),
     );
-
-    return _parseList(response, CatalogNavigation.fromJson);
   }
 
   @override
   Future<CatalogNavigation> navigationById(String id) async {
     final response = await api.get<dynamic>(
-      CatalogEndpoints.moduleNavigationById(id),
+      CatalogEndpoints.navigationById(id),
     );
 
-    return _parseObject(response, CatalogNavigation.fromJson);
+    final result = _parseObject(response, CatalogNavigation.fromJson);
+    await _invalidate('navigation:${result.moduleId}');
+    return result;
   }
 
   @override
@@ -281,21 +339,21 @@ class CatalogRepositoryImpl implements CatalogRepository {
     String? id,
   }) async {
     final response = id == null || id.isEmpty
-        ? await api.post<dynamic>(
-            CatalogEndpoints.navigationEndpoint,
-            body: data,
-          )
+        ? await api.post<dynamic>(CatalogEndpoints.moduleNavigation, body: data)
         : await api.put<dynamic>(
-            CatalogEndpoints.moduleNavigationById(id),
+            CatalogEndpoints.navigationPut(id),
             body: data,
           );
 
-    return _parseObject(response, CatalogNavigation.fromJson);
+    final result = _parseObject(response, CatalogNavigation.fromJson);
+    await _invalidate('navigation:${result.moduleId}');
+    return result;
   }
 
   @override
   Future<void> deleteNavigation(String id) async {
-    await _delete(CatalogEndpoints.moduleNavigationById(id));
+    await _delete(CatalogEndpoints.navigationDelete(id));
+    await _invalidatePrefix('navigation:');
   }
 
   // ============================================================
@@ -304,7 +362,9 @@ class CatalogRepositoryImpl implements CatalogRepository {
 
   @override
   Future<List<CatalogNavigationSurface>> navigationSurfaces() async {
-    final response = await api.get<dynamic>(CatalogEndpoints.surfaceEndpoint);
+    final response = await api.get<dynamic>(
+      CatalogEndpoints.navigationSurfaceList(),
+    );
 
     return _parseList(response, CatalogNavigationSurface.fromJson);
   }
@@ -318,10 +378,8 @@ class CatalogRepositoryImpl implements CatalogRepository {
     String moduleId,
     List<CatalogFeature> features,
   ) async {
-    // There is no separate feature endpoint in the supplied API list.
-    // This assumes the module PUT endpoint accepts a "features" property.
     final response = await api.put<dynamic>(
-      CatalogEndpoints.moduleById(moduleId),
+      CatalogEndpoints.modulePut(moduleId),
       body: {'features': features.map((feature) => feature.toJson()).toList()},
     );
 

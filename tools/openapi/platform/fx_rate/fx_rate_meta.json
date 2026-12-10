@@ -3,33 +3,43 @@
   "title": "FxRate",
   "table": "platform_fx_rate",
   "primaryKey": "fx_rate_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/fx_rate",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "platform_fx_rate.operation.list"
     },
-    "create": {
+    {
       "path": "/fx_rate",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "platform_fx_rate.operation.create"
     },
-    "detail": {
+    {
       "path": "/fx_rate/{fx_rate_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "platform_fx_rate.operation.detail"
     },
-    "update": {
+    {
       "path": "/fx_rate/{fx_rate_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "platform_fx_rate.operation.update"
     },
-    "delete": {
+    {
       "path": "/fx_rate/{fx_rate_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "platform_fx_rate.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,72 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "FxRate"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "fx_rate_id",
-        "label": "Fx Rate Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "base_currency_code",
-        "label": "Base Currency Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "quote_currency_code",
-        "label": "Quote Currency Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "rate_date",
-        "label": "Rate Date",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "rate",
-        "label": "Rate",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "source",
-        "label": "Source",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "created_at",
-        "label": "Created At",
-        "tableEnable": false,
-        "viewEnable": true
+        "label": "Total FxRates",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "fx.rate.read",
@@ -120,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -141,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "fx_rate_id",
       "label": "Fx Rate Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "fx.rate.read",
@@ -168,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Fx Rate Id",
         "placeholder": "Select Fx Rate Id",
@@ -189,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -200,6 +171,7 @@
     {
       "name": "base_currency_code",
       "label": "Base Currency Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "reference",
@@ -207,6 +179,7 @@
       "reference": {
         "table": "platform_currency",
         "column": "currency_code",
+        "responseField": "platform_currency",
         "lookup": {
           "endpoint": "/platform_currency",
           "strategy": "remote",
@@ -216,11 +189,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "fx.rate.read",
@@ -254,12 +222,13 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "quote_currency_code",
       "label": "Quote Currency Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "reference",
@@ -267,6 +236,7 @@
       "reference": {
         "table": "platform_currency",
         "column": "currency_code",
+        "responseField": "platform_currency",
         "lookup": {
           "endpoint": "/platform_currency",
           "strategy": "remote",
@@ -276,11 +246,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "fx.rate.read",
@@ -314,22 +279,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "rate_date",
       "label": "Rate Date",
+      "section": "basic",
       "type": "string",
       "format": "date",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "fx.rate.read",
@@ -363,7 +324,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date"
@@ -374,16 +335,12 @@
     {
       "name": "rate",
       "label": "Rate",
+      "section": "basic",
       "type": "number",
       "format": "double",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "fx.rate.read",
@@ -417,7 +374,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "double"
@@ -428,16 +385,12 @@
     {
       "name": "source",
       "label": "Source",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "fx.rate.read",
@@ -470,7 +423,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 30
@@ -482,16 +435,12 @@
     {
       "name": "created_at",
       "label": "Created At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "fx.rate.read",
@@ -503,7 +452,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Created At",
         "placeholder": "Enter Created At",
@@ -523,7 +471,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"

@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:ud_sass_app/core/widgets/components/loading.dart';
 import 'package:ud_sass_app/core/widgets/list/list.dart';
-import 'package:ud_sass_app/core/widgets/components/retry_page_state.dart';
+import 'package:ud_sass_app/core/widgets/components/page_state_view.dart';
 import 'package:ud_sass_app/core/widgets/components/search_empty_state.dart';
 
 import '../../bloc/catalog_bloc.dart';
@@ -68,17 +68,17 @@ class _ApplicationsPageState extends State<ApplicationsPage> {
     List applications,
   ) {
     if (state.loading && state.applications.isEmpty) {
-      return const Center(child: Loading());
+      return const Loading();
     }
 
     if (state.error != null && state.applications.isEmpty) {
-      return RetryPageState(
+      return PageStateView(
         icon: Icons.error_outline,
         title: 'Unable to load applications',
         message: state.error!,
         action: FilledButton.icon(
           onPressed: () {
-            context.read<CatalogBloc>().add(LoadApplications());
+            context.read<CatalogBloc>().add(LoadApplications(force: true));
           },
           icon: const Icon(Icons.refresh),
           label: const Text('Retry'),
@@ -114,6 +114,15 @@ class _ApplicationsPageState extends State<ApplicationsPage> {
           child: EntityListPage<CatalogApplication>(
             title: 'Applications',
             description: 'Explore and manage catalog applications',
+            headerActions: [
+              IconButton(
+                tooltip: 'Refresh applications',
+                onPressed: () => context.read<CatalogBloc>().add(
+                  LoadApplications(force: true),
+                ),
+                icon: const Icon(Icons.refresh_rounded),
+              ),
+            ],
 
             items: state.applications,
 

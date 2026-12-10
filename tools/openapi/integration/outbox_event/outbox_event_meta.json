@@ -3,33 +3,43 @@
   "title": "OutboxEvent",
   "table": "integration_outbox_event",
   "primaryKey": "event_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/outbox_event",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "integration_outbox_event.operation.list"
     },
-    "create": {
+    {
       "path": "/outbox_event",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "integration_outbox_event.operation.create"
     },
-    "detail": {
+    {
       "path": "/outbox_event/{event_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "integration_outbox_event.operation.detail"
     },
-    "update": {
+    {
       "path": "/outbox_event/{event_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "integration_outbox_event.operation.update"
     },
-    "delete": {
+    {
       "path": "/outbox_event/{event_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "integration_outbox_event.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,102 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "OutboxEvent"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "event_id",
-        "label": "Event Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "aggregate_type",
-        "label": "Aggregate Type",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "aggregate_id",
-        "label": "Aggregate Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "event_type",
-        "label": "Event Type",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "event_version",
-        "label": "Event Version",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "tenant_id",
-        "label": "Tenant Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "payload",
-        "label": "Payload",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "headers",
-        "label": "Headers",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "occurred_at",
-        "label": "Occurred At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "published_at",
-        "label": "Published At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "attempts",
-        "label": "Attempts",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "last_error",
-        "label": "Last Error",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total OutboxEvents",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "outbox.event.read",
@@ -150,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -171,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "event_id",
       "label": "Event Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "outbox.event.read",
@@ -198,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Event Id",
         "placeholder": "Select Event Id",
@@ -219,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -230,16 +171,12 @@
     {
       "name": "aggregate_type",
       "label": "Aggregate Type",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "outbox.event.read",
@@ -273,7 +210,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 30
@@ -284,16 +221,12 @@
     {
       "name": "aggregate_id",
       "label": "Aggregate Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "outbox.event.read",
@@ -327,7 +260,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -338,16 +271,12 @@
     {
       "name": "event_type",
       "label": "Event Type",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "outbox.event.read",
@@ -381,7 +310,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 80
@@ -392,16 +321,12 @@
     {
       "name": "event_version",
       "label": "Event Version",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "outbox.event.read",
@@ -434,7 +359,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"
@@ -446,16 +371,12 @@
     {
       "name": "tenant_id",
       "label": "Tenant Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "outbox.event.read",
@@ -489,7 +410,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -500,16 +421,12 @@
     {
       "name": "payload",
       "label": "Payload",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "outbox.event.read",
@@ -543,22 +460,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "headers",
       "label": "Headers",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "outbox.event.read",
@@ -591,23 +504,19 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": [],
       "default": "{}"
     },
     {
       "name": "occurred_at",
       "label": "Occurred At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "outbox.event.read",
@@ -640,7 +549,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -651,16 +560,12 @@
     {
       "name": "published_at",
       "label": "Published At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "outbox.event.read",
@@ -694,7 +599,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -705,16 +610,12 @@
     {
       "name": "attempts",
       "label": "Attempts",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "outbox.event.read",
@@ -747,7 +648,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"
@@ -759,16 +660,12 @@
     {
       "name": "last_error",
       "label": "Last Error",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "outbox.event.read",
@@ -802,7 +699,7 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     }
   ]

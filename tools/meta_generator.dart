@@ -79,10 +79,11 @@ class MetaGenerator {
       responseSchema,
       references,
     );
-
+    final sections = _buildSections(fields);
+    final title = _humanize(entity);
     return {
       'entity': entity,
-      'title': _humanize(entity),
+      'title': title,
 
       'table': doc['x-sql-table'],
 
@@ -98,23 +99,174 @@ class MetaGenerator {
         "quickSearch": ["record_code"],
         "filters": [],
       },
-      'datatable': {
-        'columns': fields.map((field) {
-          final visibility = field['visibility'];
-          final show = visibility is Map
-              ? (visibility['show'] as List? ?? const [])
-              : const [];
-
-          return {
-            'field': field['name'],
-            'label': field['label'],
-            'tableEnable': show.contains('table'),
-            'viewEnable': show.contains('detail'),
-          };
-        }).toList(),
-      },
+      'presentation': _buildPresentation(entity, title, fields),
+      'sections': sections,
       'fields': fields,
     };
+  }
+
+  /// Generates the small presentation contract consumed by EntityListPage.
+  ///
+  /// The generated defaults are intentionally conservative. API authors can
+  /// override them in the OpenAPI document with a root-level `x-presentation`
+  /// object; this keeps generated metadata useful without requiring a module
+  /// specific Flutter renderer.
+  Map<String, dynamic> _buildPresentation(
+    String entity,
+    String title,
+    List<Map<String, dynamic>> fields,
+  ) {
+    final names = fields
+        .map((field) => field['name']?.toString())
+        .whereType<String>()
+        .toList();
+    final available = names.toSet();
+    final token = _snakeCase(entity);
+
+    final titleFields = _available([
+      'display_name',
+      'name',
+      'title',
+      'label',
+      '${token}_name',
+      'account_name',
+      'legal_name',
+      '${token}_number',
+      'record_code',
+      '${token}_code',
+      'code',
+    ], available);
+
+    if (titleFields.isEmpty && names.isNotEmpty) {
+      titleFields.add(names.first);
+    }
+
+    final subtitleFields = _available([
+      '${token}_number',
+      'record_code',
+      '${token}_code',
+      'code',
+      'reference_code',
+    ], available)..removeWhere(titleFields.contains);
+
+    final descriptionFields = _available([
+      '${token}_type',
+      'type',
+      'status',
+      'industry_code',
+      'country_code',
+      'description',
+      'website',
+    ], available);
+
+    final metadataFields = _available([
+      'status',
+      '${token}_type',
+      'type',
+      'country_code',
+      'industry_code',
+      'employee_band',
+    ], available).take(4).map((field) {
+      return {
+        'field': field,
+        'label': _humanize(field),
+        'icon': _presentationIcon(field),
+      };
+    }).toList();
+
+    final generated = <String, dynamic>{
+      'title': {
+        'fields': titleFields,
+        'fallback': title,
+      },
+      if (subtitleFields.isNotEmpty) 'subtitle': {'fields': subtitleFields},
+      if (descriptionFields.isNotEmpty)
+        'description': {'fields': descriptionFields},
+      'icon': _presentationIcon(entity),
+      if (available.contains('status'))
+        'status': {
+          'field': 'status',
+          'mapping': {
+            'active': 'active',
+            'inactive': 'inactive',
+            'draft': 'draft',
+            'pending': 'pending',
+            'archived': 'archived',
+          },
+        },
+      if (metadataFields.isNotEmpty) 'metadata': metadataFields,
+      'statistics': [
+        {
+          'label': 'Total ${_pluralize(title)}',
+          'source': 'pagination.total',
+          'icon': 'analytics',
+          'color': 'primary',
+        },
+      ],
+    };
+
+    final override = doc['x-presentation'];
+    if (override is YamlMap) {
+      return _deepMerge(generated, _toJsonMap(override));
+    }
+    return generated;
+  }
+
+  List<String> _available(Iterable<String> candidates, Set<String> available) {
+    return candidates.where(available.contains).toSet().toList();
+  }
+
+  String _presentationIcon(String value) {
+    final normalized = value.toLowerCase();
+    if (normalized.contains('account') ||
+        normalized.contains('company') ||
+        normalized.contains('customer') ||
+        normalized.contains('organization')) {
+      return 'business';
+    }
+    if (normalized.contains('user') || normalized.contains('owner')) {
+      return 'person';
+    }
+    if (normalized.contains('status')) return 'check';
+    if (normalized.contains('country') || normalized.contains('region')) {
+      return 'public';
+    }
+    if (normalized.contains('type') || normalized.contains('category')) {
+      return 'category';
+    }
+    return 'category';
+  }
+
+  String _pluralize(String value) {
+    if (value.endsWith('s')) return value;
+    if (value.endsWith('y')) return '${value.substring(0, value.length - 1)}ies';
+    return '${value}s';
+  }
+
+  String _snakeCase(String value) => value
+      .replaceAllMapped(RegExp(r'([a-z0-9])([A-Z])'), (match) {
+        return '${match[1]}_${match[2]}';
+      })
+      .replaceAll('-', '_')
+      .toLowerCase();
+
+  Map<String, dynamic> _deepMerge(
+    Map<String, dynamic> base,
+    Map<String, dynamic> override,
+  ) {
+    final result = Map<String, dynamic>.from(base);
+    for (final entry in override.entries) {
+      final current = result[entry.key];
+      if (current is Map && entry.value is Map) {
+        result[entry.key] = _deepMerge(
+          Map<String, dynamic>.from(current),
+          Map<String, dynamic>.from(entry.value as Map),
+        );
+      } else {
+        result[entry.key] = entry.value;
+      }
+    }
+    return result;
   }
 
   String _detectEntity() {
@@ -127,6 +279,33 @@ class MetaGenerator {
     }
 
     return schemas.keys.first.toString();
+  }
+
+  Map<String, dynamic> _toJsonMap(Map source) {
+    return {
+      for (final entry in source.entries)
+        entry.key.toString(): _toJsonValue(entry.value),
+    };
+  }
+
+  dynamic _toJsonValue(dynamic value) {
+    if (value is YamlMap) {
+      return _toJsonMap(value);
+    }
+
+    if (value is YamlList) {
+      return value.map(_toJsonValue).toList();
+    }
+
+    if (value is Map) {
+      return _toJsonMap(value);
+    }
+
+    if (value is Iterable) {
+      return value.map(_toJsonValue).toList();
+    }
+
+    return value;
   }
 
   YamlMap? _findSchema(List<String> candidates) {
@@ -192,28 +371,46 @@ class MetaGenerator {
   Map<String, dynamic> _buildSqlReferences() {
     final list = doc['x-sql-references'] as YamlList?;
 
-    final result = <String, dynamic>{};
-
-    if (list == null) {
-      return result;
+    if (list == null || list.isEmpty) {
+      return {};
     }
 
+    final result = <String, dynamic>{};
+
     for (final item in list) {
-      final table = item['table']?.toString();
+      if (item is! YamlMap) continue;
+
+      final reference = _toJsonMap(item);
+
+      final table = reference['table']?.toString();
+
       final column =
-          item['column']?.toString() ?? item['key']?.toString() ?? '';
+          reference['column']?.toString() ?? reference['key']?.toString() ?? '';
+
       if (column.isEmpty) continue;
 
+      final rawLookup = reference['lookup'];
+
+      final lookup = rawLookup is Map
+          ? Map<String, dynamic>.from(rawLookup)
+          : <String, dynamic>{};
+
       result[column] = {
+        ...reference,
         'table': table,
         'column': column,
+        'responseField': reference['responseField'] ?? table,
         'lookup': {
-          'endpoint': table == null ? null : '/$table',
-          'strategy': 'remote',
-          'valueField': column,
-          'displayField': 'name',
+          ...lookup,
+          'endpoint': lookup['endpoint'] ?? (table == null ? null : '/$table'),
+          'strategy': lookup['strategy'] ?? 'remote',
+          'valueField': lookup['valueField'] ?? column,
+          'displayField': lookup['displayField'] ?? 'name',
+          'loadMode': lookup['loadMode'] ?? 'all',
+          'cache': lookup['cache'] ?? true,
+          'dependsOn': lookup['dependsOn'] ?? [],
         }..removeWhere((key, value) => value == null),
-      };
+      }..removeWhere((key, value) => value == null);
     }
 
     return result;
@@ -251,7 +448,7 @@ class MetaGenerator {
         // Identity
         'name': name,
         'label': _uiLabel(name, property),
-
+        'section': _getFieldSection(property),
         // Type metadata
         'type': type,
         'format': _fieldFormat(property, type),
@@ -282,7 +479,7 @@ class MetaGenerator {
           updateRequired: updateRequired,
         ),
 
-        'validation': _buildValidation(property),
+        'validationRules': _buildValidation(property),
 
         // Conditional field behavior is intentionally separate from static
         // validation. An absent x-rules extension produces an empty array.
@@ -327,14 +524,82 @@ class MetaGenerator {
     return fields;
   }
 
+  String _getFieldSection(YamlMap property) {
+    final rawSection = property['x-section'];
+
+    if (rawSection is YamlMap) {
+      final id = rawSection['id']?.toString().trim();
+      if (id != null && id.isNotEmpty) return id;
+    }
+
+    if (rawSection != null && rawSection.toString().trim().isNotEmpty) {
+      return rawSection.toString().trim();
+    }
+
+    final ui = property['x-ui'];
+
+    if (ui is YamlMap) {
+      final uiSection = ui['section']?.toString().trim();
+
+      if (uiSection != null && uiSection.isNotEmpty) {
+        return uiSection;
+      }
+    }
+
+    return 'basic';
+  }
+
+  String _getSectionTitle(String sectionId, YamlMap property) {
+    final rawSection = property['x-section'];
+
+    if (rawSection is YamlMap) {
+      final title = rawSection['title']?.toString().trim();
+
+      if (title != null && title.isNotEmpty) {
+        return title;
+      }
+    }
+
+    final explicitTitle = property['x-section-title']?.toString().trim();
+
+    if (explicitTitle != null && explicitTitle.isNotEmpty) {
+      return explicitTitle;
+    }
+
+    return _humanize(sectionId);
+  }
+
+  List<Map<String, dynamic>> _buildSections(List<Map<String, dynamic>> fields) {
+    final sections = <String, Map<String, dynamic>>{};
+
+    for (final field in fields) {
+      final sectionId = field['section']?.toString() ?? 'basic';
+
+      if (sections.containsKey(sectionId)) {
+        continue;
+      }
+
+      // Basic section has a fixed title.
+      if (sectionId == 'basic') {
+        sections[sectionId] = {'id': 'basic', 'title': 'Basic'};
+        continue;
+      }
+
+      sections[sectionId] = {'id': sectionId, 'title': _humanize(sectionId)};
+    }
+
+    return sections.values.toList();
+  }
+
   Map<String, dynamic>? _buildReference(
     String fieldName,
     YamlMap property,
     Map<String, dynamic> globalRefs,
   ) {
     final raw = property['x-reference'];
+
     final reference = raw is YamlMap
-        ? Map<String, dynamic>.from(raw)
+        ? _toJsonMap(raw)
         : globalRefs[fieldName] is Map
         ? Map<String, dynamic>.from(globalRefs[fieldName] as Map)
         : null;
@@ -342,20 +607,26 @@ class MetaGenerator {
     if (reference == null) return null;
 
     final table = reference['table']?.toString();
+
     final column =
         reference['column']?.toString() ??
         reference['key']?.toString() ??
         fieldName;
 
     final rawLookup = reference['lookup'];
+
     final lookup = rawLookup is Map
         ? Map<String, dynamic>.from(rawLookup)
         : <String, dynamic>{};
 
     return {
+      ...reference,
       if (table != null) 'table': table,
       'column': column,
+      if (reference['responseField'] != null || table != null)
+        'responseField': reference['responseField'] ?? table,
       'lookup': {
+        ...lookup,
         'endpoint': lookup['endpoint'] ?? (table == null ? null : '/$table'),
         'strategy': lookup['strategy'] ?? 'remote',
         'valueField': lookup['valueField'] ?? column,
@@ -705,8 +976,6 @@ class MetaGenerator {
         'example': fieldSchema['example'],
         if (!_skipUiMetadata(fieldName, fieldSchema))
           'ui': _buildUiMetadata(fieldName, fieldSchema),
-
-        'ui': _buildUiMetadata(fieldName, fieldSchema),
       };
 
       if (fieldSchema['enum'] is YamlList) {
@@ -801,59 +1070,33 @@ class MetaGenerator {
     return result;
   }
 
-  Map<String, dynamic> _buildApi(table) {
+  List<Map<String, dynamic>> _buildApi(String table) {
     final paths = doc['paths'] as YamlMap? ?? YamlMap();
 
-    final result = <String, dynamic>{};
+    final result = <Map<String, dynamic>>[];
 
     for (final path in paths.entries) {
       final url = path.key.toString();
-
       final methods = path.value as YamlMap;
 
       methods.forEach((method, _) {
-        switch (method.toString().toUpperCase()) {
-          case 'GET':
-            if (url.contains('{')) {
-              result['detail'] = {
-                'path': url,
-                'enabled': true,
-                "permission": '$table.operation.detail',
-              };
-            } else {
-              result['list'] = {
-                'path': url,
-                'enabled': true,
-                "permission": '$table.operation.list',
-              };
-            }
-            break;
+        final operation = switch (method.toString().toUpperCase()) {
+          'GET' => url.contains('{') ? 'detail' : 'list',
+          'POST' => 'create',
+          'PUT' || 'PATCH' => 'update',
+          'DELETE' => 'delete',
+          _ => null,
+        };
 
-          case 'POST':
-            result['create'] = {
-              'path': url,
-              'enabled': true,
-              "permission": '$table.operation.create',
-            };
-            break;
+        if (operation == null) return;
 
-          case 'PUT':
-          case 'PATCH':
-            result['update'] = {
-              'path': url,
-              'enabled': true,
-              "permission": '$table.operation.update',
-            };
-            break;
-
-          case 'DELETE':
-            result['delete'] = {
-              'path': url,
-              'enabled': true,
-              "permission": '$table.operation.delete',
-            };
-            break;
-        }
+        result.add({
+          'path': url,
+          'method': method.toString().toUpperCase(),
+          'operation': operation,
+          'enabled': true,
+          'permission': '$table.operation.$operation',
+        });
       });
     }
 

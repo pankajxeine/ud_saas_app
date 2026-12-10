@@ -3,33 +3,43 @@
   "title": "PlanAddon",
   "table": "commerce_plan_addon",
   "primaryKey": "plan_addon_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/plan_addon",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "commerce_plan_addon.operation.list"
     },
-    "create": {
+    {
       "path": "/plan_addon",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "commerce_plan_addon.operation.create"
     },
-    "detail": {
+    {
       "path": "/plan_addon/{plan_addon_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "commerce_plan_addon.operation.detail"
     },
-    "update": {
+    {
       "path": "/plan_addon/{plan_addon_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "commerce_plan_addon.operation.update"
     },
-    "delete": {
+    {
       "path": "/plan_addon/{plan_addon_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "commerce_plan_addon.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,48 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "PlanAddon"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "plan_addon_id",
-        "label": "Plan Addon Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "plan_version_id",
-        "label": "Plan Version Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "addon_id",
-        "label": "Addon Id",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total PlanAddons",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "plan.addon.read",
@@ -96,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -117,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "plan_addon_id",
       "label": "Plan Addon Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "plan.addon.read",
@@ -144,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Plan Addon Id",
         "placeholder": "Select Plan Addon Id",
@@ -165,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -176,6 +171,7 @@
     {
       "name": "plan_version_id",
       "label": "Plan Version Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -183,6 +179,7 @@
       "reference": {
         "table": "commerce_plan_version",
         "column": "plan_version_id",
+        "responseField": "commerce_plan_version",
         "lookup": {
           "endpoint": "/commerce_plan_version",
           "strategy": "remote",
@@ -192,11 +189,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "plan.addon.read",
@@ -230,7 +222,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -241,6 +233,7 @@
     {
       "name": "addon_id",
       "label": "Addon Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -248,6 +241,7 @@
       "reference": {
         "table": "commerce_addon",
         "column": "addon_id",
+        "responseField": "commerce_addon",
         "lookup": {
           "endpoint": "/commerce_addon",
           "strategy": "remote",
@@ -257,11 +251,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "plan.addon.read",
@@ -295,7 +284,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"

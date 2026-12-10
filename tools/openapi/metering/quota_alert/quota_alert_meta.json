@@ -3,33 +3,43 @@
   "title": "QuotaAlert",
   "table": "metering_quota_alert",
   "primaryKey": "quota_alert_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/quota_alert",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "metering_quota_alert.operation.list"
     },
-    "create": {
+    {
       "path": "/quota_alert",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "metering_quota_alert.operation.create"
     },
-    "detail": {
+    {
       "path": "/quota_alert/{quota_alert_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "metering_quota_alert.operation.detail"
     },
-    "update": {
+    {
       "path": "/quota_alert/{quota_alert_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "metering_quota_alert.operation.update"
     },
-    "delete": {
+    {
       "path": "/quota_alert/{quota_alert_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "metering_quota_alert.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,84 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "QuotaAlert"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "quota_alert_id",
-        "label": "Quota Alert Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "tenant_application_id",
-        "label": "Tenant Application Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "meter_id",
-        "label": "Meter Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "period_start",
-        "label": "Period Start",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "threshold_percent",
-        "label": "Threshold Percent",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "used_quantity",
-        "label": "Used Quantity",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "limit_quantity",
-        "label": "Limit Quantity",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "triggered_at",
-        "label": "Triggered At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "acknowledged_at",
-        "label": "Acknowledged At",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total QuotaAlerts",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "quota.alert.read",
@@ -132,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -153,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "quota_alert_id",
       "label": "Quota Alert Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "quota.alert.read",
@@ -180,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Quota Alert Id",
         "placeholder": "Select Quota Alert Id",
@@ -201,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -212,6 +171,7 @@
     {
       "name": "tenant_application_id",
       "label": "Tenant Application Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -219,6 +179,7 @@
       "reference": {
         "table": "tenancy_tenant_application",
         "column": "tenant_application_id",
+        "responseField": "tenancy_tenant_application",
         "lookup": {
           "endpoint": "/tenancy_tenant_application",
           "strategy": "remote",
@@ -228,11 +189,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "quota.alert.read",
@@ -266,7 +222,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -277,6 +233,7 @@
     {
       "name": "meter_id",
       "label": "Meter Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -284,6 +241,7 @@
       "reference": {
         "table": "metering_meter",
         "column": "meter_id",
+        "responseField": "metering_meter",
         "lookup": {
           "endpoint": "/metering_meter",
           "strategy": "remote",
@@ -293,11 +251,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "quota.alert.read",
@@ -331,7 +284,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -342,16 +295,12 @@
     {
       "name": "period_start",
       "label": "Period Start",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "quota.alert.read",
@@ -385,7 +334,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -396,16 +345,12 @@
     {
       "name": "threshold_percent",
       "label": "Threshold Percent",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "quota.alert.read",
@@ -439,7 +384,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "minimum",
           "value": 1
@@ -458,16 +403,12 @@
     {
       "name": "used_quantity",
       "label": "Used Quantity",
+      "section": "basic",
       "type": "number",
       "format": "double",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "quota.alert.read",
@@ -501,7 +442,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "double"
@@ -512,16 +453,12 @@
     {
       "name": "limit_quantity",
       "label": "Limit Quantity",
+      "section": "basic",
       "type": "number",
       "format": "double",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "quota.alert.read",
@@ -555,7 +492,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "double"
@@ -566,16 +503,12 @@
     {
       "name": "triggered_at",
       "label": "Triggered At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "quota.alert.read",
@@ -608,7 +541,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -619,16 +552,12 @@
     {
       "name": "acknowledged_at",
       "label": "Acknowledged At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "quota.alert.read",
@@ -662,7 +591,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:ud_sass_app/core/widgets/components/page_state_view.dart';
 
 import '../bloc/metadata_bloc.dart';
 import '../bloc/metadata_event.dart';
@@ -15,8 +16,10 @@ class ReferenceLookupEditor extends StatelessWidget {
         final fieldName = state.selectedField;
 
         if (fieldName == null) {
-          return const Center(
-            child: Text('Select a field to configure its lookup.'),
+          return const PageStateView(
+            type: PageStateType.info,
+            title: 'Select a field',
+            message: 'Select a field to configure its lookup.',
           );
         }
 
@@ -33,7 +36,11 @@ class ReferenceLookupEditor extends StatelessWidget {
         }
 
         if (field == null) {
-          return const Center(child: Text('Field not found.'));
+          return const PageStateView(
+            type: PageStateType.empty,
+            title: 'Field not found',
+            message: 'The selected field is no longer available.',
+          );
         }
 
         final reference = Map<String, dynamic>.from(

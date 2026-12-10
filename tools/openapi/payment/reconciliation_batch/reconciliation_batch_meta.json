@@ -3,33 +3,43 @@
   "title": "ReconciliationBatch",
   "table": "payment_reconciliation_batch",
   "primaryKey": "reconciliation_batch_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/reconciliation_batch",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "payment_reconciliation_batch.operation.list"
     },
-    "create": {
+    {
       "path": "/reconciliation_batch",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "payment_reconciliation_batch.operation.create"
     },
-    "detail": {
+    {
       "path": "/reconciliation_batch/{reconciliation_batch_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "payment_reconciliation_batch.operation.detail"
     },
-    "update": {
+    {
       "path": "/reconciliation_batch/{reconciliation_batch_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "payment_reconciliation_batch.operation.update"
     },
-    "delete": {
+    {
       "path": "/reconciliation_batch/{reconciliation_batch_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "payment_reconciliation_batch.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,102 +53,61 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
-      {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "reconciliation_batch_id",
-        "label": "Reconciliation Batch Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "gateway",
-        "label": "Gateway",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "settlement_ref",
-        "label": "Settlement Ref",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "settlement_date",
-        "label": "Settlement Date",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "currency_code",
-        "label": "Currency Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "gross_amount",
-        "label": "Gross Amount",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "fee_amount",
-        "label": "Fee Amount",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "net_amount",
-        "label": "Net Amount",
-        "tableEnable": true,
-        "viewEnable": true
-      },
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "ReconciliationBatch"
+    },
+    "description": {
+      "fields": [
+        "status"
+      ]
+    },
+    "icon": "category",
+    "status": {
+      "field": "status",
+      "mapping": {
+        "active": "active",
+        "inactive": "inactive",
+        "draft": "draft",
+        "pending": "pending",
+        "archived": "archived"
+      }
+    },
+    "metadata": [
       {
         "field": "status",
         "label": "Status",
-        "tableEnable": true,
-        "viewEnable": true
-      },
+        "icon": "check"
+      }
+    ],
+    "statistics": [
       {
-        "field": "closed_by_user_id",
-        "label": "Closed By User Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "closed_at",
-        "label": "Closed At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "created_at",
-        "label": "Created At",
-        "tableEnable": false,
-        "viewEnable": true
+        "label": "Total ReconciliationBatchs",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "reconciliation.batch.read",
@@ -150,7 +119,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -171,22 +139,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "reconciliation_batch_id",
       "label": "Reconciliation Batch Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "reconciliation.batch.read",
@@ -198,7 +162,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Reconciliation Batch Id",
         "placeholder": "Select Reconciliation Batch Id",
@@ -219,7 +182,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -230,16 +193,12 @@
     {
       "name": "gateway",
       "label": "Gateway",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "reconciliation.batch.read",
@@ -273,7 +232,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 20
@@ -284,16 +243,12 @@
     {
       "name": "settlement_ref",
       "label": "Settlement Ref",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "reconciliation.batch.read",
@@ -327,7 +282,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 100
@@ -338,16 +293,12 @@
     {
       "name": "settlement_date",
       "label": "Settlement Date",
+      "section": "basic",
       "type": "string",
       "format": "date",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "reconciliation.batch.read",
@@ -381,7 +332,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date"
@@ -392,6 +343,7 @@
     {
       "name": "currency_code",
       "label": "Currency Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "reference",
@@ -399,6 +351,7 @@
       "reference": {
         "table": "platform_currency",
         "column": "currency_code",
+        "responseField": "platform_currency",
         "lookup": {
           "endpoint": "/platform_currency",
           "strategy": "remote",
@@ -408,11 +361,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "reconciliation.batch.read",
@@ -446,22 +394,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "gross_amount",
       "label": "Gross Amount",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "reconciliation.batch.read",
@@ -495,22 +439,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "fee_amount",
       "label": "Fee Amount",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "reconciliation.batch.read",
@@ -543,23 +483,19 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": [],
       "default": 0
     },
     {
       "name": "net_amount",
       "label": "Net Amount",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "reconciliation.batch.read",
@@ -593,22 +529,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "status",
       "label": "Status",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "reconciliation.batch.read",
@@ -641,7 +573,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 10
@@ -653,6 +585,7 @@
     {
       "name": "closed_by_user_id",
       "label": "Closed By User Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -660,6 +593,7 @@
       "reference": {
         "table": "iam_app_user",
         "column": "app_user_id",
+        "responseField": "iam_app_user",
         "lookup": {
           "endpoint": "/iam_app_user",
           "strategy": "remote",
@@ -669,11 +603,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "reconciliation.batch.read",
@@ -707,7 +636,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -718,16 +647,12 @@
     {
       "name": "closed_at",
       "label": "Closed At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "reconciliation.batch.read",
@@ -761,7 +686,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -772,16 +697,12 @@
     {
       "name": "created_at",
       "label": "Created At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "reconciliation.batch.read",
@@ -793,7 +714,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Created At",
         "placeholder": "Enter Created At",
@@ -813,7 +733,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"

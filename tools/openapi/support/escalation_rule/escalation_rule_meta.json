@@ -3,33 +3,43 @@
   "title": "EscalationRule",
   "table": "support_escalation_rule",
   "primaryKey": "escalation_rule_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/escalation_rule",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "support_escalation_rule.operation.list"
     },
-    "create": {
+    {
       "path": "/escalation_rule",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "support_escalation_rule.operation.create"
     },
-    "detail": {
+    {
       "path": "/escalation_rule/{escalation_rule_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "support_escalation_rule.operation.detail"
     },
-    "update": {
+    {
       "path": "/escalation_rule/{escalation_rule_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "support_escalation_rule.operation.update"
     },
-    "delete": {
+    {
       "path": "/escalation_rule/{escalation_rule_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "support_escalation_rule.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,96 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "EscalationRule"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "escalation_rule_id",
-        "label": "Escalation Rule Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "queue_id",
-        "label": "Queue Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "priority",
-        "label": "Priority",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "metric",
-        "label": "Metric",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "minutes_before_breach",
-        "label": "Minutes Before Breach",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "action",
-        "label": "Action",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "target_user_id",
-        "label": "Target User Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "target_queue_id",
-        "label": "Target Queue Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "is_active",
-        "label": "Is Active",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "created_at",
-        "label": "Created At",
-        "tableEnable": false,
-        "viewEnable": true
-      },
-      {
-        "field": "created_by",
-        "label": "Created By",
-        "tableEnable": false,
-        "viewEnable": true
+        "label": "Total EscalationRules",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "escalation.rule.read",
@@ -144,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -165,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "escalation_rule_id",
       "label": "Escalation Rule Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "escalation.rule.read",
@@ -192,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Escalation Rule Id",
         "placeholder": "Select Escalation Rule Id",
@@ -213,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -224,6 +171,7 @@
     {
       "name": "queue_id",
       "label": "Queue Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -231,6 +179,7 @@
       "reference": {
         "table": "support_queue",
         "column": "queue_id",
+        "responseField": "support_queue",
         "lookup": {
           "endpoint": "/support_queue",
           "strategy": "remote",
@@ -240,11 +189,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "escalation.rule.read",
@@ -278,7 +222,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -289,16 +233,12 @@
     {
       "name": "priority",
       "label": "Priority",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "escalation.rule.read",
@@ -332,22 +272,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "metric",
       "label": "Metric",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "escalation.rule.read",
@@ -381,7 +317,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 14
@@ -392,16 +328,12 @@
     {
       "name": "minutes_before_breach",
       "label": "Minutes Before Breach",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "escalation.rule.read",
@@ -434,7 +366,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"
@@ -446,16 +378,12 @@
     {
       "name": "action",
       "label": "Action",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "escalation.rule.read",
@@ -489,7 +417,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 14
@@ -500,6 +428,7 @@
     {
       "name": "target_user_id",
       "label": "Target User Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -507,6 +436,7 @@
       "reference": {
         "table": "iam_app_user",
         "column": "app_user_id",
+        "responseField": "iam_app_user",
         "lookup": {
           "endpoint": "/iam_app_user",
           "strategy": "remote",
@@ -516,11 +446,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "escalation.rule.read",
@@ -554,7 +479,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -565,6 +490,7 @@
     {
       "name": "target_queue_id",
       "label": "Target Queue Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -572,6 +498,7 @@
       "reference": {
         "table": "support_queue",
         "column": "queue_id",
+        "responseField": "support_queue",
         "lookup": {
           "endpoint": "/support_queue",
           "strategy": "remote",
@@ -581,11 +508,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "escalation.rule.read",
@@ -619,7 +541,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -630,16 +552,12 @@
     {
       "name": "is_active",
       "label": "Is Active",
+      "section": "basic",
       "type": "boolean",
       "format": "boolean",
       "widget": "switch",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "escalation.rule.read",
@@ -672,23 +590,19 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": [],
       "default": true
     },
     {
       "name": "created_at",
       "label": "Created At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "escalation.rule.read",
@@ -700,7 +614,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Created At",
         "placeholder": "Enter Created At",
@@ -720,7 +633,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -731,16 +644,12 @@
     {
       "name": "created_by",
       "label": "Created By",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "escalation.rule.read",
@@ -753,7 +662,6 @@
         }
       },
       "nullable": true,
-      "readOnly": true,
       "ui": {
         "label": "Created By",
         "placeholder": "Select Created By",
@@ -773,7 +681,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"

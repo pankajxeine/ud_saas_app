@@ -3,33 +3,43 @@
   "title": "CommissionLedger",
   "table": "commission_commission_ledger",
   "primaryKey": "entry_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/commission_ledger",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "commission_commission_ledger.operation.list"
     },
-    "create": {
+    {
       "path": "/commission_ledger",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "commission_commission_ledger.operation.create"
     },
-    "detail": {
+    {
       "path": "/commission_ledger/{entry_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "commission_commission_ledger.operation.detail"
     },
-    "update": {
+    {
       "path": "/commission_ledger/{entry_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "commission_commission_ledger.operation.update"
     },
-    "delete": {
+    {
       "path": "/commission_ledger/{entry_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "commission_commission_ledger.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,144 +53,61 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
-      {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "entry_id",
-        "label": "Entry Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "sales_agent_id",
-        "label": "Sales Agent Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "entry_type",
-        "label": "Entry Type",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "amount",
-        "label": "Amount",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "currency_code",
-        "label": "Currency Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "basis_amount",
-        "label": "Basis Amount",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "rate_percent",
-        "label": "Rate Percent",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "hierarchy_depth",
-        "label": "Hierarchy Depth",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "commission_rule_id",
-        "label": "Commission Rule Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "invoice_line_id",
-        "label": "Invoice Line Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "payment_allocation_id",
-        "label": "Payment Allocation Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "reverses_entry_id",
-        "label": "Reverses Entry Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "CommissionLedger"
+    },
+    "description": {
+      "fields": [
+        "status"
+      ]
+    },
+    "icon": "category",
+    "status": {
+      "field": "status",
+      "mapping": {
+        "active": "active",
+        "inactive": "inactive",
+        "draft": "draft",
+        "pending": "pending",
+        "archived": "archived"
+      }
+    },
+    "metadata": [
       {
         "field": "status",
         "label": "Status",
-        "tableEnable": true,
-        "viewEnable": true
-      },
+        "icon": "check"
+      }
+    ],
+    "statistics": [
       {
-        "field": "earned_at",
-        "label": "Earned At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "approved_by_user_id",
-        "label": "Approved By User Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "approved_at",
-        "label": "Approved At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "payout_id",
-        "label": "Payout Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "note",
-        "label": "Note",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "created_at",
-        "label": "Created At",
-        "tableEnable": false,
-        "viewEnable": true
+        "label": "Total CommissionLedgers",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "commission.ledger.read",
@@ -192,7 +119,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -213,22 +139,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "entry_id",
       "label": "Entry Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "commission.ledger.read",
@@ -240,7 +162,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Entry Id",
         "placeholder": "Select Entry Id",
@@ -261,7 +182,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -272,6 +193,7 @@
     {
       "name": "sales_agent_id",
       "label": "Sales Agent Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -279,6 +201,7 @@
       "reference": {
         "table": "partner_sales_agent",
         "column": "sales_agent_id",
+        "responseField": "partner_sales_agent",
         "lookup": {
           "endpoint": "/partner_sales_agent",
           "strategy": "remote",
@@ -288,11 +211,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "commission.ledger.read",
@@ -326,7 +244,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -337,16 +255,12 @@
     {
       "name": "entry_type",
       "label": "Entry Type",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "commission.ledger.read",
@@ -380,7 +294,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 10
@@ -391,16 +305,12 @@
     {
       "name": "amount",
       "label": "Amount",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "commission.ledger.read",
@@ -434,12 +344,13 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "currency_code",
       "label": "Currency Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "reference",
@@ -447,6 +358,7 @@
       "reference": {
         "table": "platform_currency",
         "column": "currency_code",
+        "responseField": "platform_currency",
         "lookup": {
           "endpoint": "/platform_currency",
           "strategy": "remote",
@@ -456,11 +368,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "commission.ledger.read",
@@ -494,22 +401,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "basis_amount",
       "label": "Basis Amount",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "commission.ledger.read",
@@ -543,22 +446,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "rate_percent",
       "label": "Rate Percent",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "commission.ledger.read",
@@ -592,22 +491,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "hierarchy_depth",
       "label": "Hierarchy Depth",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "commission.ledger.read",
@@ -641,7 +536,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"
@@ -652,6 +547,7 @@
     {
       "name": "commission_rule_id",
       "label": "Commission Rule Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -659,6 +555,7 @@
       "reference": {
         "table": "commission_commission_rule",
         "column": "commission_rule_id",
+        "responseField": "commission_commission_rule",
         "lookup": {
           "endpoint": "/commission_commission_rule",
           "strategy": "remote",
@@ -668,11 +565,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "commission.ledger.read",
@@ -706,7 +598,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -717,6 +609,7 @@
     {
       "name": "invoice_line_id",
       "label": "Invoice Line Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -724,6 +617,7 @@
       "reference": {
         "table": "billing_invoice_line",
         "column": "invoice_line_id",
+        "responseField": "billing_invoice_line",
         "lookup": {
           "endpoint": "/billing_invoice_line",
           "strategy": "remote",
@@ -733,11 +627,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "commission.ledger.read",
@@ -771,7 +660,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -782,6 +671,7 @@
     {
       "name": "payment_allocation_id",
       "label": "Payment Allocation Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -789,6 +679,7 @@
       "reference": {
         "table": "payment_payment_allocation",
         "column": "payment_allocation_id",
+        "responseField": "payment_payment_allocation",
         "lookup": {
           "endpoint": "/payment_payment_allocation",
           "strategy": "remote",
@@ -798,11 +689,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "commission.ledger.read",
@@ -836,7 +722,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -847,6 +733,7 @@
     {
       "name": "reverses_entry_id",
       "label": "Reverses Entry Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -854,6 +741,7 @@
       "reference": {
         "table": "commission_commission_ledger",
         "column": "entry_id",
+        "responseField": "commission_commission_ledger",
         "lookup": {
           "endpoint": "/commission_commission_ledger",
           "strategy": "remote",
@@ -863,11 +751,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "commission.ledger.read",
@@ -901,7 +784,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -912,16 +795,12 @@
     {
       "name": "status",
       "label": "Status",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "commission.ledger.read",
@@ -954,7 +833,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 10
@@ -966,16 +845,12 @@
     {
       "name": "earned_at",
       "label": "Earned At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "commission.ledger.read",
@@ -1008,7 +883,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -1019,6 +894,7 @@
     {
       "name": "approved_by_user_id",
       "label": "Approved By User Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -1026,6 +902,7 @@
       "reference": {
         "table": "iam_app_user",
         "column": "app_user_id",
+        "responseField": "iam_app_user",
         "lookup": {
           "endpoint": "/iam_app_user",
           "strategy": "remote",
@@ -1035,11 +912,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "commission.ledger.read",
@@ -1073,7 +945,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -1084,16 +956,12 @@
     {
       "name": "approved_at",
       "label": "Approved At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "commission.ledger.read",
@@ -1127,7 +995,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -1138,6 +1006,7 @@
     {
       "name": "payout_id",
       "label": "Payout Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -1145,6 +1014,7 @@
       "reference": {
         "table": "commission_payout",
         "column": "payout_id",
+        "responseField": "commission_payout",
         "lookup": {
           "endpoint": "/commission_payout",
           "strategy": "remote",
@@ -1154,11 +1024,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "commission.ledger.read",
@@ -1192,7 +1057,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -1203,16 +1068,12 @@
     {
       "name": "note",
       "label": "Note",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "commission.ledger.read",
@@ -1246,22 +1107,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "created_at",
       "label": "Created At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "commission.ledger.read",
@@ -1273,7 +1130,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Created At",
         "placeholder": "Enter Created At",
@@ -1293,7 +1149,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"

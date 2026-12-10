@@ -3,33 +3,43 @@
   "title": "InboxEvent",
   "table": "integration_inbox_event",
   "primaryKey": "inbox_event_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/inbox_event",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "integration_inbox_event.operation.list"
     },
-    "create": {
+    {
       "path": "/inbox_event",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "integration_inbox_event.operation.create"
     },
-    "detail": {
+    {
       "path": "/inbox_event/{inbox_event_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "integration_inbox_event.operation.detail"
     },
-    "update": {
+    {
       "path": "/inbox_event/{inbox_event_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "integration_inbox_event.operation.update"
     },
-    "delete": {
+    {
       "path": "/inbox_event/{inbox_event_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "integration_inbox_event.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,66 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "InboxEvent"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "inbox_event_id",
-        "label": "Inbox Event Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "source",
-        "label": "Source",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "message_id",
-        "label": "Message Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "event_type",
-        "label": "Event Type",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "received_at",
-        "label": "Received At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "processed_at",
-        "label": "Processed At",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total InboxEvents",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "inbox.event.read",
@@ -114,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -135,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "inbox_event_id",
       "label": "Inbox Event Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "inbox.event.read",
@@ -162,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Inbox Event Id",
         "placeholder": "Select Inbox Event Id",
@@ -183,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -194,16 +171,12 @@
     {
       "name": "source",
       "label": "Source",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "inbox.event.read",
@@ -237,7 +210,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 40
@@ -248,16 +221,12 @@
     {
       "name": "message_id",
       "label": "Message Id",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "inbox.event.read",
@@ -291,7 +260,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 120
@@ -302,16 +271,12 @@
     {
       "name": "event_type",
       "label": "Event Type",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "inbox.event.read",
@@ -345,7 +310,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 80
@@ -356,16 +321,12 @@
     {
       "name": "received_at",
       "label": "Received At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "inbox.event.read",
@@ -398,7 +359,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -409,16 +370,12 @@
     {
       "name": "processed_at",
       "label": "Processed At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "inbox.event.read",
@@ -452,7 +409,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"

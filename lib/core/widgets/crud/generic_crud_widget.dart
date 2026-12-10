@@ -6,6 +6,7 @@ import '../../forms/forms.dart';
 import '../../forms/helper/entity_meta_helper.dart';
 import '../../forms/models/entity_meta.dart';
 import '../data_table/data_table.dart';
+import '../components/page_state_view.dart';
 
 /// Complete CRUD surface generated from a JSON schema and its `api` section.
 ///
@@ -323,7 +324,7 @@ class _CrudListState extends State<_CrudList> {
           )),
           const SizedBox(height: 12),
           Expanded(child: widget.loading
-              ? const Center(child: CircularProgressIndicator())
+              ? const PageStateView(type: PageStateType.loading)
               : AppDataTable(
                   title: '${rows.length} records',
                   columns: columns,

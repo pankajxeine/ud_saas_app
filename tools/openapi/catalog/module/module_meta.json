@@ -3,33 +3,43 @@
   "title": "Module",
   "table": "catalog_module",
   "primaryKey": "module_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/module",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "catalog_module.operation.list"
     },
-    "create": {
+    {
       "path": "/module",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "catalog_module.operation.create"
     },
-    "detail": {
+    {
       "path": "/module/{module_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "catalog_module.operation.detail"
     },
-    "update": {
+    {
       "path": "/module/{module_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "catalog_module.operation.update"
     },
-    "delete": {
+    {
       "path": "/module/{module_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "catalog_module.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,108 +53,46 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "name",
+        "record_code",
+        "module_code"
+      ],
+      "fallback": "Module"
+    },
+    "description": {
+      "fields": [
+        "description"
+      ]
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "module_id",
-        "label": "Module Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "application_id",
-        "label": "Application Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "module_code",
-        "label": "Module Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "name",
-        "label": "Name",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "description",
-        "label": "Description",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "category",
-        "label": "Category",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "is_core",
-        "label": "Is Core",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "is_active",
-        "label": "Is Active",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "sort_order",
-        "label": "Sort Order",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "created_at",
-        "label": "Created At",
-        "tableEnable": false,
-        "viewEnable": true
-      },
-      {
-        "field": "created_by",
-        "label": "Created By",
-        "tableEnable": false,
-        "viewEnable": true
-      },
-      {
-        "field": "updated_at",
-        "label": "Updated At",
-        "tableEnable": false,
-        "viewEnable": true
-      },
-      {
-        "field": "updated_by",
-        "label": "Updated By",
-        "tableEnable": false,
-        "viewEnable": true
+        "label": "Total Modules",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "module.read",
@@ -156,7 +104,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -177,22 +124,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "module_id",
       "label": "Module Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "module.read",
@@ -204,7 +147,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Module Id",
         "placeholder": "Select Module Id",
@@ -225,7 +167,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -236,6 +178,7 @@
     {
       "name": "application_id",
       "label": "Application Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -243,6 +186,7 @@
       "reference": {
         "table": "catalog_application",
         "column": "application_id",
+        "responseField": "catalog_application",
         "lookup": {
           "endpoint": "/catalog_application",
           "strategy": "remote",
@@ -252,11 +196,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "module.read",
@@ -290,7 +229,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -301,16 +240,12 @@
     {
       "name": "module_code",
       "label": "Module Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "module.read",
@@ -344,22 +279,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "name",
       "label": "Name",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "module.read",
@@ -393,22 +324,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "description",
       "label": "Description",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "module.read",
@@ -442,22 +369,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "category",
       "label": "Category",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "module.read",
@@ -491,7 +414,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 30
@@ -502,16 +425,12 @@
     {
       "name": "is_core",
       "label": "Is Core",
+      "section": "basic",
       "type": "boolean",
       "format": "boolean",
       "widget": "switch",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "module.read",
@@ -544,23 +463,19 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": [],
       "default": false
     },
     {
       "name": "is_active",
       "label": "Is Active",
+      "section": "basic",
       "type": "boolean",
       "format": "boolean",
       "widget": "switch",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "module.read",
@@ -593,23 +508,19 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": [],
       "default": true
     },
     {
       "name": "sort_order",
       "label": "Sort Order",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "module.read",
@@ -642,7 +553,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"
@@ -654,16 +565,12 @@
     {
       "name": "created_at",
       "label": "Created At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "module.read",
@@ -675,7 +582,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Created At",
         "placeholder": "Enter Created At",
@@ -695,7 +601,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -706,16 +612,12 @@
     {
       "name": "created_by",
       "label": "Created By",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "module.read",
@@ -728,7 +630,6 @@
         }
       },
       "nullable": true,
-      "readOnly": true,
       "ui": {
         "label": "Created By",
         "placeholder": "Select Created By",
@@ -748,7 +649,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -759,16 +660,12 @@
     {
       "name": "updated_at",
       "label": "Updated At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "module.read",
@@ -780,7 +677,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Updated At",
         "placeholder": "Enter Updated At",
@@ -800,7 +696,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -811,16 +707,12 @@
     {
       "name": "updated_by",
       "label": "Updated By",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "module.read",
@@ -833,7 +725,6 @@
         }
       },
       "nullable": true,
-      "readOnly": true,
       "ui": {
         "label": "Updated By",
         "placeholder": "Select Updated By",
@@ -853,7 +744,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"

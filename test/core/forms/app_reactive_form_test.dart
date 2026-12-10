@@ -114,6 +114,50 @@ void main() {
     expect(find.byIcon(Icons.error_outline), findsOneWidget);
   });
 
+  testWidgets('array fields render and can add an item when omitted', (
+    tester,
+  ) async {
+    final navigationMeta = entityMetaFromJson({
+      'entityName': 'Navigation',
+      'fields': [
+        {
+          'name': 'surfaces',
+          'label': 'Surfaces',
+          'type': 'array',
+          'itemMeta': {
+            'name': 'surface',
+            'label': 'Surface',
+            'type': 'group',
+            'fields': [
+              {'name': 'surface_code', 'label': 'Surface code', 'type': 'text'},
+            ],
+          },
+        },
+      ],
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AppReactiveForm(
+            meta: navigationMeta,
+            mode: EntityMode.edit,
+            initialData: const {},
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Surfaces'), findsOneWidget);
+    expect(find.text('Add Surfaces'), findsOneWidget);
+
+    await tester.tap(find.text('Add Surfaces'));
+    await tester.pump();
+
+    expect(find.text('Surfaces 1'), findsOneWidget);
+    expect(find.text('Surface code'), findsOneWidget);
+  });
+
   testWidgets('number field binds numeric control and submits a number', (
     tester,
   ) async {

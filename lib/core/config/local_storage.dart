@@ -24,6 +24,7 @@ class AppLocalStorageCached {
   static late List<String>? roles;
   static late String? language;
   static late String? username;
+  static late String? selectedApplicationId;
   static late String? theme;
   static late String? brightness;
 
@@ -33,6 +34,9 @@ class AppLocalStorageCached {
     roles = await AppLocalStorage().read(StorageKeys.roles.name);
     language = await AppLocalStorage().read(StorageKeys.language.name) ?? "en";
     username = await AppLocalStorage().read(StorageKeys.username.name);
+    selectedApplicationId = await AppLocalStorage().read(
+      StorageKeys.selectedApplicationId.name,
+    );
     theme = await AppLocalStorage().read(StorageKeys.theme.name) ?? "classic";
     brightness =
         await AppLocalStorage().read(StorageKeys.brightness.name) ?? "light";
@@ -50,6 +54,7 @@ enum StorageKeys {
   roles,
   language,
   username,
+  selectedApplicationId,
   theme,
   brightness
 }

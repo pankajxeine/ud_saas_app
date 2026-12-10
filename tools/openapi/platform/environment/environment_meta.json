@@ -3,33 +3,43 @@
   "title": "Environment",
   "table": "platform_environment",
   "primaryKey": "environment_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/environment",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "platform_environment.operation.list"
     },
-    "create": {
+    {
       "path": "/environment",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "platform_environment.operation.create"
     },
-    "detail": {
+    {
       "path": "/environment/{environment_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "platform_environment.operation.detail"
     },
-    "update": {
+    {
       "path": "/environment/{environment_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "platform_environment.operation.update"
     },
-    "delete": {
+    {
       "path": "/environment/{environment_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "platform_environment.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,102 +53,62 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
-      {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "environment_id",
-        "label": "Environment Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "environment_code",
-        "label": "Environment Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "region_code",
-        "label": "Region Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "kind",
-        "label": "Kind",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "tenancy_model",
-        "label": "Tenancy Model",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "endpoint_url",
-        "label": "Endpoint Url",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "max_tenants",
-        "label": "Max Tenants",
-        "tableEnable": true,
-        "viewEnable": true
-      },
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code",
+        "environment_code"
+      ],
+      "fallback": "Environment"
+    },
+    "description": {
+      "fields": [
+        "status"
+      ]
+    },
+    "icon": "category",
+    "status": {
+      "field": "status",
+      "mapping": {
+        "active": "active",
+        "inactive": "inactive",
+        "draft": "draft",
+        "pending": "pending",
+        "archived": "archived"
+      }
+    },
+    "metadata": [
       {
         "field": "status",
         "label": "Status",
-        "tableEnable": true,
-        "viewEnable": true
-      },
+        "icon": "check"
+      }
+    ],
+    "statistics": [
       {
-        "field": "created_at",
-        "label": "Created At",
-        "tableEnable": false,
-        "viewEnable": true
-      },
-      {
-        "field": "created_by",
-        "label": "Created By",
-        "tableEnable": false,
-        "viewEnable": true
-      },
-      {
-        "field": "updated_at",
-        "label": "Updated At",
-        "tableEnable": false,
-        "viewEnable": true
-      },
-      {
-        "field": "updated_by",
-        "label": "Updated By",
-        "tableEnable": false,
-        "viewEnable": true
+        "label": "Total Environments",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "environment.read",
@@ -150,7 +120,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -171,22 +140,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "environment_id",
       "label": "Environment Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "environment.read",
@@ -198,7 +163,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Environment Id",
         "placeholder": "Select Environment Id",
@@ -219,7 +183,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -230,16 +194,12 @@
     {
       "name": "environment_code",
       "label": "Environment Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "environment.read",
@@ -273,12 +233,13 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "region_code",
       "label": "Region Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "reference",
@@ -286,6 +247,7 @@
       "reference": {
         "table": "platform_region",
         "column": "region_code",
+        "responseField": "platform_region",
         "lookup": {
           "endpoint": "/platform_region",
           "strategy": "remote",
@@ -295,11 +257,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "environment.read",
@@ -333,22 +290,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "kind",
       "label": "Kind",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "environment.read",
@@ -381,7 +334,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 12
@@ -393,16 +346,12 @@
     {
       "name": "tenancy_model",
       "label": "Tenancy Model",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "environment.read",
@@ -435,7 +384,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 12
@@ -447,16 +396,12 @@
     {
       "name": "endpoint_url",
       "label": "Endpoint Url",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "environment.read",
@@ -490,22 +435,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "max_tenants",
       "label": "Max Tenants",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "environment.read",
@@ -539,7 +480,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"
@@ -550,16 +491,12 @@
     {
       "name": "status",
       "label": "Status",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "environment.read",
@@ -592,7 +529,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 10
@@ -604,16 +541,12 @@
     {
       "name": "created_at",
       "label": "Created At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "environment.read",
@@ -625,7 +558,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Created At",
         "placeholder": "Enter Created At",
@@ -645,7 +577,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -656,16 +588,12 @@
     {
       "name": "created_by",
       "label": "Created By",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "environment.read",
@@ -678,7 +606,6 @@
         }
       },
       "nullable": true,
-      "readOnly": true,
       "ui": {
         "label": "Created By",
         "placeholder": "Select Created By",
@@ -698,7 +625,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -709,16 +636,12 @@
     {
       "name": "updated_at",
       "label": "Updated At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "environment.read",
@@ -730,7 +653,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Updated At",
         "placeholder": "Enter Updated At",
@@ -750,7 +672,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -761,16 +683,12 @@
     {
       "name": "updated_by",
       "label": "Updated By",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "environment.read",
@@ -783,7 +701,6 @@
         }
       },
       "nullable": true,
-      "readOnly": true,
       "ui": {
         "label": "Updated By",
         "placeholder": "Select Updated By",
@@ -803,7 +720,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"

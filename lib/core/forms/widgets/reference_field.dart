@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 import 'package:ud_sass_app/core/lookup/lookup_respository.dart';
+import 'dart:convert';
+import 'package:ud_sass_app/core/database/reference_cache_service.dart';
+import 'package:ud_sass_app/di/injection.dart';
 
 class ReferenceField extends StatefulWidget {
   const ReferenceField({
@@ -266,13 +269,7 @@ class _ReferenceFieldState extends State<ReferenceField> {
     });
 
     try {
-      final result = await widget.repository.load(
-        endpoint: _endpoint,
-        query: _queryParameters(),
-        cacheDuration: Duration(seconds: _cacheDurationSeconds),
-        useCache: _cacheEnabled,
-        forceRefresh: forceRefresh,
-      );
+      final result = await _loadEndpointData(forceRefresh: forceRefresh);
 
       if (!mounted || requestId != _requestId) return;
 
@@ -393,12 +390,7 @@ class _ReferenceFieldState extends State<ReferenceField> {
       final query = _queryParameters()
         ..[_searchParameter] = searchText
         ..['pageSize'] = _searchPageSize;
-      final result = await widget.repository.load(
-        endpoint: _endpoint,
-        query: query,
-        cacheDuration: Duration(seconds: _cacheDurationSeconds),
-        useCache: _cacheEnabled,
-      );
+      final result = await _loadEndpointData(query: query);
       if (!mounted || requestId != _requestId) return const [];
       setState(() {
         _options = result;
@@ -414,6 +406,45 @@ class _ReferenceFieldState extends State<ReferenceField> {
       widget.onError?.call(error);
       return const [];
     }
+  }
+
+  Future<List<Map<String, dynamic>>> _loadEndpointData({
+    Map<String, dynamic>? query,
+    bool forceRefresh = false,
+  }) async {
+    final requestQuery = query ?? _queryParameters();
+
+    Future<List<Map<String, dynamic>>> loadFromRepository() {
+      return widget.repository.load(
+        endpoint: _endpoint,
+        query: requestQuery,
+        cacheDuration: Duration(seconds: _cacheDurationSeconds),
+        useCache: _cacheEnabled,
+        forceRefresh: forceRefresh,
+      );
+    }
+
+    if (_cacheEnabled && !_searchMode && !forceRefresh) {
+      final cache = sl<ReferenceCacheService>();
+      final cacheKey = cache.key(
+        resource: 'lookup:${_endpoint}:${jsonEncode(requestQuery)}',
+      );
+      try {
+        return await cache.getOrFetch(
+          key: cacheKey,
+          load: loadFromRepository,
+          encode: (value) => value,
+          decode: (value) => (value as List)
+              .whereType<Map>()
+              .map((item) => Map<String, dynamic>.from(item))
+              .toList(),
+        );
+      } catch (_) {
+        // Fall back to the repository if SQLite is unavailable.
+      }
+    }
+
+    return loadFromRepository();
   }
 
   void _resolveSelectedItem() {

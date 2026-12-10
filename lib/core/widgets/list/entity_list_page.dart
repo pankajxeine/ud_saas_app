@@ -19,11 +19,11 @@ class EntityListPage<T> extends StatefulWidget {
   final List<T> items;
 
   final String Function(T item) titleBuilder;
-  final String Function(T item)? subtitleBuilder;
-  final String Function(T item)? descriptionBuilder;
+  final String? Function(T item)? subtitleBuilder;
+  final String? Function(T item)? descriptionBuilder;
   final IconData Function(T item)? iconBuilder;
   final Color Function(T item)? iconColorBuilder;
-  final EntityStatus Function(T item)? statusBuilder;
+  final EntityStatus? Function(T item)? statusBuilder;
   final List<EntityMetadata> Function(T item)? metadataBuilder;
   final Widget Function(BuildContext context, T item)? leadingBuilder;
   final Widget Function(BuildContext context, T item)? customItemBuilder;
@@ -31,6 +31,13 @@ class EntityListPage<T> extends StatefulWidget {
 
   final VoidCallback? onCreate;
   final void Function(T item)? onTap;
+  /// Opens a lightweight view inside [AppFilterSheet] when a card/list row is
+  /// tapped. Existing [onTap] behavior remains unchanged unless this is set.
+  final Widget Function(BuildContext context, T item)? quickViewBuilder;
+  final bool quickViewOnTap;
+  /// Optional escape hatch from the quick-view sheet to a full page route.
+  final void Function(T item)? onOpenFullPage;
+  final String openFullPageLabel;
   final void Function(T item)? onEdit;
   final void Function(T item)? onDelete;
 
@@ -103,6 +110,10 @@ class EntityListPage<T> extends StatefulWidget {
     this.trailingBuilder,
     this.onCreate,
     this.onTap,
+    this.quickViewBuilder,
+    this.quickViewOnTap = false,
+    this.onOpenFullPage,
+    this.openFullPageLabel = 'Open full page',
     this.onEdit,
     this.onDelete,
     this.formMeta,
@@ -187,9 +198,9 @@ class _EntityListPageState<T> extends State<EntityListPage<T>> {
 
     return widget.items.where((item) {
       final title = widget.titleBuilder(item).toLowerCase();
-      final subtitle = widget.subtitleBuilder?.call(item).toLowerCase() ?? '';
+      final subtitle = widget.subtitleBuilder?.call(item)?.toLowerCase() ?? '';
       final description =
-          widget.descriptionBuilder?.call(item).toLowerCase() ?? '';
+          widget.descriptionBuilder?.call(item)?.toLowerCase() ?? '';
 
       final matchesSearch =
           query.isEmpty ||
@@ -284,6 +295,19 @@ class _EntityListPageState<T> extends State<EntityListPage<T>> {
     });
   }
 
+  void _openQuickView(T item) {
+    if (widget.quickViewBuilder == null) {
+      widget.onTap?.call(item);
+      return;
+    }
+
+    setState(() {
+      _sheetContent = _EntityListSheetContent.view;
+      _sheetOpen = true;
+      _editingItem = item;
+    });
+  }
+
   void _closeSheet() {
     setState(() => _sheetOpen = false);
   }
@@ -320,7 +344,13 @@ class _EntityListPageState<T> extends State<EntityListPage<T>> {
     _EntityListSheetContent.filters => 'Filters',
     _EntityListSheetContent.create => 'Create ${widget.title}',
     _EntityListSheetContent.edit => 'Edit ${widget.title}',
+    _EntityListSheetContent.view => 'View ${widget.title}',
   };
+
+  Object get _sheetContentIdentity =>
+      '${_sheetContent.name}|$_formInstance|'
+      '${identityHashCode(_editingItem)}|'
+      '${_statusFilter.name}|${_draftStatusFilter.name}';
 
   Widget _buildSheetChild() {
     if (_sheetContent == _EntityListSheetContent.filters) {
@@ -333,6 +363,48 @@ class _EntityListPageState<T> extends State<EntityListPage<T>> {
         onApply: _applyFilters,
         showStatusFilter: widget.showStatusFilter,
         extraFilters: widget.extraFilters,
+      );
+    }
+
+    if (_sheetContent == _EntityListSheetContent.view) {
+      final item = _editingItem;
+      final builder = widget.quickViewBuilder;
+      if (item == null || builder == null) {
+        return const SizedBox.shrink();
+      }
+
+      final canEdit = _canEditWithForm || widget.onEdit != null;
+      final canOpenFullPage = widget.onOpenFullPage != null;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: builder(context, item)),
+          const Divider(height: 1),
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8,
+              children: [
+                if (canOpenFullPage)
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      _closeSheet();
+                      widget.onOpenFullPage!(item);
+                    },
+                    icon: const Icon(Icons.open_in_new),
+                    label: Text(widget.openFullPageLabel),
+                  ),
+                if (canEdit)
+                  FilledButton.icon(
+                    onPressed: () => _openEditForm(item),
+                    icon: const Icon(Icons.edit_outlined),
+                    label: const Text('Edit'),
+                  ),
+              ],
+            ),
+          ),
+        ],
       );
     }
 
@@ -393,6 +465,7 @@ class _EntityListPageState<T> extends State<EntityListPage<T>> {
       open: _sheetOpen,
       onClose: _closeSheet,
       title: _sheetTitle,
+      contentIdentity: _sheetContentIdentity,
       presentation: AppFilterPresentation.auto,
       mode: AppFilterSheetMode.auto,
       width: widget.filterSheetWidth,
@@ -527,7 +600,11 @@ class _EntityListPageState<T> extends State<EntityListPage<T>> {
       leading: widget.leadingBuilder?.call(context, item),
       trailing: widget.trailingBuilder?.call(context, item),
       layout: layout,
-      onTap: widget.onTap == null ? null : () => widget.onTap!(item),
+      onTap: widget.quickViewOnTap && widget.quickViewBuilder != null
+          ? () => _openQuickView(item)
+          : widget.onTap == null
+          ? null
+          : () => widget.onTap!(item),
       onEdit: widget.onEdit == null && !_canEditWithForm
           ? null
           : () => _openEditForm(item),
@@ -536,4 +613,4 @@ class _EntityListPageState<T> extends State<EntityListPage<T>> {
   }
 }
 
-enum _EntityListSheetContent { filters, create, edit }
+enum _EntityListSheetContent { filters, create, edit, view }

@@ -3,33 +3,43 @@
   "title": "SubscriptionDiscount",
   "table": "subscription_subscription_discount",
   "primaryKey": "subscription_discount_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/subscription_discount",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "subscription_subscription_discount.operation.list"
     },
-    "create": {
+    {
       "path": "/subscription_discount",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "subscription_subscription_discount.operation.create"
     },
-    "detail": {
+    {
       "path": "/subscription_discount/{subscription_discount_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "subscription_subscription_discount.operation.detail"
     },
-    "update": {
+    {
       "path": "/subscription_discount/{subscription_discount_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "subscription_subscription_discount.operation.update"
     },
-    "delete": {
+    {
       "path": "/subscription_discount/{subscription_discount_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "subscription_subscription_discount.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,66 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "SubscriptionDiscount"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "subscription_discount_id",
-        "label": "Subscription Discount Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "subscription_id",
-        "label": "Subscription Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "coupon_id",
-        "label": "Coupon Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "applied_at",
-        "label": "Applied At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "ends_at",
-        "label": "Ends At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "created_by",
-        "label": "Created By",
-        "tableEnable": false,
-        "viewEnable": true
+        "label": "Total SubscriptionDiscounts",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "subscription.discount.read",
@@ -114,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -135,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "subscription_discount_id",
       "label": "Subscription Discount Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "subscription.discount.read",
@@ -162,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Subscription Discount Id",
         "placeholder": "Select Subscription Discount Id",
@@ -183,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -194,6 +171,7 @@
     {
       "name": "subscription_id",
       "label": "Subscription Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -201,6 +179,7 @@
       "reference": {
         "table": "subscription_subscription",
         "column": "subscription_id",
+        "responseField": "subscription_subscription",
         "lookup": {
           "endpoint": "/subscription_subscription",
           "strategy": "remote",
@@ -210,11 +189,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "subscription.discount.read",
@@ -248,7 +222,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -259,6 +233,7 @@
     {
       "name": "coupon_id",
       "label": "Coupon Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -266,6 +241,7 @@
       "reference": {
         "table": "commerce_coupon",
         "column": "coupon_id",
+        "responseField": "commerce_coupon",
         "lookup": {
           "endpoint": "/commerce_coupon",
           "strategy": "remote",
@@ -275,11 +251,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "subscription.discount.read",
@@ -313,7 +284,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -324,16 +295,12 @@
     {
       "name": "applied_at",
       "label": "Applied At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "subscription.discount.read",
@@ -366,7 +333,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -377,16 +344,12 @@
     {
       "name": "ends_at",
       "label": "Ends At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "subscription.discount.read",
@@ -420,7 +383,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -431,16 +394,12 @@
     {
       "name": "created_by",
       "label": "Created By",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "subscription.discount.read",
@@ -453,7 +412,6 @@
         }
       },
       "nullable": true,
-      "readOnly": true,
       "ui": {
         "label": "Created By",
         "placeholder": "Select Created By",
@@ -473,7 +431,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"

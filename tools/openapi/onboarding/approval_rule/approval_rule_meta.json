@@ -3,33 +3,43 @@
   "title": "ApprovalRule",
   "table": "onboarding_approval_rule",
   "primaryKey": "approval_rule_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/approval_rule",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "onboarding_approval_rule.operation.list"
     },
-    "create": {
+    {
       "path": "/approval_rule",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "onboarding_approval_rule.operation.create"
     },
-    "detail": {
+    {
       "path": "/approval_rule/{approval_rule_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "onboarding_approval_rule.operation.detail"
     },
-    "update": {
+    {
       "path": "/approval_rule/{approval_rule_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "onboarding_approval_rule.operation.update"
     },
-    "delete": {
+    {
       "path": "/approval_rule/{approval_rule_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "onboarding_approval_rule.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,78 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "ApprovalRule"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "approval_rule_id",
-        "label": "Approval Rule Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "step_no",
-        "label": "Step No",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "approver_role_code",
-        "label": "Approver Role Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "applies_if",
-        "label": "Applies If",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "threshold",
-        "label": "Threshold",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "is_active",
-        "label": "Is Active",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "created_at",
-        "label": "Created At",
-        "tableEnable": false,
-        "viewEnable": true
-      },
-      {
-        "field": "created_by",
-        "label": "Created By",
-        "tableEnable": false,
-        "viewEnable": true
+        "label": "Total ApprovalRules",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "approval.rule.read",
@@ -126,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -147,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "approval_rule_id",
       "label": "Approval Rule Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "approval.rule.read",
@@ -174,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Approval Rule Id",
         "placeholder": "Select Approval Rule Id",
@@ -195,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -206,16 +171,12 @@
     {
       "name": "step_no",
       "label": "Step No",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "approval.rule.read",
@@ -249,7 +210,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"
@@ -260,6 +221,7 @@
     {
       "name": "approver_role_code",
       "label": "Approver Role Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "reference",
@@ -267,6 +229,7 @@
       "reference": {
         "table": "iam_role",
         "column": "role_code",
+        "responseField": "iam_role",
         "lookup": {
           "endpoint": "/iam_role",
           "strategy": "remote",
@@ -276,11 +239,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "approval.rule.read",
@@ -314,22 +272,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "applies_if",
       "label": "Applies If",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "approval.rule.read",
@@ -363,7 +317,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 20
@@ -374,16 +328,12 @@
     {
       "name": "threshold",
       "label": "Threshold",
+      "section": "basic",
       "type": "number",
       "format": "double",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "approval.rule.read",
@@ -417,7 +367,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "double"
@@ -428,16 +378,12 @@
     {
       "name": "is_active",
       "label": "Is Active",
+      "section": "basic",
       "type": "boolean",
       "format": "boolean",
       "widget": "switch",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "approval.rule.read",
@@ -470,23 +416,19 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": [],
       "default": true
     },
     {
       "name": "created_at",
       "label": "Created At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "approval.rule.read",
@@ -498,7 +440,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Created At",
         "placeholder": "Enter Created At",
@@ -518,7 +459,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -529,16 +470,12 @@
     {
       "name": "created_by",
       "label": "Created By",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "approval.rule.read",
@@ -551,7 +488,6 @@
         }
       },
       "nullable": true,
-      "readOnly": true,
       "ui": {
         "label": "Created By",
         "placeholder": "Select Created By",
@@ -571,7 +507,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"

@@ -3,33 +3,43 @@
   "title": "Approval",
   "table": "onboarding_approval",
   "primaryKey": "approval_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/approval",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "onboarding_approval.operation.list"
     },
-    "create": {
+    {
       "path": "/approval",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "onboarding_approval.operation.create"
     },
-    "detail": {
+    {
       "path": "/approval/{approval_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "onboarding_approval.operation.detail"
     },
-    "update": {
+    {
       "path": "/approval/{approval_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "onboarding_approval.operation.update"
     },
-    "delete": {
+    {
       "path": "/approval/{approval_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "onboarding_approval.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,78 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "Approval"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "approval_id",
-        "label": "Approval Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "request_id",
-        "label": "Request Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "step_no",
-        "label": "Step No",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "approver_role_code",
-        "label": "Approver Role Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "decision",
-        "label": "Decision",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "decided_by_user_id",
-        "label": "Decided By User Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "decided_at",
-        "label": "Decided At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "comment",
-        "label": "Comment",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total Approvals",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "approval.read",
@@ -126,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -147,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "approval_id",
       "label": "Approval Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "approval.read",
@@ -174,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Approval Id",
         "placeholder": "Select Approval Id",
@@ -195,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -206,6 +171,7 @@
     {
       "name": "request_id",
       "label": "Request Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -213,6 +179,7 @@
       "reference": {
         "table": "onboarding_onboarding_request",
         "column": "request_id",
+        "responseField": "onboarding_onboarding_request",
         "lookup": {
           "endpoint": "/onboarding_onboarding_request",
           "strategy": "remote",
@@ -222,11 +189,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "approval.read",
@@ -260,7 +222,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -271,16 +233,12 @@
     {
       "name": "step_no",
       "label": "Step No",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "approval.read",
@@ -314,7 +272,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"
@@ -325,6 +283,7 @@
     {
       "name": "approver_role_code",
       "label": "Approver Role Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "reference",
@@ -332,6 +291,7 @@
       "reference": {
         "table": "iam_role",
         "column": "role_code",
+        "responseField": "iam_role",
         "lookup": {
           "endpoint": "/iam_role",
           "strategy": "remote",
@@ -341,11 +301,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "approval.read",
@@ -379,22 +334,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "decision",
       "label": "Decision",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "approval.read",
@@ -427,7 +378,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 10
@@ -439,6 +390,7 @@
     {
       "name": "decided_by_user_id",
       "label": "Decided By User Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -446,6 +398,7 @@
       "reference": {
         "table": "iam_app_user",
         "column": "app_user_id",
+        "responseField": "iam_app_user",
         "lookup": {
           "endpoint": "/iam_app_user",
           "strategy": "remote",
@@ -455,11 +408,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "approval.read",
@@ -493,7 +441,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -504,16 +452,12 @@
     {
       "name": "decided_at",
       "label": "Decided At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "approval.read",
@@ -547,7 +491,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -558,16 +502,12 @@
     {
       "name": "comment",
       "label": "Comment",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "approval.read",
@@ -601,7 +541,7 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     }
   ]

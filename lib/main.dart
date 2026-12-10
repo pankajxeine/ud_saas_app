@@ -20,6 +20,8 @@ import 'features/auth/bloc/auth_login_bloc.dart';
 
 // Catalog
 import 'features/catalog/bloc/catalog_bloc.dart';
+import 'bootstrap/bloc/bootstrap_bloc.dart';
+import 'bootstrap/bloc/bootstrap_event.dart';
 
 // Metadata
 import 'metadata_designer/bloc/metadata_bloc.dart';
@@ -98,6 +100,11 @@ Future<void> main() async {
 
         // Catalog
         BlocProvider<CatalogBloc>.value(value: sl<CatalogBloc>()),
+
+        BlocProvider<AppBootstrapBloc>(
+          create: (_) => sl<AppBootstrapBloc>()
+            ..add(const AppBootstrapRequested()),
+        ),
 
         // Metadata
         BlocProvider<MetadataBloc>.value(value: sl<MetadataBloc>()),

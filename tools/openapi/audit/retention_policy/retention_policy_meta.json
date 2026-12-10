@@ -3,33 +3,43 @@
   "title": "RetentionPolicy",
   "table": "audit_retention_policy",
   "primaryKey": "retention_policy_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/retention_policy",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "audit_retention_policy.operation.list"
     },
-    "create": {
+    {
       "path": "/retention_policy",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "audit_retention_policy.operation.create"
     },
-    "detail": {
+    {
       "path": "/retention_policy/{retention_policy_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "audit_retention_policy.operation.detail"
     },
-    "update": {
+    {
       "path": "/retention_policy/{retention_policy_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "audit_retention_policy.operation.update"
     },
-    "delete": {
+    {
       "path": "/retention_policy/{retention_policy_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "audit_retention_policy.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,78 +53,44 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "RetentionPolicy"
+    },
+    "description": {
+      "fields": [
+        "description"
+      ]
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "retention_policy_id",
-        "label": "Retention Policy Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "entity_code",
-        "label": "Entity Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "description",
-        "label": "Description",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "retention_days",
-        "label": "Retention Days",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "action",
-        "label": "Action",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "legal_basis",
-        "label": "Legal Basis",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "updated_at",
-        "label": "Updated At",
-        "tableEnable": false,
-        "viewEnable": true
-      },
-      {
-        "field": "updated_by",
-        "label": "Updated By",
-        "tableEnable": false,
-        "viewEnable": true
+        "label": "Total RetentionPolicies",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "retention.policy.read",
@@ -126,7 +102,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -147,22 +122,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "retention_policy_id",
       "label": "Retention Policy Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "retention.policy.read",
@@ -174,7 +145,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Retention Policy Id",
         "placeholder": "Select Retention Policy Id",
@@ -195,7 +165,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -206,16 +176,12 @@
     {
       "name": "entity_code",
       "label": "Entity Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "retention.policy.read",
@@ -249,22 +215,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "description",
       "label": "Description",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "retention.policy.read",
@@ -298,22 +260,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "retention_days",
       "label": "Retention Days",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "retention.policy.read",
@@ -347,7 +305,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"
@@ -358,16 +316,12 @@
     {
       "name": "action",
       "label": "Action",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "retention.policy.read",
@@ -401,7 +355,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 12
@@ -412,16 +366,12 @@
     {
       "name": "legal_basis",
       "label": "Legal Basis",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "retention.policy.read",
@@ -455,22 +405,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "updated_at",
       "label": "Updated At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "retention.policy.read",
@@ -482,7 +428,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Updated At",
         "placeholder": "Enter Updated At",
@@ -502,7 +447,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -513,16 +458,12 @@
     {
       "name": "updated_by",
       "label": "Updated By",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "retention.policy.read",
@@ -535,7 +476,6 @@
         }
       },
       "nullable": true,
-      "readOnly": true,
       "ui": {
         "label": "Updated By",
         "placeholder": "Select Updated By",
@@ -555,7 +495,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"

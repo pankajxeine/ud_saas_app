@@ -11,6 +11,8 @@ import '../models/metadata_module_version.dart';
 import '../models/metadata_field.dart';
 import '../models/metadata_schema.dart';
 import '../models/metadata_sections.dart';
+import '../models/metadata_presentation.dart';
+import '../models/metadata_grid.dart';
 
 class MetadataBloc extends Bloc<MetadataEvent, MetadataState> {
   final MetadataRepository repository;
@@ -342,6 +344,22 @@ class MetadataBloc extends Bloc<MetadataEvent, MetadataState> {
       case 'search':
         return schema.copyWith(
           search: value is Map ? Map<String, dynamic>.from(value) : const {},
+        );
+      case 'grid':
+        return schema.copyWith(
+          grid: value is Map
+              ? MetadataGrid.fromJson(Map<String, dynamic>.from(value))
+              : null,
+        );
+      case 'detail':
+        return schema.copyWith(
+          detail: value is Map ? Map<String, dynamic>.from(value) : const {},
+        );
+      case 'presentation':
+        return schema.copyWith(
+          presentation: value is Map
+              ? MetadataPresentation.fromJson(Map<String, dynamic>.from(value))
+              : null,
         );
       default:
         return schema.copyWith(extra: {...schema.extra, key: value});
@@ -750,64 +768,107 @@ class MetadataBloc extends Bloc<MetadataEvent, MetadataState> {
     Emitter<MetadataState> emit,
   ) async {
     final data = event.data;
-    print("CreateNewModule data: $data");
+    final moduleCode = _slug(
+      _firstValue(data, const ['moduleCode', 'module_code']) ?? '',
+    );
+    final moduleName =
+        _firstValue(data, const ['moduleName', 'module_name'])?.trim() ?? '';
 
-    /// Check duplicate locally.
-    // final module = state.allMetadata.any(
-    //   (module) =>
-    //       module['entity']?.toString().toLowerCase() == entity.toLowerCase(),
-    // );
+    if (state.allMetadata.any(
+      (item) => item.moduleCode.trim().toLowerCase() == moduleCode,
+    )) {
+      emit(state.copyWith(loadError: 'Module "$moduleCode" already exists.'));
+      return;
+    }
 
-    // if (exists) {
-    //   emit(state.copyWith(loadError: 'Module "$entity" already exists'));
-    //   return;
-    // }
-    log.info("CreateNewModule Enter to function _onCreateNewModule");
-    final module = MetaModule.empty();
+    final tableName = _slug(
+      _firstValue(data, const ['tableName', 'table_name']) ?? moduleCode,
+    );
+    final schemaName =
+        _firstValue(data, const ['schemaName', 'schema_name'])?.trim() ??
+        'public';
+    final apiBasePath =
+        _firstValue(data, const ['apiBasePath', 'api_base_path'])?.trim() ??
+        '/$moduleCode';
 
-    log.info("CreateNewModule default module $module");
+    final module = MetaModule.empty(
+      moduleCode: moduleCode,
+      moduleName: moduleName,
+      schemaName: schemaName.isEmpty ? 'public' : schemaName,
+      tableName: tableName.isEmpty ? moduleCode : tableName,
+      apiBasePath: apiBasePath.isEmpty ? '/$moduleCode' : apiBasePath,
+      icon: _firstValue(data, const ['icon']) ?? 'box',
+      description: _firstValue(data, const ['description']),
+      isActive: data['isActive'] ?? data['is_active'] != false,
+    );
+    final schema = MetadataSchema.empty(
+      entity: moduleCode,
+      title: moduleName,
+      table: tableName.isEmpty ? moduleCode : tableName,
+    );
+
     emit(
       state.copyWith(
         module: module,
-        isEditorOpen: true,
         isCreatingMetadata: true,
-        loadError: null,
+        clearLoadError: true,
       ),
     );
 
     try {
-      // final defaultMetadata = event.module ?? MetaModuleVersion.empty(entity: "new module");
+      final result = await repository.createModule(
+        module: module,
+        schema: schema,
+      );
+      if (!result.status || result.body == null) {
+        emit(
+          state.copyWith(
+            isCreatingMetadata: false,
+            loadError: result.message.isEmpty
+                ? 'Unable to create module.'
+                : result.message,
+          ),
+        );
+        return;
+      }
 
-      // final result = await repository.createMetadata(module);
-
-      // if (!result.status || result.body == null) {
-      //   emit(
-      //     state.copyWith(isCreatingMetadata: false, loadError: result.message),
-      //   );
-      //   return;
-      // }
-
-      // final createdMetadata = result.body!;
-
-      // // final updatedModules = [...state.allMetadata, createdMetadata];
-
-      // emit(
-      //   state.copyWith(
-      //     metadata: deepCopyModel(createdMetadata, MetaModuleVersion.fromJson),
-      //     // allMetadata: updatedModules,
-      //     selectedEntity: entity,
-      //     hasLoadedModules: true,
-      //     isCreatingMetadata: false,
-      //     isEditorOpen: true,
-      //     selectedSection: 'general',
-      //     isDirty: false,
-      //     errors: const [],
-      //   ),
-      // );
+      final created = deepCopyModel(result.body!, MetaModule.fromJson);
+      final updatedModules = [
+        ...state.allMetadata.where((item) => item.moduleId != created.moduleId),
+        created,
+      ];
+      emit(
+        state.copyWith(
+          module: created,
+          allMetadata: updatedModules,
+          hasLoadedModules: true,
+          isCreatingMetadata: false,
+          isEditorOpen: false,
+          clearSelectedEntity: true,
+          selectedSection: 'basic',
+          isDirty: false,
+          errors: const [],
+          clearLoadError: true,
+        ),
+      );
     } catch (e) {
       emit(state.copyWith(isCreatingMetadata: false, loadError: e.toString()));
     }
   }
+
+  String? _firstValue(Map<String, dynamic> data, List<String> keys) {
+    for (final key in keys) {
+      final value = data[key]?.toString().trim();
+      if (value != null && value.isNotEmpty) return value;
+    }
+    return null;
+  }
+
+  String _slug(String value) => value
+      .trim()
+      .toLowerCase()
+      .replaceAll(RegExp(r'[^a-z0-9_]+'), '_')
+      .replaceAll(RegExp(r'^_+|_+$'), '');
 
   void _onSelectModuleVersionMetadata(
     SelectModuleVersionMetadata event,

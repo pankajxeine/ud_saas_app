@@ -17,6 +17,7 @@ import 'widgets/app_bar.dart';
 import 'widgets/app_breadcrumb.dart';
 import 'widgets/app_navigation.dart';
 import 'app_scaffold.dart';
+import '../widgets/components/app_shell_panel_scope.dart';
 
 class AppLayout extends StatefulWidget {
   const AppLayout({
@@ -36,8 +37,16 @@ class AppLayout extends StatefulWidget {
 
 class _AppLayoutState extends State<AppLayout> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  final AppShellPanelController _shellPanelController =
+      AppShellPanelController();
 
   double? _lastWidth;
+
+  @override
+  void dispose() {
+    _shellPanelController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,15 +77,19 @@ class _AppLayoutState extends State<AppLayout> {
                 openDrawer: () {
                   _scaffoldKey.currentState?.openDrawer();
                 },
-                child: _AppShell(
-                  scaffoldKey: _scaffoldKey,
-                  body: widget.body,
-                  routesList: widget.routesList,
-                  config: widget.config,
-                  isMobile: isMobile,
-                  isTablet: isTablet,
-                  collapsed: state.collapsed,
-                  onToggleSidebar: context.read<LayoutCubit>().toggleCollapse,
+                child: AppShellPanelScope(
+                  controller: _shellPanelController,
+                  child: _AppShell(
+                    scaffoldKey: _scaffoldKey,
+                    body: widget.body,
+                    routesList: widget.routesList,
+                    config: widget.config,
+                    isMobile: isMobile,
+                    isTablet: isTablet,
+                    collapsed: state.collapsed,
+                    onToggleSidebar: context.read<LayoutCubit>().toggleCollapse,
+                    shellPanelController: _shellPanelController,
+                  ),
                 ),
               );
             },
@@ -117,6 +130,7 @@ class _AppShell extends StatelessWidget {
     required this.isTablet,
     required this.collapsed,
     required this.onToggleSidebar,
+    required this.shellPanelController,
   });
 
   final GlobalKey<ScaffoldState> scaffoldKey;
@@ -128,6 +142,7 @@ class _AppShell extends StatelessWidget {
   final bool isTablet;
   final bool collapsed;
   final VoidCallback onToggleSidebar;
+  final AppShellPanelController shellPanelController;
 
   @override
   Widget build(BuildContext context) {
@@ -280,6 +295,10 @@ class _AppShell extends StatelessWidget {
       );
     }
 
+    final pageContent = Column(
+      children: [?appBar, ?mobilePageHeader, buildContentSurface(body)],
+    );
+
     final content = Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -287,12 +306,33 @@ class _AppShell extends StatelessWidget {
         Expanded(
           child: Container(
             decoration: contentBackground,
-            child: Column(
-              children: [
-                if (appBar != null) appBar,
-                if (mobilePageHeader != null) mobilePageHeader,
-                buildContentSurface(body),
-              ],
+            child: AnimatedBuilder(
+              animation: shellPanelController,
+              child: pageContent,
+              builder: (context, pageContent) {
+                final panel = shellPanelController.configuration;
+                if (panel == null) return pageContent!;
+
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: pageContent!),
+                    ClipRect(
+                      child: AnimatedBuilder(
+                        animation: panel.animation,
+                        builder: (context, child) {
+                          return Align(
+                            alignment: Alignment.centerRight,
+                            widthFactor: panel.animation.value,
+                            child: SizedBox(width: panel.width, child: child),
+                          );
+                        },
+                        child: panel.panelBuilder(context),
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ),
         ),

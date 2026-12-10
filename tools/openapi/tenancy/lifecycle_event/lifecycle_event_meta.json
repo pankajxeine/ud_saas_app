@@ -3,33 +3,43 @@
   "title": "LifecycleEvent",
   "table": "tenancy_lifecycle_event",
   "primaryKey": "lifecycle_event_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/lifecycle_event",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "tenancy_lifecycle_event.operation.list"
     },
-    "create": {
+    {
       "path": "/lifecycle_event",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "tenancy_lifecycle_event.operation.create"
     },
-    "detail": {
+    {
       "path": "/lifecycle_event/{lifecycle_event_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "tenancy_lifecycle_event.operation.detail"
     },
-    "update": {
+    {
       "path": "/lifecycle_event/{lifecycle_event_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "tenancy_lifecycle_event.operation.update"
     },
-    "delete": {
+    {
       "path": "/lifecycle_event/{lifecycle_event_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "tenancy_lifecycle_event.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,78 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "LifecycleEvent"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "lifecycle_event_id",
-        "label": "Lifecycle Event Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "tenant_id",
-        "label": "Tenant Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "tenant_application_id",
-        "label": "Tenant Application Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "from_status",
-        "label": "From Status",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "to_status",
-        "label": "To Status",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "reason",
-        "label": "Reason",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "actor_user_id",
-        "label": "Actor User Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "occurred_at",
-        "label": "Occurred At",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total LifecycleEvents",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "lifecycle.event.read",
@@ -126,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -147,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "lifecycle_event_id",
       "label": "Lifecycle Event Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "lifecycle.event.read",
@@ -174,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Lifecycle Event Id",
         "placeholder": "Select Lifecycle Event Id",
@@ -195,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -206,6 +171,7 @@
     {
       "name": "tenant_id",
       "label": "Tenant Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -213,6 +179,7 @@
       "reference": {
         "table": "tenancy_tenant",
         "column": "tenant_id",
+        "responseField": "tenancy_tenant",
         "lookup": {
           "endpoint": "/tenancy_tenant",
           "strategy": "remote",
@@ -222,11 +189,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "lifecycle.event.read",
@@ -260,7 +222,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -271,6 +233,7 @@
     {
       "name": "tenant_application_id",
       "label": "Tenant Application Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -278,6 +241,7 @@
       "reference": {
         "table": "tenancy_tenant_application",
         "column": "tenant_application_id",
+        "responseField": "tenancy_tenant_application",
         "lookup": {
           "endpoint": "/tenancy_tenant_application",
           "strategy": "remote",
@@ -287,11 +251,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "lifecycle.event.read",
@@ -325,7 +284,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -336,16 +295,12 @@
     {
       "name": "from_status",
       "label": "From Status",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "lifecycle.event.read",
@@ -379,7 +334,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 20
@@ -390,16 +345,12 @@
     {
       "name": "to_status",
       "label": "To Status",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "lifecycle.event.read",
@@ -433,7 +384,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 20
@@ -444,16 +395,12 @@
     {
       "name": "reason",
       "label": "Reason",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "lifecycle.event.read",
@@ -487,22 +434,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "actor_user_id",
       "label": "Actor User Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "lifecycle.event.read",
@@ -536,7 +479,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -547,16 +490,12 @@
     {
       "name": "occurred_at",
       "label": "Occurred At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "lifecycle.event.read",
@@ -589,7 +528,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"

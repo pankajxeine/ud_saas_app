@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ud_sass_app/core/widgets/components/page_state_view.dart';
 // import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../bloc/metadata_bloc.dart';
@@ -59,7 +60,10 @@ class DetailEditor extends StatelessWidget {
             const SizedBox(height: 16),
             Expanded(
               child: detailFields.isEmpty
-                  ? const Center(child: Text('No detail fields configured.'))
+                  ? const PageStateView(
+                      type: PageStateType.empty,
+                      title: 'No detail fields configured',
+                    )
                   : ReorderableListView.builder(
                       itemCount: detailFields.length,
                       onReorderItem: (oldIndex, newIndex) {

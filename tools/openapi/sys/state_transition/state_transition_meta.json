@@ -3,33 +3,43 @@
   "title": "StateTransition",
   "table": "sys_state_transition",
   "primaryKey": "state_transition_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/state_transition",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "sys_state_transition.operation.list"
     },
-    "create": {
+    {
       "path": "/state_transition",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "sys_state_transition.operation.create"
     },
-    "detail": {
+    {
       "path": "/state_transition/{state_transition_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "sys_state_transition.operation.detail"
     },
-    "update": {
+    {
       "path": "/state_transition/{state_transition_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "sys_state_transition.operation.update"
     },
-    "delete": {
+    {
       "path": "/state_transition/{state_transition_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "sys_state_transition.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,60 +53,44 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "StateTransition"
+    },
+    "description": {
+      "fields": [
+        "description"
+      ]
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "state_transition_id",
-        "label": "State Transition Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "entity",
-        "label": "Entity",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "from_state",
-        "label": "From State",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "to_state",
-        "label": "To State",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "description",
-        "label": "Description",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total StateTransitions",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "state.transition.read",
@@ -108,7 +102,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -129,22 +122,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "state_transition_id",
       "label": "State Transition Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "state.transition.read",
@@ -156,7 +145,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "State Transition Id",
         "placeholder": "Select State Transition Id",
@@ -177,7 +165,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -188,16 +176,12 @@
     {
       "name": "entity",
       "label": "Entity",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "state.transition.read",
@@ -231,7 +215,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 60
@@ -242,16 +226,12 @@
     {
       "name": "from_state",
       "label": "From State",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "state.transition.read",
@@ -285,7 +265,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 30
@@ -296,16 +276,12 @@
     {
       "name": "to_state",
       "label": "To State",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "state.transition.read",
@@ -339,7 +315,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 30
@@ -350,16 +326,12 @@
     {
       "name": "description",
       "label": "Description",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "state.transition.read",
@@ -393,7 +365,7 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     }
   ]

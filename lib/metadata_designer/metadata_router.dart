@@ -34,6 +34,25 @@ class MetadataRoutes {
       showInSidebar: true,
       showInRail: true,
     ),
+    AppRouteDefinition(
+      name: 'module-entity',
+      path: '/entity/f3560527-9d93-45ca-a58a-b21ff76ef314',
+      builder: (context, state) {
+        final bloc = context.read<MetadataBloc>();
+
+        if (bloc.state.allMetadata.isEmpty && !bloc.state.isLoadingModules) {
+          bloc.add(const LoadMetadataModules());
+        }
+
+        return const MetadataModules();
+      },
+      label: 'Entity',
+      localizationKey: 'module_entity',
+      section: 'Metadata',
+      icon: 0xf8e5,
+      showInSidebar: true,
+      showInRail: true,
+    ),
 
     // ===========================================================
     // Metadata Module Detail

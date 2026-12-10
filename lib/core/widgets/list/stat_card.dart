@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'entity_model.dart';
+import '../components/page_state_view.dart';
 
 class StatCard extends StatelessWidget {
   final EntityStat stat;
@@ -75,37 +76,17 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.inbox_outlined,
-            size: 64,
-            color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
-          ),
-          const SizedBox(height: 16),
-          Text(title, style: theme.textTheme.titleLarge),
-          const SizedBox(height: 8),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-          if (onCreate != null) ...[
-            const SizedBox(height: 20),
-            FilledButton.icon(
+    return PageStateView(
+      type: PageStateType.empty,
+      title: title,
+      message: message,
+      action: onCreate == null
+          ? null
+          : FilledButton.icon(
               onPressed: onCreate,
               icon: const Icon(Icons.add),
               label: Text(createButtonLabel),
             ),
-          ],
-        ],
-      ),
     );
   }
 }
@@ -118,28 +99,16 @@ class ErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.error_outline, size: 56, color: Colors.red),
-          const SizedBox(height: 16),
-          Text(
-            'Something went wrong',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: 8),
-          Text(message, textAlign: TextAlign.center),
-          if (onRetry != null) ...[
-            const SizedBox(height: 16),
-            FilledButton.icon(
+    return PageStateView(
+      type: PageStateType.error,
+      message: message,
+      action: onRetry == null
+          ? null
+          : FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
               label: const Text('Retry'),
             ),
-          ],
-        ],
-      ),
     );
   }
 }

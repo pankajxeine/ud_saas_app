@@ -3,33 +3,43 @@
   "title": "SubscriptionChange",
   "table": "subscription_subscription_change",
   "primaryKey": "subscription_change_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/subscription_change",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "subscription_subscription_change.operation.list"
     },
-    "create": {
+    {
       "path": "/subscription_change",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "subscription_subscription_change.operation.create"
     },
-    "detail": {
+    {
       "path": "/subscription_change/{subscription_change_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "subscription_subscription_change.operation.detail"
     },
-    "update": {
+    {
       "path": "/subscription_change/{subscription_change_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "subscription_subscription_change.operation.update"
     },
-    "delete": {
+    {
       "path": "/subscription_change/{subscription_change_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "subscription_subscription_change.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,114 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "SubscriptionChange"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "subscription_change_id",
-        "label": "Subscription Change Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "subscription_id",
-        "label": "Subscription Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "change_type",
-        "label": "Change Type",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "from_plan_version_id",
-        "label": "From Plan Version Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "to_plan_version_id",
-        "label": "To Plan Version Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "from_quantity",
-        "label": "From Quantity",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "to_quantity",
-        "label": "To Quantity",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "from_status",
-        "label": "From Status",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "to_status",
-        "label": "To Status",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "effective_at",
-        "label": "Effective At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "proration_amount",
-        "label": "Proration Amount",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "reason",
-        "label": "Reason",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "requested_by_user_id",
-        "label": "Requested By User Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "created_at",
-        "label": "Created At",
-        "tableEnable": false,
-        "viewEnable": true
+        "label": "Total SubscriptionChanges",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "subscription.change.read",
@@ -162,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -183,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "subscription_change_id",
       "label": "Subscription Change Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "subscription.change.read",
@@ -210,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Subscription Change Id",
         "placeholder": "Select Subscription Change Id",
@@ -231,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -242,6 +171,7 @@
     {
       "name": "subscription_id",
       "label": "Subscription Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -249,6 +179,7 @@
       "reference": {
         "table": "subscription_subscription",
         "column": "subscription_id",
+        "responseField": "subscription_subscription",
         "lookup": {
           "endpoint": "/subscription_subscription",
           "strategy": "remote",
@@ -258,11 +189,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "subscription.change.read",
@@ -296,7 +222,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -307,16 +233,12 @@
     {
       "name": "change_type",
       "label": "Change Type",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "subscription.change.read",
@@ -350,7 +272,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 16
@@ -361,6 +283,7 @@
     {
       "name": "from_plan_version_id",
       "label": "From Plan Version Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -368,6 +291,7 @@
       "reference": {
         "table": "commerce_plan_version",
         "column": "plan_version_id",
+        "responseField": "commerce_plan_version",
         "lookup": {
           "endpoint": "/commerce_plan_version",
           "strategy": "remote",
@@ -377,11 +301,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "subscription.change.read",
@@ -415,7 +334,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -426,6 +345,7 @@
     {
       "name": "to_plan_version_id",
       "label": "To Plan Version Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -433,6 +353,7 @@
       "reference": {
         "table": "commerce_plan_version",
         "column": "plan_version_id",
+        "responseField": "commerce_plan_version",
         "lookup": {
           "endpoint": "/commerce_plan_version",
           "strategy": "remote",
@@ -442,11 +363,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "subscription.change.read",
@@ -480,7 +396,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -491,16 +407,12 @@
     {
       "name": "from_quantity",
       "label": "From Quantity",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "subscription.change.read",
@@ -534,7 +446,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"
@@ -545,16 +457,12 @@
     {
       "name": "to_quantity",
       "label": "To Quantity",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "subscription.change.read",
@@ -588,7 +496,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"
@@ -599,16 +507,12 @@
     {
       "name": "from_status",
       "label": "From Status",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "subscription.change.read",
@@ -642,7 +546,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 20
@@ -653,16 +557,12 @@
     {
       "name": "to_status",
       "label": "To Status",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "subscription.change.read",
@@ -696,7 +596,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 20
@@ -707,16 +607,12 @@
     {
       "name": "effective_at",
       "label": "Effective At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "subscription.change.read",
@@ -749,7 +645,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -760,16 +656,12 @@
     {
       "name": "proration_amount",
       "label": "Proration Amount",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "subscription.change.read",
@@ -803,22 +695,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "reason",
       "label": "Reason",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "subscription.change.read",
@@ -852,12 +740,13 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "requested_by_user_id",
       "label": "Requested By User Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -865,6 +754,7 @@
       "reference": {
         "table": "iam_app_user",
         "column": "app_user_id",
+        "responseField": "iam_app_user",
         "lookup": {
           "endpoint": "/iam_app_user",
           "strategy": "remote",
@@ -874,11 +764,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "subscription.change.read",
@@ -912,7 +797,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -923,16 +808,12 @@
     {
       "name": "created_at",
       "label": "Created At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "subscription.change.read",
@@ -944,7 +825,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Created At",
         "placeholder": "Enter Created At",
@@ -964,7 +844,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"

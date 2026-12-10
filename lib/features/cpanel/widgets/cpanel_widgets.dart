@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:ud_sass_app/core/navigation/app_navigation.dart';
+import 'package:ud_sass_app/core/widgets/components/page_state_view.dart';
 import '../../../core/widgets/common/common_widgets.dart';
 import '../cpanel_catalog.dart';
 
@@ -313,26 +314,11 @@ class CpanelModuleDataPanel extends StatelessWidget {
           else if (rows.isEmpty)
             SizedBox(
               height: 220,
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.inbox_outlined,
-                      size: 34,
-                      color: colors.mutedForeground,
-                    ),
-                    const SizedBox(height: 10),
-                    const Text('No records found'),
-                    const SizedBox(height: 4),
-                    Text(
-                      feature.endpoint,
-                      style: Theme.of(context).typography.small.copyWith(
-                        color: colors.mutedForeground,
-                      ),
-                    ),
-                  ],
-                ),
+              child: PageStateView(
+                type: PageStateType.empty,
+                title: 'No records found',
+                message: feature.endpoint,
+                iconSize: 34,
               ),
             )
           else

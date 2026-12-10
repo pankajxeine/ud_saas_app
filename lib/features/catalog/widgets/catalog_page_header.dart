@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ud_sass_app/core/widgets/components/page_state_view.dart';
 
 class CatalogPageHeader extends StatelessWidget {
   final String title;
@@ -74,24 +75,14 @@ class CatalogEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.inventory_2_outlined, size: 42),
-            const SizedBox(height: 12),
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 6),
-            Text(message, textAlign: TextAlign.center),
-            if (onAction != null) ...[
-              const SizedBox(height: 16),
-              FilledButton(onPressed: onAction, child: Text(actionLabel)),
-            ],
-          ],
-        ),
-      ),
+    return PageStateView(
+      type: PageStateType.empty,
+      icon: Icons.inventory_2_outlined,
+      title: title,
+      message: message,
+      action: onAction == null
+          ? null
+          : FilledButton(onPressed: onAction, child: Text(actionLabel)),
     );
   }
 }

@@ -3,33 +3,43 @@
   "title": "DeliveryAttempt",
   "table": "notify_delivery_attempt",
   "primaryKey": "delivery_attempt_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/delivery_attempt",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "notify_delivery_attempt.operation.list"
     },
-    "create": {
+    {
       "path": "/delivery_attempt",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "notify_delivery_attempt.operation.create"
     },
-    "detail": {
+    {
       "path": "/delivery_attempt/{delivery_attempt_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "notify_delivery_attempt.operation.detail"
     },
-    "update": {
+    {
       "path": "/delivery_attempt/{delivery_attempt_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "notify_delivery_attempt.operation.update"
     },
-    "delete": {
+    {
       "path": "/delivery_attempt/{delivery_attempt_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "notify_delivery_attempt.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,78 +53,61 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
-      {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "delivery_attempt_id",
-        "label": "Delivery Attempt Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "notification_id",
-        "label": "Notification Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "attempt_no",
-        "label": "Attempt No",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "provider_code",
-        "label": "Provider Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "provider_message_id",
-        "label": "Provider Message Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "DeliveryAttempt"
+    },
+    "description": {
+      "fields": [
+        "status"
+      ]
+    },
+    "icon": "category",
+    "status": {
+      "field": "status",
+      "mapping": {
+        "active": "active",
+        "inactive": "inactive",
+        "draft": "draft",
+        "pending": "pending",
+        "archived": "archived"
+      }
+    },
+    "metadata": [
       {
         "field": "status",
         "label": "Status",
-        "tableEnable": true,
-        "viewEnable": true
-      },
+        "icon": "check"
+      }
+    ],
+    "statistics": [
       {
-        "field": "error",
-        "label": "Error",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "attempted_at",
-        "label": "Attempted At",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total DeliveryAttempts",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "delivery.attempt.read",
@@ -126,7 +119,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -147,22 +139,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "delivery_attempt_id",
       "label": "Delivery Attempt Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "delivery.attempt.read",
@@ -174,7 +162,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Delivery Attempt Id",
         "placeholder": "Select Delivery Attempt Id",
@@ -195,7 +182,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -206,6 +193,7 @@
     {
       "name": "notification_id",
       "label": "Notification Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -213,6 +201,7 @@
       "reference": {
         "table": "notify_notification",
         "column": "notification_id",
+        "responseField": "notify_notification",
         "lookup": {
           "endpoint": "/notify_notification",
           "strategy": "remote",
@@ -222,11 +211,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "delivery.attempt.read",
@@ -260,7 +244,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -271,16 +255,12 @@
     {
       "name": "attempt_no",
       "label": "Attempt No",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "delivery.attempt.read",
@@ -314,7 +294,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"
@@ -325,6 +305,7 @@
     {
       "name": "provider_code",
       "label": "Provider Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "reference",
@@ -332,6 +313,7 @@
       "reference": {
         "table": "notify_channel_provider",
         "column": "provider_code",
+        "responseField": "notify_channel_provider",
         "lookup": {
           "endpoint": "/notify_channel_provider",
           "strategy": "remote",
@@ -341,11 +323,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "delivery.attempt.read",
@@ -379,22 +356,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "provider_message_id",
       "label": "Provider Message Id",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "delivery.attempt.read",
@@ -428,7 +401,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 120
@@ -439,16 +412,12 @@
     {
       "name": "status",
       "label": "Status",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "delivery.attempt.read",
@@ -482,7 +451,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 10
@@ -493,16 +462,12 @@
     {
       "name": "error",
       "label": "Error",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "delivery.attempt.read",
@@ -536,22 +501,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "attempted_at",
       "label": "Attempted At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "delivery.attempt.read",
@@ -584,7 +545,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"

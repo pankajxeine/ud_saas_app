@@ -3,33 +3,43 @@
   "title": "AcceptanceMode",
   "table": "payment_acceptance_mode",
   "primaryKey": "acceptance_mode_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/acceptance_mode",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "payment_acceptance_mode.operation.list"
     },
-    "create": {
+    {
       "path": "/acceptance_mode",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "payment_acceptance_mode.operation.create"
     },
-    "detail": {
+    {
       "path": "/acceptance_mode/{acceptance_mode_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "payment_acceptance_mode.operation.detail"
     },
-    "update": {
+    {
       "path": "/acceptance_mode/{acceptance_mode_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "payment_acceptance_mode.operation.update"
     },
-    "delete": {
+    {
       "path": "/acceptance_mode/{acceptance_mode_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "payment_acceptance_mode.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,60 +53,40 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "name",
+        "record_code"
+      ],
+      "fallback": "AcceptanceMode"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "acceptance_mode_id",
-        "label": "Acceptance Mode Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "mode_code",
-        "label": "Mode Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "name",
-        "label": "Name",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "requires_gateway",
-        "label": "Requires Gateway",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "is_active",
-        "label": "Is Active",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total AcceptanceModes",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "acceptance.mode.read",
@@ -108,7 +98,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -129,22 +118,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "acceptance_mode_id",
       "label": "Acceptance Mode Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "acceptance.mode.read",
@@ -156,7 +141,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Acceptance Mode Id",
         "placeholder": "Select Acceptance Mode Id",
@@ -177,7 +161,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -188,16 +172,12 @@
     {
       "name": "mode_code",
       "label": "Mode Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "acceptance.mode.read",
@@ -231,22 +211,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "name",
       "label": "Name",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "acceptance.mode.read",
@@ -280,22 +256,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "requires_gateway",
       "label": "Requires Gateway",
+      "section": "basic",
       "type": "boolean",
       "format": "boolean",
       "widget": "switch",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "acceptance.mode.read",
@@ -329,22 +301,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "is_active",
       "label": "Is Active",
+      "section": "basic",
       "type": "boolean",
       "format": "boolean",
       "widget": "switch",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "acceptance.mode.read",
@@ -377,7 +345,7 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": [],
       "default": true
     }

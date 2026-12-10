@@ -3,33 +3,43 @@
   "title": "TaxRate",
   "table": "platform_tax_rate",
   "primaryKey": "tax_rate_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/tax_rate",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "platform_tax_rate.operation.list"
     },
-    "create": {
+    {
       "path": "/tax_rate",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "platform_tax_rate.operation.create"
     },
-    "detail": {
+    {
       "path": "/tax_rate/{tax_rate_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "platform_tax_rate.operation.detail"
     },
-    "update": {
+    {
       "path": "/tax_rate/{tax_rate_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "platform_tax_rate.operation.update"
     },
-    "delete": {
+    {
       "path": "/tax_rate/{tax_rate_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "platform_tax_rate.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,84 +53,40 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "name",
+        "record_code"
+      ],
+      "fallback": "TaxRate"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "tax_rate_id",
-        "label": "Tax Rate Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "jurisdiction_code",
-        "label": "Jurisdiction Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "tax_code",
-        "label": "Tax Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "name",
-        "label": "Name",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "rate",
-        "label": "Rate",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "valid_from",
-        "label": "Valid From",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "valid_to",
-        "label": "Valid To",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "created_at",
-        "label": "Created At",
-        "tableEnable": false,
-        "viewEnable": true
-      },
-      {
-        "field": "created_by",
-        "label": "Created By",
-        "tableEnable": false,
-        "viewEnable": true
+        "label": "Total TaxRates",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "tax.rate.read",
@@ -132,7 +98,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -153,22 +118,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "tax_rate_id",
       "label": "Tax Rate Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "tax.rate.read",
@@ -180,7 +141,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Tax Rate Id",
         "placeholder": "Select Tax Rate Id",
@@ -201,7 +161,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -212,6 +172,7 @@
     {
       "name": "jurisdiction_code",
       "label": "Jurisdiction Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "reference",
@@ -219,6 +180,7 @@
       "reference": {
         "table": "platform_tax_jurisdiction",
         "column": "jurisdiction_code",
+        "responseField": "platform_tax_jurisdiction",
         "lookup": {
           "endpoint": "/platform_tax_jurisdiction",
           "strategy": "remote",
@@ -228,11 +190,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "tax.rate.read",
@@ -266,22 +223,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "tax_code",
       "label": "Tax Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "tax.rate.read",
@@ -314,23 +267,19 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": [],
       "default": "standard"
     },
     {
       "name": "name",
       "label": "Name",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "tax.rate.read",
@@ -364,22 +313,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "rate",
       "label": "Rate",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "tax.rate.read",
@@ -413,22 +358,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "valid_from",
       "label": "Valid From",
+      "section": "basic",
       "type": "string",
       "format": "date",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "tax.rate.read",
@@ -462,7 +403,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date"
@@ -473,16 +414,12 @@
     {
       "name": "valid_to",
       "label": "Valid To",
+      "section": "basic",
       "type": "string",
       "format": "date",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "tax.rate.read",
@@ -516,7 +453,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date"
@@ -527,16 +464,12 @@
     {
       "name": "created_at",
       "label": "Created At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "tax.rate.read",
@@ -548,7 +481,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Created At",
         "placeholder": "Enter Created At",
@@ -568,7 +500,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -579,16 +511,12 @@
     {
       "name": "created_by",
       "label": "Created By",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "tax.rate.read",
@@ -601,7 +529,6 @@
         }
       },
       "nullable": true,
-      "readOnly": true,
       "ui": {
         "label": "Created By",
         "placeholder": "Select Created By",
@@ -621,7 +548,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"

@@ -3,33 +3,43 @@
   "title": "Holiday",
   "table": "platform_holiday",
   "primaryKey": "holiday_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/holiday",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "platform_holiday.operation.list"
     },
-    "create": {
+    {
       "path": "/holiday",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "platform_holiday.operation.create"
     },
-    "detail": {
+    {
       "path": "/holiday/{holiday_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "platform_holiday.operation.detail"
     },
-    "update": {
+    {
       "path": "/holiday/{holiday_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "platform_holiday.operation.update"
     },
-    "delete": {
+    {
       "path": "/holiday/{holiday_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "platform_holiday.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,54 +53,40 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "name",
+        "record_code"
+      ],
+      "fallback": "Holiday"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "holiday_id",
-        "label": "Holiday Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "calendar_id",
-        "label": "Calendar Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "holiday_date",
-        "label": "Holiday Date",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "name",
-        "label": "Name",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total Holidaies",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "holiday.read",
@@ -102,7 +98,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -123,22 +118,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "holiday_id",
       "label": "Holiday Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "holiday.read",
@@ -150,7 +141,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Holiday Id",
         "placeholder": "Select Holiday Id",
@@ -171,7 +161,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -182,6 +172,7 @@
     {
       "name": "calendar_id",
       "label": "Calendar Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -189,6 +180,7 @@
       "reference": {
         "table": "platform_calendar",
         "column": "calendar_id",
+        "responseField": "platform_calendar",
         "lookup": {
           "endpoint": "/platform_calendar",
           "strategy": "remote",
@@ -198,11 +190,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "holiday.read",
@@ -236,7 +223,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -247,16 +234,12 @@
     {
       "name": "holiday_date",
       "label": "Holiday Date",
+      "section": "basic",
       "type": "string",
       "format": "date",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "holiday.read",
@@ -290,7 +273,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date"
@@ -301,16 +284,12 @@
     {
       "name": "name",
       "label": "Name",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "holiday.read",
@@ -344,7 +323,7 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     }
   ]

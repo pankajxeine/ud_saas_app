@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../forms/forms.dart';
-import '../../forms/helper/entity_meta_helper.dart';
-import '../../forms/models/entity_meta.dart';
+import '../common/responsive_dropdown.dart';
 
-class PageHeader extends StatefulWidget {
+class PageHeader<T> extends StatelessWidget {
   final String title;
   final String? description;
 
@@ -22,22 +20,16 @@ class PageHeader extends StatefulWidget {
   /// Optional custom trailing widget.
   final Widget? trailing;
 
+  /// Optional responsive selector displayed in place of the title.
+  final List<DropdownMenuItem<T>>? selectorItems;
+  final T? selectedValue;
+  final ValueChanged<T?>? onSelectionChanged;
+  final String? selectorTitle;
+  final String? selectorDescription;
+
   final EdgeInsetsGeometry padding;
   final double leadingSize;
   final bool compact;
-
-  /// Metadata JSON used to build the optional inline edit form.
-  final Map<String, dynamic>? formSchema;
-
-  /// Initial values supplied to the inline edit form.
-  final Map<String, dynamic>? initialData;
-
-  /// Called with the edited values when Save is pressed.
-  final Future<AppFormSubmitResult> Function(Map<String, dynamic> data)?
-  onSubmit;
-
-  /// Called when Cancel is pressed.
-  final VoidCallback? onCancel;
 
   const PageHeader({
     super.key,
@@ -48,50 +40,22 @@ class PageHeader extends StatefulWidget {
     this.metadata = const [],
     this.actions = const [],
     this.trailing,
+    this.selectorItems,
+    this.selectedValue,
+    this.onSelectionChanged,
+    this.selectorTitle,
+    this.selectorDescription,
     this.padding = const EdgeInsets.all(24),
     this.leadingSize = 112,
     this.compact = false,
-    this.formSchema,
-    this.initialData,
-    this.onSubmit,
-    this.onCancel,
-  }) : assert(formSchema == null || onSubmit != null);
-
-  @override
-  State<PageHeader> createState() => _PageHeaderState();
-}
-
-class _PageHeaderState extends State<PageHeader> {
-  bool _isEditing = false;
-  EntityMeta? _formMeta;
-
-  bool get _canEdit => widget.formSchema != null && widget.onSubmit != null;
-
-  @override
-  void initState() {
-    super.initState();
-    _updateFormMeta();
-  }
-
-  @override
-  void didUpdateWidget(covariant PageHeader oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.formSchema != widget.formSchema) _updateFormMeta();
-    if (!_canEdit) _isEditing = false;
-  }
-
-  void _updateFormMeta() {
-    _formMeta = widget.formSchema == null
-        ? null
-        : entityMetaFromJson(widget.formSchema!);
-  }
+  });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
     return Container(
-      padding: widget.compact ? const EdgeInsets.all(16) : widget.padding,
+      padding: compact ? const EdgeInsets.all(16) : padding,
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(14),
@@ -109,16 +73,6 @@ class _PageHeaderState extends State<PageHeader> {
                   : _buildWideLayout(context);
             },
           ),
-          if (_isEditing && _canEdit) ...[
-            const SizedBox(height: 20),
-            AppReactiveForm(
-              meta: _formMeta!,
-              mode: EntityMode.edit,
-              initialData: widget.initialData,
-              onSubmitResult: widget.onSubmit,
-              onCancel: _cancelEditing,
-            ),
-          ],
         ],
       ),
     );
@@ -128,7 +82,7 @@ class _PageHeaderState extends State<PageHeader> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        if (widget.leading != null) ...[
+        if (leading != null) ...[
           _buildLeading(),
           const SizedBox(width: 26),
         ],
@@ -145,8 +99,8 @@ class _PageHeaderState extends State<PageHeader> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (widget.leading != null) ...[
-              _buildLeading(size: widget.compact ? 64 : 80),
+            if (leading != null) ...[
+              _buildLeading(size: compact ? 64 : 80),
               const SizedBox(width: 16),
             ],
             Expanded(child: _buildContent(context)),
@@ -161,9 +115,9 @@ class _PageHeaderState extends State<PageHeader> {
   }
 
   Widget _buildLeading({double? size}) {
-    final dimension = size ?? widget.leadingSize;
+    final dimension = size ?? leadingSize;
 
-    return SizedBox(width: dimension, height: dimension, child: widget.leading);
+    return SizedBox(width: dimension, height: dimension, child: leading);
   }
 
   Widget _buildContent(BuildContext context) {
@@ -172,36 +126,48 @@ class _PageHeaderState extends State<PageHeader> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          widget.title,
-          style: widget.compact
-              ? theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                )
-              : theme.textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-        ),
+        if (_hasSelector)
+          ResponsiveDropdown<T>(
+            items: selectorItems!,
+            value: selectedValue,
+            onChanged: onSelectionChanged,
+            title: selectorTitle ?? 'Select $title',
+            subtitle: selectorDescription ?? description,
+            showWorkspaceStyle: false,
+            padding: EdgeInsets.zero,
+          )
+        else
+          Text(
+            title,
+            style: compact
+                ? theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  )
+                : theme.textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+          ),
 
-        if (widget.description != null && widget.description!.isNotEmpty) ...[
+        if (!_hasSelector &&
+            description != null && description!.isNotEmpty) ...[
           const SizedBox(height: 6),
           Text(
-            widget.description!,
+            description!,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
         ],
 
-        if (widget.status != null || widget.metadata.isNotEmpty) ...[
+        if (status != null || metadata.isNotEmpty) ...[
           const SizedBox(height: 16),
           Wrap(
             spacing: 16,
             runSpacing: 10,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              if (widget.status != null) widget.status!,
-              ...widget.metadata.map((item) => HeaderMetadataItem(item: item)),
+              if (status != null) status!,
+              ...metadata.map((item) => HeaderMetadataItem(item: item)),
             ],
           ),
         ],
@@ -210,7 +176,10 @@ class _PageHeaderState extends State<PageHeader> {
   }
 
   bool get _hasActions =>
-      widget.trailing != null || widget.actions.isNotEmpty || _canEdit;
+      trailing != null || actions.isNotEmpty;
+
+  bool get _hasSelector =>
+      selectorItems != null && onSelectionChanged != null;
 
   Widget _buildActions() {
     return Wrap(
@@ -219,21 +188,10 @@ class _PageHeaderState extends State<PageHeader> {
       alignment: WrapAlignment.end,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        if (widget.trailing != null) widget.trailing!,
-        ...widget.actions,
-        if (_canEdit && !_isEditing)
-          OutlinedButton.icon(
-            onPressed: () => setState(() => _isEditing = true),
-            icon: const Icon(Icons.edit_outlined),
-            label: const Text('Edit'),
-          ),
+        if (trailing != null) trailing!,
+        ...actions,
       ],
     );
-  }
-
-  void _cancelEditing() {
-    setState(() => _isEditing = false);
-    widget.onCancel?.call();
   }
 }
 

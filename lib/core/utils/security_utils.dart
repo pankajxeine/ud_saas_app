@@ -1,4 +1,4 @@
-//import 'dart:convert';
+import 'dart:convert';
 
 import '/core/config/allowed_paths.dart';
 import '/core/config/app_logger.dart';
@@ -9,7 +9,8 @@ class SecurityUtils {
 
   static bool isUserLoggedIn() {
     _log.trace("BEGIN:isUserLoggedIn");
-    final result = AppLocalStorageCached.accessToken != null;
+    final result =
+        AppLocalStorageCached.accessToken?.trim().isNotEmpty == true;
     _log.trace("END:isUserLoggedIn", [result]);
     return result;
   }
@@ -30,46 +31,41 @@ class SecurityUtils {
   static bool isTokenExpired() {
     _log.trace("BEGIN:isTokenExpired");
 
-    //TODO activate your token expiration check
-    return false;
-    /*
-    final token = AppLocalStorageCached.jwtToken;
-    if (token != null) {
-      try {
-        final jwt = token.split(".");
-        if (jwt.length == 3) {
-          final payload = jwt[1];
+    final token = AppLocalStorageCached.accessToken;
+    if (token == null || token.trim().isEmpty) return true;
 
-          var normalizedPayload = payload;
-          if (payload.length % 4 != 0) {
-            final padLength = 4 - payload.length % 4;
-            normalizedPayload += '=' * padLength;
-          }
-          final base64Decode = base64Url.decode(normalizedPayload);
-          final decoded = String.fromCharCodes(base64Decode);
-          final payloadMap = json.decode(decoded);
+    try {
+      final parts = token.split('.');
+      if (parts.length != 3) return true;
 
-          if (payloadMap == null) throw Exception("Invalid payload(null)");
-          if (payloadMap["exp"] == null) throw Exception("Invalid payload exp(null)");
+      final normalizedPayload = base64Url.normalize(parts[1]);
+      final payload = jsonDecode(
+        utf8.decode(base64Url.decode(normalizedPayload)),
+      );
 
-          final exp = payloadMap["exp"];
-          _log.trace("exp: {}", [exp]);
-          final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-          _log.trace("now: {}", [now]);
+      if (payload is! Map || payload['exp'] == null) return true;
 
-          var result = now >= exp;
-          _log.trace("END:isTokenExpired - {}", [result]);
-          return result;
-        }
-      } catch (e) {
-        _log.error("END:isTokenExpired - Error parsing token", [e]);
-        return true;
-      }
+      final expiry = (payload['exp'] as num).toInt();
+      final expired = DateTime.now().millisecondsSinceEpoch ~/ 1000 >= expiry;
+      _log.trace("END:isTokenExpired - {}", [expired]);
+      return expired;
+    } catch (error, stack) {
+      _log.error("END:isTokenExpired - Error parsing token", [error, stack]);
+      return true;
     }
-    _log.trace("END:isTokenExpired - token null");
-    return true;
+  }
 
- */
+  static Future<void> clearAuthSession() async {
+    final storage = AppLocalStorage();
+
+    await Future.wait([
+      storage.remove(StorageKeys.accessToken.name),
+      storage.remove(StorageKeys.loggedUser.name),
+      storage.remove(StorageKeys.username.name),
+      storage.remove(StorageKeys.roles.name),
+    ]);
+
+    await AppLocalStorageCached.loadCache();
   }
 
   /// Check if the path is allowed

@@ -3,33 +3,43 @@
   "title": "Branch",
   "table": "org_branch",
   "primaryKey": "branch_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/branch",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "org_branch.operation.list"
     },
-    "create": {
+    {
       "path": "/branch",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "org_branch.operation.create"
     },
-    "detail": {
+    {
       "path": "/branch/{branch_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "org_branch.operation.detail"
     },
-    "update": {
+    {
       "path": "/branch/{branch_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "org_branch.operation.update"
     },
-    "delete": {
+    {
       "path": "/branch/{branch_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "org_branch.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,120 +53,53 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
-      {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "branch_id",
-        "label": "Branch Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "branch_code",
-        "label": "Branch Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "name",
-        "label": "Name",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "legal_entity_id",
-        "label": "Legal Entity Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "territory_id",
-        "label": "Territory Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
+  "presentation": {
+    "title": {
+      "fields": [
+        "name",
+        "record_code",
+        "branch_code"
+      ],
+      "fallback": "Branch"
+    },
+    "description": {
+      "fields": [
+        "country_code"
+      ]
+    },
+    "icon": "category",
+    "metadata": [
       {
         "field": "country_code",
         "label": "Country Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
+        "icon": "public"
+      }
+    ],
+    "statistics": [
       {
-        "field": "timezone",
-        "label": "Timezone",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "address",
-        "label": "Address",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "calendar_id",
-        "label": "Calendar Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "manager_user_id",
-        "label": "Manager User Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "is_active",
-        "label": "Is Active",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "created_at",
-        "label": "Created At",
-        "tableEnable": false,
-        "viewEnable": true
-      },
-      {
-        "field": "created_by",
-        "label": "Created By",
-        "tableEnable": false,
-        "viewEnable": true
-      },
-      {
-        "field": "updated_at",
-        "label": "Updated At",
-        "tableEnable": false,
-        "viewEnable": true
-      },
-      {
-        "field": "updated_by",
-        "label": "Updated By",
-        "tableEnable": false,
-        "viewEnable": true
+        "label": "Total Branchs",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "branch.read",
@@ -168,7 +111,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -189,22 +131,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "branch_id",
       "label": "Branch Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "branch.read",
@@ -216,7 +154,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Branch Id",
         "placeholder": "Select Branch Id",
@@ -237,7 +174,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -248,16 +185,12 @@
     {
       "name": "branch_code",
       "label": "Branch Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "branch.read",
@@ -291,22 +224,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "name",
       "label": "Name",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "branch.read",
@@ -340,12 +269,13 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "legal_entity_id",
       "label": "Legal Entity Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -353,6 +283,7 @@
       "reference": {
         "table": "org_legal_entity",
         "column": "legal_entity_id",
+        "responseField": "org_legal_entity",
         "lookup": {
           "endpoint": "/org_legal_entity",
           "strategy": "remote",
@@ -362,11 +293,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "branch.read",
@@ -400,7 +326,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -411,6 +337,7 @@
     {
       "name": "territory_id",
       "label": "Territory Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -418,6 +345,7 @@
       "reference": {
         "table": "org_territory",
         "column": "territory_id",
+        "responseField": "org_territory",
         "lookup": {
           "endpoint": "/org_territory",
           "strategy": "remote",
@@ -427,11 +355,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "branch.read",
@@ -465,7 +388,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -476,6 +399,7 @@
     {
       "name": "country_code",
       "label": "Country Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "reference",
@@ -483,6 +407,7 @@
       "reference": {
         "table": "platform_country",
         "column": "country_code",
+        "responseField": "platform_country",
         "lookup": {
           "endpoint": "/platform_country",
           "strategy": "remote",
@@ -492,11 +417,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "branch.read",
@@ -530,22 +450,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "timezone",
       "label": "Timezone",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "branch.read",
@@ -579,22 +495,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "address",
       "label": "Address",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "branch.read",
@@ -628,12 +540,13 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "calendar_id",
       "label": "Calendar Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -641,6 +554,7 @@
       "reference": {
         "table": "platform_calendar",
         "column": "calendar_id",
+        "responseField": "platform_calendar",
         "lookup": {
           "endpoint": "/platform_calendar",
           "strategy": "remote",
@@ -650,11 +564,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "branch.read",
@@ -688,7 +597,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -699,6 +608,7 @@
     {
       "name": "manager_user_id",
       "label": "Manager User Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -706,6 +616,7 @@
       "reference": {
         "table": "iam_app_user",
         "column": "app_user_id",
+        "responseField": "iam_app_user",
         "lookup": {
           "endpoint": "/iam_app_user",
           "strategy": "remote",
@@ -715,11 +626,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "branch.read",
@@ -753,7 +659,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -764,16 +670,12 @@
     {
       "name": "is_active",
       "label": "Is Active",
+      "section": "basic",
       "type": "boolean",
       "format": "boolean",
       "widget": "switch",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "branch.read",
@@ -806,23 +708,19 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": [],
       "default": true
     },
     {
       "name": "created_at",
       "label": "Created At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "branch.read",
@@ -834,7 +732,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Created At",
         "placeholder": "Enter Created At",
@@ -854,7 +751,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -865,16 +762,12 @@
     {
       "name": "created_by",
       "label": "Created By",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "branch.read",
@@ -887,7 +780,6 @@
         }
       },
       "nullable": true,
-      "readOnly": true,
       "ui": {
         "label": "Created By",
         "placeholder": "Select Created By",
@@ -907,7 +799,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -918,16 +810,12 @@
     {
       "name": "updated_at",
       "label": "Updated At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "branch.read",
@@ -939,7 +827,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Updated At",
         "placeholder": "Enter Updated At",
@@ -959,7 +846,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -970,16 +857,12 @@
     {
       "name": "updated_by",
       "label": "Updated By",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "branch.read",
@@ -992,7 +875,6 @@
         }
       },
       "nullable": true,
-      "readOnly": true,
       "ui": {
         "label": "Updated By",
         "placeholder": "Select Updated By",
@@ -1012,7 +894,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"

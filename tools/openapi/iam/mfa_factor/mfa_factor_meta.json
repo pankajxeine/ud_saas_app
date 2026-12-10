@@ -3,33 +3,43 @@
   "title": "MfaFactor",
   "table": "iam_mfa_factor",
   "primaryKey": "mfa_factor_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/mfa_factor",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "iam_mfa_factor.operation.list"
     },
-    "create": {
+    {
       "path": "/mfa_factor",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "iam_mfa_factor.operation.create"
     },
-    "detail": {
+    {
       "path": "/mfa_factor/{mfa_factor_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "iam_mfa_factor.operation.detail"
     },
-    "update": {
+    {
       "path": "/mfa_factor/{mfa_factor_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "iam_mfa_factor.operation.update"
     },
-    "delete": {
+    {
       "path": "/mfa_factor/{mfa_factor_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "iam_mfa_factor.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,102 +53,40 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "label",
+        "record_code"
+      ],
+      "fallback": "MfaFactor"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "mfa_factor_id",
-        "label": "Mfa Factor Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "app_user_id",
-        "label": "App User Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "kind",
-        "label": "Kind",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "label",
-        "label": "Label",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "secret_ref",
-        "label": "Secret Ref",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "webauthn_credential_id",
-        "label": "Webauthn Credential Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "is_primary",
-        "label": "Is Primary",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "verified_at",
-        "label": "Verified At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "last_used_at",
-        "label": "Last Used At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "revoked_at",
-        "label": "Revoked At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "created_at",
-        "label": "Created At",
-        "tableEnable": false,
-        "viewEnable": true
-      },
-      {
-        "field": "created_by",
-        "label": "Created By",
-        "tableEnable": false,
-        "viewEnable": true
+        "label": "Total MfaFactors",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "mfa.factor.read",
@@ -150,7 +98,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -171,22 +118,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "mfa_factor_id",
       "label": "Mfa Factor Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "mfa.factor.read",
@@ -198,7 +141,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Mfa Factor Id",
         "placeholder": "Select Mfa Factor Id",
@@ -219,7 +161,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -230,6 +172,7 @@
     {
       "name": "app_user_id",
       "label": "App User Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -237,6 +180,7 @@
       "reference": {
         "table": "iam_app_user",
         "column": "app_user_id",
+        "responseField": "iam_app_user",
         "lookup": {
           "endpoint": "/iam_app_user",
           "strategy": "remote",
@@ -246,11 +190,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "mfa.factor.read",
@@ -284,7 +223,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -295,16 +234,12 @@
     {
       "name": "kind",
       "label": "Kind",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "mfa.factor.read",
@@ -338,22 +273,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "label",
       "label": "Label",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "mfa.factor.read",
@@ -387,7 +318,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 60
@@ -398,16 +329,12 @@
     {
       "name": "secret_ref",
       "label": "Secret Ref",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "mfa.factor.read",
@@ -441,22 +368,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "webauthn_credential_id",
       "label": "Webauthn Credential Id",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "mfa.factor.read",
@@ -490,22 +413,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "is_primary",
       "label": "Is Primary",
+      "section": "basic",
       "type": "boolean",
       "format": "boolean",
       "widget": "switch",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "mfa.factor.read",
@@ -538,23 +457,19 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": [],
       "default": false
     },
     {
       "name": "verified_at",
       "label": "Verified At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "mfa.factor.read",
@@ -588,7 +503,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -599,16 +514,12 @@
     {
       "name": "last_used_at",
       "label": "Last Used At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "mfa.factor.read",
@@ -642,7 +553,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -653,16 +564,12 @@
     {
       "name": "revoked_at",
       "label": "Revoked At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "mfa.factor.read",
@@ -696,7 +603,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -707,16 +614,12 @@
     {
       "name": "created_at",
       "label": "Created At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "mfa.factor.read",
@@ -728,7 +631,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Created At",
         "placeholder": "Enter Created At",
@@ -748,7 +650,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -759,16 +661,12 @@
     {
       "name": "created_by",
       "label": "Created By",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "mfa.factor.read",
@@ -781,7 +679,6 @@
         }
       },
       "nullable": true,
-      "readOnly": true,
       "ui": {
         "label": "Created By",
         "placeholder": "Select Created By",
@@ -801,7 +698,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"

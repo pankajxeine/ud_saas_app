@@ -3,33 +3,43 @@
   "title": "DataAccessLog",
   "table": "audit_data_access_log",
   "primaryKey": "data_access_log_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/data_access_log",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "audit_data_access_log.operation.list"
     },
-    "create": {
+    {
       "path": "/data_access_log",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "audit_data_access_log.operation.create"
     },
-    "detail": {
+    {
       "path": "/data_access_log/{data_access_log_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "audit_data_access_log.operation.detail"
     },
-    "update": {
+    {
       "path": "/data_access_log/{data_access_log_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "audit_data_access_log.operation.update"
     },
-    "delete": {
+    {
       "path": "/data_access_log/{data_access_log_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "audit_data_access_log.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,78 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "DataAccessLog"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "data_access_log_id",
-        "label": "Data Access Log Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "app_user_id",
-        "label": "App User Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "tenant_id",
-        "label": "Tenant Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "resource",
-        "label": "Resource",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "record_id",
-        "label": "Record Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "purpose",
-        "label": "Purpose",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "fields",
-        "label": "Fields",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "accessed_at",
-        "label": "Accessed At",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total DataAccessLogs",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "data.access.log.read",
@@ -126,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -147,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "data_access_log_id",
       "label": "Data Access Log Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "data.access.log.read",
@@ -174,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Data Access Log Id",
         "placeholder": "Select Data Access Log Id",
@@ -195,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -206,6 +171,7 @@
     {
       "name": "app_user_id",
       "label": "App User Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -213,6 +179,7 @@
       "reference": {
         "table": "iam_app_user",
         "column": "app_user_id",
+        "responseField": "iam_app_user",
         "lookup": {
           "endpoint": "/iam_app_user",
           "strategy": "remote",
@@ -222,11 +189,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "data.access.log.read",
@@ -260,7 +222,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -271,16 +233,12 @@
     {
       "name": "tenant_id",
       "label": "Tenant Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "data.access.log.read",
@@ -314,7 +272,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -325,16 +283,12 @@
     {
       "name": "resource",
       "label": "Resource",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "data.access.log.read",
@@ -368,7 +322,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 60
@@ -379,16 +333,12 @@
     {
       "name": "record_id",
       "label": "Record Id",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "data.access.log.read",
@@ -422,22 +372,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "purpose",
       "label": "Purpose",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "data.access.log.read",
@@ -471,7 +417,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 30
@@ -482,16 +428,12 @@
     {
       "name": "fields",
       "label": "Fields",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "data.access.log.read",
@@ -525,22 +467,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "accessed_at",
       "label": "Accessed At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "data.access.log.read",
@@ -573,7 +511,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"

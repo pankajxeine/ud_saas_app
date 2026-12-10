@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'app_shell_panel_scope.dart';
+
 enum AppFilterPresentation { overlay, split, auto }
 
 enum AppFilterSheetMode { auto, right, bottom }
@@ -12,6 +14,11 @@ class AppFilterSheet extends StatefulWidget {
   final VoidCallback onClose;
 
   final String title;
+
+  /// Stable identity for the content rendered in the shell split panel.
+  /// Do not use the child widget instance here: callers commonly rebuild the
+  /// child on every frame, which would continuously re-register the panel.
+  final Object? contentIdentity;
 
   final AppFilterPresentation presentation;
   final AppFilterSheetMode mode;
@@ -35,6 +42,7 @@ class AppFilterSheet extends StatefulWidget {
     required this.open,
     required this.onClose,
     this.title = 'Filters',
+    this.contentIdentity,
     this.presentation = AppFilterPresentation.overlay,
     this.mode = AppFilterSheetMode.auto,
     this.width = 340,
@@ -57,6 +65,9 @@ class _AppFilterSheetState extends State<AppFilterSheet>
   late final Animation<double> _fadeAnimation;
   late final Animation<Offset> _rightSlideAnimation;
   late final Animation<Offset> _bottomSlideAnimation;
+  AppShellPanelController? _shellPanelController;
+  bool _shellPanelUpdateScheduled = false;
+  bool _shouldUseShellPanel = false;
 
   @override
   void initState() {
@@ -105,8 +116,67 @@ class _AppFilterSheetState extends State<AppFilterSheet>
 
   @override
   void dispose() {
+    _shellPanelController?.hidePanel(this);
     _controller.dispose();
     super.dispose();
+  }
+
+  void _syncShellPanel({
+    required AppShellPanelController? controller,
+    required bool useShellSplit,
+  }) {
+    final previousController = _shellPanelController;
+    _shellPanelController = controller;
+    _shouldUseShellPanel = controller != null && useShellSplit;
+
+    if (controller == null && previousController == null) return;
+    if (_shellPanelUpdateScheduled) return;
+
+    final nextConfiguration = _shouldUseShellPanel
+        ? _shellPanelConfiguration()
+        : null;
+    final needsUpdate = nextConfiguration != null
+        ? !controller!.hasConfiguration(this, nextConfiguration)
+        : controller?.hasPanel(this) == true ||
+              (previousController != null &&
+                  !identical(previousController, controller) &&
+                  previousController.hasPanel(this));
+    if (!needsUpdate) return;
+
+    _shellPanelUpdateScheduled = true;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _shellPanelUpdateScheduled = false;
+      if (!mounted) return;
+
+      final currentController = _shellPanelController;
+      if (previousController != null &&
+          !identical(previousController, currentController)) {
+        previousController.hidePanel(this);
+      }
+
+      if (currentController == null || !_shouldUseShellPanel) {
+        currentController?.hidePanel(this);
+        return;
+      }
+
+      currentController.showPanel(this, _shellPanelConfiguration());
+    });
+  }
+
+  AppShellPanelConfiguration _shellPanelConfiguration() {
+    return AppShellPanelConfiguration(
+      width: widget.width,
+      animation: _controller,
+      panelBuilder: (_) => Padding(
+        padding: const EdgeInsets.only(left: 12),
+        child: _buildPanel(useCard: true),
+      ),
+      contentIdentity: widget.contentIdentity ?? widget.title,
+      title: widget.title,
+      showHeader: widget.showHeader,
+      padding: widget.padding,
+    );
   }
 
   bool _useSplit(double screenWidth) {
@@ -340,9 +410,22 @@ class _AppFilterSheetState extends State<AppFilterSheet>
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final screenWidth = constraints.maxWidth;
+        final shellPanelController = AppShellPanelScope.maybeOf(context);
+        final shellPanelWidth = shellPanelController?.hasPanel(this) == true
+            ? widget.width + 12
+            : 0;
+        final screenWidth = constraints.maxWidth + shellPanelWidth;
+        final useSplit = _useSplit(screenWidth);
 
-        if (_useSplit(screenWidth)) {
+        _syncShellPanel(
+          controller: shellPanelController,
+          useShellSplit: useSplit && shellPanelController != null,
+        );
+
+        if (useSplit) {
+          if (shellPanelController != null) {
+            return widget.mainContent;
+          }
           return _buildSplitLayout();
         }
 

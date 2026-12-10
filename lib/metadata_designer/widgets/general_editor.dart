@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ud_sass_app/core/forms/forms.dart';
 import 'package:ud_sass_app/core/forms/helper/entity_meta_helper.dart';
 import 'package:ud_sass_app/core/forms/models/entity_meta.dart';
+import 'package:ud_sass_app/core/widgets/components/page_state_view.dart';
 
 import '../bloc/metadata_bloc.dart';
 import '../bloc/metadata_event.dart';
@@ -46,7 +47,13 @@ class GeneralEditor extends StatelessWidget {
     final schema = context.select(
       (MetadataBloc bloc) => bloc.state.metadata?.schemaJson,
     );
-    if (schema == null) return const Center(child: Text('No schema loaded.'));
+    if (schema == null) {
+      return const PageStateView(
+        type: PageStateType.empty,
+        title: 'No schema loaded',
+        message: 'Load a schema before editing its properties.',
+      );
+    }
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),

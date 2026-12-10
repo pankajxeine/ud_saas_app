@@ -3,33 +3,43 @@
   "title": "PlanPrice",
   "table": "commerce_plan_price",
   "primaryKey": "plan_price_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/plan_price",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "commerce_plan_price.operation.list"
     },
-    "create": {
+    {
       "path": "/plan_price",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "commerce_plan_price.operation.create"
     },
-    "detail": {
+    {
       "path": "/plan_price/{plan_price_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "commerce_plan_price.operation.detail"
     },
-    "update": {
+    {
       "path": "/plan_price/{plan_price_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "commerce_plan_price.operation.update"
     },
-    "delete": {
+    {
       "path": "/plan_price/{plan_price_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "commerce_plan_price.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,96 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "PlanPrice"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "plan_price_id",
-        "label": "Plan Price Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "plan_version_id",
-        "label": "Plan Version Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "price_book_id",
-        "label": "Price Book Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "billing_period",
-        "label": "Billing Period",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "pricing_model",
-        "label": "Pricing Model",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "unit_amount",
-        "label": "Unit Amount",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "tiers",
-        "label": "Tiers",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "setup_fee",
-        "label": "Setup Fee",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "is_active",
-        "label": "Is Active",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "created_at",
-        "label": "Created At",
-        "tableEnable": false,
-        "viewEnable": true
-      },
-      {
-        "field": "created_by",
-        "label": "Created By",
-        "tableEnable": false,
-        "viewEnable": true
+        "label": "Total PlanPrices",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "plan.price.read",
@@ -144,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -165,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "plan_price_id",
       "label": "Plan Price Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "plan.price.read",
@@ -192,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Plan Price Id",
         "placeholder": "Select Plan Price Id",
@@ -213,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -224,6 +171,7 @@
     {
       "name": "plan_version_id",
       "label": "Plan Version Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -231,6 +179,7 @@
       "reference": {
         "table": "commerce_plan_version",
         "column": "plan_version_id",
+        "responseField": "commerce_plan_version",
         "lookup": {
           "endpoint": "/commerce_plan_version",
           "strategy": "remote",
@@ -240,11 +189,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "plan.price.read",
@@ -278,7 +222,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -289,6 +233,7 @@
     {
       "name": "price_book_id",
       "label": "Price Book Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -296,6 +241,7 @@
       "reference": {
         "table": "commerce_price_book",
         "column": "price_book_id",
+        "responseField": "commerce_price_book",
         "lookup": {
           "endpoint": "/commerce_price_book",
           "strategy": "remote",
@@ -305,11 +251,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "plan.price.read",
@@ -343,7 +284,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -354,16 +295,12 @@
     {
       "name": "billing_period",
       "label": "Billing Period",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "plan.price.read",
@@ -397,7 +334,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 10
@@ -408,16 +345,12 @@
     {
       "name": "pricing_model",
       "label": "Pricing Model",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "plan.price.read",
@@ -451,7 +384,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 10
@@ -462,16 +395,12 @@
     {
       "name": "unit_amount",
       "label": "Unit Amount",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "plan.price.read",
@@ -505,22 +434,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "tiers",
       "label": "Tiers",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "plan.price.read",
@@ -554,22 +479,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "setup_fee",
       "label": "Setup Fee",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "plan.price.read",
@@ -602,23 +523,19 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": [],
       "default": 0
     },
     {
       "name": "is_active",
       "label": "Is Active",
+      "section": "basic",
       "type": "boolean",
       "format": "boolean",
       "widget": "switch",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "plan.price.read",
@@ -651,23 +568,19 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": [],
       "default": true
     },
     {
       "name": "created_at",
       "label": "Created At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "plan.price.read",
@@ -679,7 +592,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Created At",
         "placeholder": "Enter Created At",
@@ -699,7 +611,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -710,16 +622,12 @@
     {
       "name": "created_by",
       "label": "Created By",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "plan.price.read",
@@ -732,7 +640,6 @@
         }
       },
       "nullable": true,
-      "readOnly": true,
       "ui": {
         "label": "Created By",
         "placeholder": "Select Created By",
@@ -752,7 +659,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"

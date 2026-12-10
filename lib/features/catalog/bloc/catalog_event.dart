@@ -1,6 +1,10 @@
 abstract class CatalogEvent {}
 
-class LoadApplications extends CatalogEvent {}
+class LoadApplications extends CatalogEvent {
+  LoadApplications({this.force = false});
+
+  final bool force;
+}
 
 class SelectApplication extends CatalogEvent {
   final String? id;
@@ -27,7 +31,11 @@ class DeleteApplication extends CatalogEvent {
   DeleteApplication(this.id);
 }
 
-class LoadCategories extends CatalogEvent {}
+class LoadCategories extends CatalogEvent {
+  LoadCategories({this.force = false});
+
+  final bool force;
+}
 
 class SaveCategory extends CatalogEvent {
   final Map<String, dynamic> data;
@@ -46,7 +54,11 @@ class SelectCategory extends CatalogEvent {
   SelectCategory(this.id);
 }
 
-class LoadModules extends CatalogEvent {}
+class LoadModules extends CatalogEvent {
+  LoadModules({this.force = false});
+
+  final bool force;
+}
 
 class SelectModule extends CatalogEvent {
   final String? id;

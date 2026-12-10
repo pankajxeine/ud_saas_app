@@ -3,33 +3,43 @@
   "title": "IdempotencyKey",
   "table": "integration_idempotency_key",
   "primaryKey": "idempotency_key_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/idempotency_key",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "integration_idempotency_key.operation.list"
     },
-    "create": {
+    {
       "path": "/idempotency_key",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "integration_idempotency_key.operation.create"
     },
-    "detail": {
+    {
       "path": "/idempotency_key/{idempotency_key_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "integration_idempotency_key.operation.detail"
     },
-    "update": {
+    {
       "path": "/idempotency_key/{idempotency_key_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "integration_idempotency_key.operation.update"
     },
-    "delete": {
+    {
       "path": "/idempotency_key/{idempotency_key_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "integration_idempotency_key.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,78 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "IdempotencyKey"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "idempotency_key_id",
-        "label": "Idempotency Key Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "scope",
-        "label": "Scope",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "key",
-        "label": "Key",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "request_hash",
-        "label": "Request Hash",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "response_code",
-        "label": "Response Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "response_body",
-        "label": "Response Body",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "created_at",
-        "label": "Created At",
-        "tableEnable": false,
-        "viewEnable": true
-      },
-      {
-        "field": "expires_at",
-        "label": "Expires At",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total IdempotencyKeies",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "idempotency.key.read",
@@ -126,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -147,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "idempotency_key_id",
       "label": "Idempotency Key Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "idempotency.key.read",
@@ -174,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Idempotency Key Id",
         "placeholder": "Select Idempotency Key Id",
@@ -195,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -206,16 +171,12 @@
     {
       "name": "scope",
       "label": "Scope",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "idempotency.key.read",
@@ -249,7 +210,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 60
@@ -260,16 +221,12 @@
     {
       "name": "key",
       "label": "Key",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "idempotency.key.read",
@@ -303,7 +260,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 120
@@ -314,16 +271,12 @@
     {
       "name": "request_hash",
       "label": "Request Hash",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "idempotency.key.read",
@@ -357,22 +310,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "response_code",
       "label": "Response Code",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "idempotency.key.read",
@@ -406,7 +355,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"
@@ -417,16 +366,12 @@
     {
       "name": "response_body",
       "label": "Response Body",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "idempotency.key.read",
@@ -460,22 +405,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "created_at",
       "label": "Created At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "idempotency.key.read",
@@ -487,7 +428,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Created At",
         "placeholder": "Enter Created At",
@@ -507,7 +447,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -518,16 +458,12 @@
     {
       "name": "expires_at",
       "label": "Expires At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "idempotency.key.read",
@@ -560,7 +496,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"

@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:ud_sass_app/core/widgets/components/loading.dart';
-import 'package:ud_sass_app/core/widgets/components/retry_page_state.dart';
+import 'package:ud_sass_app/core/widgets/components/page_state_view.dart';
 import 'package:ud_sass_app/core/widgets/components/search_empty_state.dart';
 import 'package:ud_sass_app/core/widgets/list/list.dart';
 import 'package:ud_sass_app/features/catalog/models/catalog_category.dart';
@@ -71,7 +71,7 @@ class _CategoryPageState extends State<CategoryPage> {
     }
 
     if (state.error != null && state.modules.isEmpty) {
-      return RetryPageState(
+      return PageStateView(
         icon: Icons.error_outline,
         title: 'Unable to load application category',
         message: state.error!,

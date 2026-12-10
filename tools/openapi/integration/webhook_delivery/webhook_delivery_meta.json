@@ -3,33 +3,43 @@
   "title": "WebhookDelivery",
   "table": "integration_webhook_delivery",
   "primaryKey": "webhook_delivery_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/webhook_delivery",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "integration_webhook_delivery.operation.list"
     },
-    "create": {
+    {
       "path": "/webhook_delivery",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "integration_webhook_delivery.operation.create"
     },
-    "detail": {
+    {
       "path": "/webhook_delivery/{webhook_delivery_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "integration_webhook_delivery.operation.detail"
     },
-    "update": {
+    {
       "path": "/webhook_delivery/{webhook_delivery_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "integration_webhook_delivery.operation.update"
     },
-    "delete": {
+    {
       "path": "/webhook_delivery/{webhook_delivery_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "integration_webhook_delivery.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,90 +53,61 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
-      {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "webhook_delivery_id",
-        "label": "Webhook Delivery Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "webhook_subscription_id",
-        "label": "Webhook Subscription Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "event_id",
-        "label": "Event Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "WebhookDelivery"
+    },
+    "description": {
+      "fields": [
+        "status"
+      ]
+    },
+    "icon": "category",
+    "status": {
+      "field": "status",
+      "mapping": {
+        "active": "active",
+        "inactive": "inactive",
+        "draft": "draft",
+        "pending": "pending",
+        "archived": "archived"
+      }
+    },
+    "metadata": [
       {
         "field": "status",
         "label": "Status",
-        "tableEnable": true,
-        "viewEnable": true
-      },
+        "icon": "check"
+      }
+    ],
+    "statistics": [
       {
-        "field": "attempts",
-        "label": "Attempts",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "next_attempt_at",
-        "label": "Next Attempt At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "response_code",
-        "label": "Response Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "response_ms",
-        "label": "Response Ms",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "delivered_at",
-        "label": "Delivered At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "last_error",
-        "label": "Last Error",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total WebhookDeliveries",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "webhook.delivery.read",
@@ -138,7 +119,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -159,22 +139,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "webhook_delivery_id",
       "label": "Webhook Delivery Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "webhook.delivery.read",
@@ -186,7 +162,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Webhook Delivery Id",
         "placeholder": "Select Webhook Delivery Id",
@@ -207,7 +182,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -218,6 +193,7 @@
     {
       "name": "webhook_subscription_id",
       "label": "Webhook Subscription Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -225,6 +201,7 @@
       "reference": {
         "table": "integration_webhook_subscription",
         "column": "webhook_subscription_id",
+        "responseField": "integration_webhook_subscription",
         "lookup": {
           "endpoint": "/integration_webhook_subscription",
           "strategy": "remote",
@@ -234,11 +211,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "webhook.delivery.read",
@@ -272,7 +244,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -283,6 +255,7 @@
     {
       "name": "event_id",
       "label": "Event Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -290,6 +263,7 @@
       "reference": {
         "table": "integration_outbox_event",
         "column": "event_id",
+        "responseField": "integration_outbox_event",
         "lookup": {
           "endpoint": "/integration_outbox_event",
           "strategy": "remote",
@@ -299,11 +273,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "webhook.delivery.read",
@@ -337,7 +306,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -348,16 +317,12 @@
     {
       "name": "status",
       "label": "Status",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "webhook.delivery.read",
@@ -390,7 +355,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 10
@@ -402,16 +367,12 @@
     {
       "name": "attempts",
       "label": "Attempts",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "webhook.delivery.read",
@@ -444,7 +405,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"
@@ -456,16 +417,12 @@
     {
       "name": "next_attempt_at",
       "label": "Next Attempt At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "webhook.delivery.read",
@@ -498,7 +455,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -509,16 +466,12 @@
     {
       "name": "response_code",
       "label": "Response Code",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "webhook.delivery.read",
@@ -552,7 +505,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"
@@ -563,16 +516,12 @@
     {
       "name": "response_ms",
       "label": "Response Ms",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "webhook.delivery.read",
@@ -606,7 +555,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"
@@ -617,16 +566,12 @@
     {
       "name": "delivered_at",
       "label": "Delivered At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "webhook.delivery.read",
@@ -660,7 +605,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -671,16 +616,12 @@
     {
       "name": "last_error",
       "label": "Last Error",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "webhook.delivery.read",
@@ -714,7 +655,7 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     }
   ]

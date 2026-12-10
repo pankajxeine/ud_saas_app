@@ -16,6 +16,14 @@ class ModuleCard extends StatefulWidget {
 class _ModuleCardState extends State<ModuleCard> {
   bool _isHovered = false;
 
+  void _updateHover(bool value) {
+    if (_isHovered == value) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _isHovered == value) return;
+      setState(() => _isHovered = value);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -38,8 +46,8 @@ class _ModuleCardState extends State<ModuleCard> {
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
+      onEnter: (_) => _updateHover(true),
+      onExit: (_) => _updateHover(false),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         curve: Curves.easeOut,

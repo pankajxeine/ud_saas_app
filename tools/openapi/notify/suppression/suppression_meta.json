@@ -3,33 +3,43 @@
   "title": "Suppression",
   "table": "notify_suppression",
   "primaryKey": "suppression_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/suppression",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "notify_suppression.operation.list"
     },
-    "create": {
+    {
       "path": "/suppression",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "notify_suppression.operation.create"
     },
-    "detail": {
+    {
       "path": "/suppression/{suppression_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "notify_suppression.operation.detail"
     },
-    "update": {
+    {
       "path": "/suppression/{suppression_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "notify_suppression.operation.update"
     },
-    "delete": {
+    {
       "path": "/suppression/{suppression_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "notify_suppression.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,60 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "Suppression"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "suppression_id",
-        "label": "Suppression Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "channel",
-        "label": "Channel",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "address",
-        "label": "Address",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "reason",
-        "label": "Reason",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "created_at",
-        "label": "Created At",
-        "tableEnable": false,
-        "viewEnable": true
+        "label": "Total Suppressions",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "suppression.read",
@@ -108,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -129,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "suppression_id",
       "label": "Suppression Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "suppression.read",
@@ -156,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Suppression Id",
         "placeholder": "Select Suppression Id",
@@ -177,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -188,16 +171,12 @@
     {
       "name": "channel",
       "label": "Channel",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "suppression.read",
@@ -231,7 +210,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 8
@@ -242,16 +221,12 @@
     {
       "name": "address",
       "label": "Address",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "suppression.read",
@@ -285,22 +260,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "reason",
       "label": "Reason",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "suppression.read",
@@ -334,7 +305,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 12
@@ -345,16 +316,12 @@
     {
       "name": "created_at",
       "label": "Created At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "suppression.read",
@@ -366,7 +333,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Created At",
         "placeholder": "Enter Created At",
@@ -386,7 +352,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"

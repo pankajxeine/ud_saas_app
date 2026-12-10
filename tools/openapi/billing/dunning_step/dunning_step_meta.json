@@ -3,33 +3,43 @@
   "title": "DunningStep",
   "table": "billing_dunning_step",
   "primaryKey": "dunning_step_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/dunning_step",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "billing_dunning_step.operation.list"
     },
-    "create": {
+    {
       "path": "/dunning_step",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "billing_dunning_step.operation.create"
     },
-    "detail": {
+    {
       "path": "/dunning_step/{dunning_step_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "billing_dunning_step.operation.detail"
     },
-    "update": {
+    {
       "path": "/dunning_step/{dunning_step_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "billing_dunning_step.operation.update"
     },
-    "delete": {
+    {
       "path": "/dunning_step/{dunning_step_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "billing_dunning_step.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,72 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "DunningStep"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "dunning_step_id",
-        "label": "Dunning Step Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "dunning_policy_id",
-        "label": "Dunning Policy Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "step_no",
-        "label": "Step No",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "days_after_due",
-        "label": "Days After Due",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "action",
-        "label": "Action",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "template_code",
-        "label": "Template Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "grace_days",
-        "label": "Grace Days",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total DunningSteps",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "dunning.step.read",
@@ -120,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -141,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "dunning_step_id",
       "label": "Dunning Step Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "dunning.step.read",
@@ -168,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Dunning Step Id",
         "placeholder": "Select Dunning Step Id",
@@ -189,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -200,6 +171,7 @@
     {
       "name": "dunning_policy_id",
       "label": "Dunning Policy Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -207,6 +179,7 @@
       "reference": {
         "table": "billing_dunning_policy",
         "column": "dunning_policy_id",
+        "responseField": "billing_dunning_policy",
         "lookup": {
           "endpoint": "/billing_dunning_policy",
           "strategy": "remote",
@@ -216,11 +189,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "dunning.step.read",
@@ -254,7 +222,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -265,16 +233,12 @@
     {
       "name": "step_no",
       "label": "Step No",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "dunning.step.read",
@@ -308,7 +272,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"
@@ -319,16 +283,12 @@
     {
       "name": "days_after_due",
       "label": "Days After Due",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "dunning.step.read",
@@ -362,7 +322,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"
@@ -373,16 +333,12 @@
     {
       "name": "action",
       "label": "Action",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "dunning.step.read",
@@ -416,7 +372,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 14
@@ -427,16 +383,12 @@
     {
       "name": "template_code",
       "label": "Template Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "dunning.step.read",
@@ -470,22 +422,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "grace_days",
       "label": "Grace Days",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "dunning.step.read",
@@ -519,7 +467,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"

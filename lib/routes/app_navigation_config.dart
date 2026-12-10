@@ -5,6 +5,8 @@ import 'package:ud_sass_app/features/catalog/pages/application/application.dart'
 // Core navigation
 import '../core/navigation/app_route_definition.dart';
 import '../core/navigation/app_route_registry.dart';
+import '../metadata_engine/dynamic_module_page.dart';
+import '../di/injection.dart';
 
 // Global BLoCs
 import '../features/catalog/bloc/catalog_bloc.dart';
@@ -155,6 +157,28 @@ class AppNavigationConfig {
     // -------------------------------------------------------------------------
     ...CatalogRoutes.staticRoutes,
 
+    AppRouteDefinition(
+      name: 'entity',
+      path: '/entity/:module_meta_id',
+      builder: (context, state) {
+        final moduleMetaId = state.pathParameters['module_meta_id'];
+        if (moduleMetaId == null || moduleMetaId.isEmpty) {
+          throw StateError(
+            'Module metadata ID is missing from the entity route.',
+          );
+        }
+        return DynamicModulesPage(
+          key: ValueKey('entity-$moduleMetaId'),
+          moduleMetaId: moduleMetaId,
+        );
+      },
+      label: 'Entity',
+      showInSidebar: true,
+      showInRail: false,
+      showInBottomBar: false,
+      showInBreadcrumb: false,
+    ),
+
     ...MetadataRoutes.staticRoutes,
   ];
 
@@ -241,6 +265,21 @@ class AppNavigationConfig {
           key: ValueKey('metadata-version-$moduleId-$versionId'),
           moduleId: moduleId,
           versionId: versionId,
+        );
+      },
+
+      'entity': (context, state, config) {
+        final moduleMetaId =
+            state.pathParameters['module_meta_id'] ??
+            config['module_meta_id']?.toString();
+        if (moduleMetaId == null || moduleMetaId.isEmpty) {
+          throw StateError(
+            'Module metadata ID is missing from the entity route.',
+          );
+        }
+        return DynamicModulesPage(
+          key: ValueKey('entity-$moduleMetaId'),
+          moduleMetaId: moduleMetaId,
         );
       },
     }, replace: replace);

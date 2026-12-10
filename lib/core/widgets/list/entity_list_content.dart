@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'entity_card.dart';
 import 'stat_card.dart';
+import '../components/page_state_view.dart';
 
 class EntityListContent<T> extends StatelessWidget {
   const EntityListContent({
@@ -51,7 +52,7 @@ class EntityListContent<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (loading) {
-      return const Center(child: CircularProgressIndicator());
+      return const PageStateView(type: PageStateType.loading);
     }
 
     if (error != null) {

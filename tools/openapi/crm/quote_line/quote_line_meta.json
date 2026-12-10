@@ -3,33 +3,43 @@
   "title": "QuoteLine",
   "table": "crm_quote_line",
   "primaryKey": "quote_line_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/quote_line",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "crm_quote_line.operation.list"
     },
-    "create": {
+    {
       "path": "/quote_line",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "crm_quote_line.operation.create"
     },
-    "detail": {
+    {
       "path": "/quote_line/{quote_line_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "crm_quote_line.operation.detail"
     },
-    "update": {
+    {
       "path": "/quote_line/{quote_line_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "crm_quote_line.operation.update"
     },
-    "delete": {
+    {
       "path": "/quote_line/{quote_line_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "crm_quote_line.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,90 +53,44 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "QuoteLine"
+    },
+    "description": {
+      "fields": [
+        "description"
+      ]
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "quote_line_id",
-        "label": "Quote Line Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "quote_id",
-        "label": "Quote Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "line_no",
-        "label": "Line No",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "plan_price_id",
-        "label": "Plan Price Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "addon_price_id",
-        "label": "Addon Price Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "description",
-        "label": "Description",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "quantity",
-        "label": "Quantity",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "list_amount",
-        "label": "List Amount",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "discount_percent",
-        "label": "Discount Percent",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "net_amount",
-        "label": "Net Amount",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total QuoteLines",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "quote.line.read",
@@ -138,7 +102,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -159,22 +122,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "quote_line_id",
       "label": "Quote Line Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "quote.line.read",
@@ -186,7 +145,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Quote Line Id",
         "placeholder": "Select Quote Line Id",
@@ -207,7 +165,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -218,6 +176,7 @@
     {
       "name": "quote_id",
       "label": "Quote Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -225,6 +184,7 @@
       "reference": {
         "table": "crm_quote",
         "column": "quote_id",
+        "responseField": "crm_quote",
         "lookup": {
           "endpoint": "/crm_quote",
           "strategy": "remote",
@@ -234,11 +194,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "quote.line.read",
@@ -272,7 +227,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -283,16 +238,12 @@
     {
       "name": "line_no",
       "label": "Line No",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "quote.line.read",
@@ -326,7 +277,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"
@@ -337,6 +288,7 @@
     {
       "name": "plan_price_id",
       "label": "Plan Price Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -344,6 +296,7 @@
       "reference": {
         "table": "commerce_plan_price",
         "column": "plan_price_id",
+        "responseField": "commerce_plan_price",
         "lookup": {
           "endpoint": "/commerce_plan_price",
           "strategy": "remote",
@@ -353,11 +306,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "quote.line.read",
@@ -391,7 +339,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -402,6 +350,7 @@
     {
       "name": "addon_price_id",
       "label": "Addon Price Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -409,6 +358,7 @@
       "reference": {
         "table": "commerce_addon_price",
         "column": "addon_price_id",
+        "responseField": "commerce_addon_price",
         "lookup": {
           "endpoint": "/commerce_addon_price",
           "strategy": "remote",
@@ -418,11 +368,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "quote.line.read",
@@ -456,7 +401,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -467,16 +412,12 @@
     {
       "name": "description",
       "label": "Description",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "quote.line.read",
@@ -510,22 +451,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "quantity",
       "label": "Quantity",
+      "section": "basic",
       "type": "number",
       "format": "double",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "quote.line.read",
@@ -558,7 +495,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "double"
@@ -570,16 +507,12 @@
     {
       "name": "list_amount",
       "label": "List Amount",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "quote.line.read",
@@ -613,22 +546,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "discount_percent",
       "label": "Discount Percent",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "quote.line.read",
@@ -661,23 +590,19 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": [],
       "default": 0
     },
     {
       "name": "net_amount",
       "label": "Net Amount",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "quote.line.read",
@@ -711,7 +636,7 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     }
   ]

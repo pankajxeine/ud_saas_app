@@ -7,6 +7,7 @@ import '../bloc/metadata_bloc.dart';
 import '../bloc/metadata_event.dart';
 import '../bloc/metadata_state.dart';
 import '../models/metadata_field.dart';
+import 'package:ud_sass_app/core/widgets/components/page_state_view.dart';
 
 class FieldValidationEditor extends StatelessWidget {
   const FieldValidationEditor({super.key});
@@ -56,7 +57,11 @@ class FieldValidationEditor extends StatelessWidget {
       builder: (context, state) {
         final fields = state.metadata?.schemaJson.fields ?? const [];
         if (fields.isEmpty) {
-          return const Center(child: Text('No fields available.'));
+          return const PageStateView(
+            type: PageStateType.empty,
+            title: 'No fields available',
+            message: 'Add fields before configuring validations.',
+          );
         }
 
         final selectedName = state.selectedField != null &&

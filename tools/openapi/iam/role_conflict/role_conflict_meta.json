@@ -3,33 +3,43 @@
   "title": "RoleConflict",
   "table": "iam_role_conflict",
   "primaryKey": "role_conflict_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/role_conflict",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "iam_role_conflict.operation.list"
     },
-    "create": {
+    {
       "path": "/role_conflict",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "iam_role_conflict.operation.create"
     },
-    "detail": {
+    {
       "path": "/role_conflict/{role_conflict_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "iam_role_conflict.operation.detail"
     },
-    "update": {
+    {
       "path": "/role_conflict/{role_conflict_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "iam_role_conflict.operation.update"
     },
-    "delete": {
+    {
       "path": "/role_conflict/{role_conflict_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "iam_role_conflict.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,72 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "RoleConflict"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "role_conflict_id",
-        "label": "Role Conflict Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "role_code_a",
-        "label": "Role Code A",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "role_code_b",
-        "label": "Role Code B",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "severity",
-        "label": "Severity",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "rationale",
-        "label": "Rationale",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "created_at",
-        "label": "Created At",
-        "tableEnable": false,
-        "viewEnable": true
-      },
-      {
-        "field": "created_by",
-        "label": "Created By",
-        "tableEnable": false,
-        "viewEnable": true
+        "label": "Total RoleConflicts",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "role.conflict.read",
@@ -120,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -141,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "role_conflict_id",
       "label": "Role Conflict Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "role.conflict.read",
@@ -168,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Role Conflict Id",
         "placeholder": "Select Role Conflict Id",
@@ -189,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -200,6 +171,7 @@
     {
       "name": "role_code_a",
       "label": "Role Code A",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "reference",
@@ -207,6 +179,7 @@
       "reference": {
         "table": "iam_role",
         "column": "role_code",
+        "responseField": "iam_role",
         "lookup": {
           "endpoint": "/iam_role",
           "strategy": "remote",
@@ -216,11 +189,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "role.conflict.read",
@@ -254,12 +222,13 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "role_code_b",
       "label": "Role Code B",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "reference",
@@ -267,6 +236,7 @@
       "reference": {
         "table": "iam_role",
         "column": "role_code",
+        "responseField": "iam_role",
         "lookup": {
           "endpoint": "/iam_role",
           "strategy": "remote",
@@ -276,11 +246,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "role.conflict.read",
@@ -314,22 +279,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "severity",
       "label": "Severity",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "role.conflict.read",
@@ -362,7 +323,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 10
@@ -374,16 +335,12 @@
     {
       "name": "rationale",
       "label": "Rationale",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "role.conflict.read",
@@ -417,22 +374,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "created_at",
       "label": "Created At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "role.conflict.read",
@@ -444,7 +397,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Created At",
         "placeholder": "Enter Created At",
@@ -464,7 +416,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -475,16 +427,12 @@
     {
       "name": "created_by",
       "label": "Created By",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "role.conflict.read",
@@ -497,7 +445,6 @@
         }
       },
       "nullable": true,
-      "readOnly": true,
       "ui": {
         "label": "Created By",
         "placeholder": "Select Created By",
@@ -517,7 +464,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"

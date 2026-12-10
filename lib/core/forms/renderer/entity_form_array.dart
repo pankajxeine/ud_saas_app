@@ -27,30 +27,39 @@ class EntityFormArray extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (field.label.isNotEmpty) ...[
-          Text(
-            field.label,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 12),
-        ],
+    return StreamBuilder<dynamic>(
+      stream: array.valueChanges,
+      initialData: array.value,
+      builder: (context, snapshot) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (field.label.isNotEmpty) ...[
+              Text(
+                field.label,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
 
-        ...List.generate(array.controls.length, (index) {
-          return _buildArrayItem(context, index, array.controls[index]);
-        }),
+            ...List.generate(array.controls.length, (index) {
+              return _buildArrayItem(context, index, array.controls[index]);
+            }),
 
-        if (mode != EntityMode.view)
-          Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: OutlinedButton(
-              onPressed: () => _addItem(context),
-              child: Text('Add ${field.label}'),
-            ),
-          ),
-      ],
+            if (mode != EntityMode.view)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: OutlinedButton(
+                  onPressed: () => _addItem(context),
+                  child: Text('Add ${field.label}'),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 

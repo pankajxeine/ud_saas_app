@@ -3,33 +3,43 @@
   "title": "JobStepTemplate",
   "table": "provisioning_job_step_template",
   "primaryKey": "job_step_template_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/job_step_template",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "provisioning_job_step_template.operation.list"
     },
-    "create": {
+    {
       "path": "/job_step_template",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "provisioning_job_step_template.operation.create"
     },
-    "detail": {
+    {
       "path": "/job_step_template/{job_step_template_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "provisioning_job_step_template.operation.detail"
     },
-    "update": {
+    {
       "path": "/job_step_template/{job_step_template_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "provisioning_job_step_template.operation.update"
     },
-    "delete": {
+    {
       "path": "/job_step_template/{job_step_template_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "provisioning_job_step_template.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,66 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "JobStepTemplate"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "job_step_template_id",
-        "label": "Job Step Template Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "job_type",
-        "label": "Job Type",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "step_no",
-        "label": "Step No",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "step_code",
-        "label": "Step Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "compensation_step_code",
-        "label": "Compensation Step Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "timeout_seconds",
-        "label": "Timeout Seconds",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total JobStepTemplates",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "job.step.template.read",
@@ -114,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -135,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "job_step_template_id",
       "label": "Job Step Template Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "job.step.template.read",
@@ -162,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Job Step Template Id",
         "placeholder": "Select Job Step Template Id",
@@ -183,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -194,16 +171,12 @@
     {
       "name": "job_type",
       "label": "Job Type",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "job.step.template.read",
@@ -237,7 +210,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 12
@@ -248,16 +221,12 @@
     {
       "name": "step_no",
       "label": "Step No",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "job.step.template.read",
@@ -291,7 +260,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"
@@ -302,16 +271,12 @@
     {
       "name": "step_code",
       "label": "Step Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "job.step.template.read",
@@ -345,22 +310,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "compensation_step_code",
       "label": "Compensation Step Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "job.step.template.read",
@@ -394,22 +355,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "timeout_seconds",
       "label": "Timeout Seconds",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "job.step.template.read",
@@ -442,7 +399,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "minimum",
           "value": 1

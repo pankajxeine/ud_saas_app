@@ -3,33 +3,43 @@
   "title": "ChecklistItem",
   "table": "onboarding_checklist_item",
   "primaryKey": "checklist_item_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/checklist_item",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "onboarding_checklist_item.operation.list"
     },
-    "create": {
+    {
       "path": "/checklist_item",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "onboarding_checklist_item.operation.create"
     },
-    "detail": {
+    {
       "path": "/checklist_item/{checklist_item_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "onboarding_checklist_item.operation.detail"
     },
-    "update": {
+    {
       "path": "/checklist_item/{checklist_item_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "onboarding_checklist_item.operation.update"
     },
-    "delete": {
+    {
       "path": "/checklist_item/{checklist_item_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "onboarding_checklist_item.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,84 +53,62 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
-      {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "checklist_item_id",
-        "label": "Checklist Item Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "request_id",
-        "label": "Request Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "item_code",
-        "label": "Item Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "title",
-        "label": "Title",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "is_mandatory",
-        "label": "Is Mandatory",
-        "tableEnable": true,
-        "viewEnable": true
-      },
+  "presentation": {
+    "title": {
+      "fields": [
+        "title",
+        "record_code"
+      ],
+      "fallback": "ChecklistItem"
+    },
+    "description": {
+      "fields": [
+        "status"
+      ]
+    },
+    "icon": "category",
+    "status": {
+      "field": "status",
+      "mapping": {
+        "active": "active",
+        "inactive": "inactive",
+        "draft": "draft",
+        "pending": "pending",
+        "archived": "archived"
+      }
+    },
+    "metadata": [
       {
         "field": "status",
         "label": "Status",
-        "tableEnable": true,
-        "viewEnable": true
-      },
+        "icon": "check"
+      }
+    ],
+    "statistics": [
       {
-        "field": "completed_by_user_id",
-        "label": "Completed By User Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "completed_at",
-        "label": "Completed At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "note",
-        "label": "Note",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total ChecklistItems",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "checklist.item.read",
@@ -132,7 +120,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -153,22 +140,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "checklist_item_id",
       "label": "Checklist Item Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "checklist.item.read",
@@ -180,7 +163,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Checklist Item Id",
         "placeholder": "Select Checklist Item Id",
@@ -201,7 +183,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -212,6 +194,7 @@
     {
       "name": "request_id",
       "label": "Request Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -219,6 +202,7 @@
       "reference": {
         "table": "onboarding_onboarding_request",
         "column": "request_id",
+        "responseField": "onboarding_onboarding_request",
         "lookup": {
           "endpoint": "/onboarding_onboarding_request",
           "strategy": "remote",
@@ -228,11 +212,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "checklist.item.read",
@@ -266,7 +245,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -277,16 +256,12 @@
     {
       "name": "item_code",
       "label": "Item Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "checklist.item.read",
@@ -320,22 +295,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "title",
       "label": "Title",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "checklist.item.read",
@@ -369,22 +340,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "is_mandatory",
       "label": "Is Mandatory",
+      "section": "basic",
       "type": "boolean",
       "format": "boolean",
       "widget": "switch",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "checklist.item.read",
@@ -417,23 +384,19 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": [],
       "default": true
     },
     {
       "name": "status",
       "label": "Status",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "checklist.item.read",
@@ -466,7 +429,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 8
@@ -478,6 +441,7 @@
     {
       "name": "completed_by_user_id",
       "label": "Completed By User Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -485,6 +449,7 @@
       "reference": {
         "table": "iam_app_user",
         "column": "app_user_id",
+        "responseField": "iam_app_user",
         "lookup": {
           "endpoint": "/iam_app_user",
           "strategy": "remote",
@@ -494,11 +459,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "checklist.item.read",
@@ -532,7 +492,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -543,16 +503,12 @@
     {
       "name": "completed_at",
       "label": "Completed At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "checklist.item.read",
@@ -586,7 +542,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -597,16 +553,12 @@
     {
       "name": "note",
       "label": "Note",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "checklist.item.read",
@@ -640,7 +592,7 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     }
   ]

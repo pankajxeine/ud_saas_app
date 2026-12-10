@@ -1,6 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../bootstrap/bloc/bootstrap_bloc.dart';
+import '../../../bootstrap/bloc/bootstrap_event.dart';
+import '../../../bootstrap/bloc/bootstrap_state.dart';
+import '../../../features/catalog/models/catalog_application.dart';
+import '../../../features/catalog/bloc/catalog_bloc.dart';
+import '../../../features/catalog/bloc/catalog_event.dart' as catalog_events;
+
+import '../../widgets/common/responsive_dropdown.dart';
+import '../../widgets/components/page_state_view.dart';
 import '../../theme/app_theme.dart';
 import '../../navigation/app_route_definition.dart';
 import '../../navigation/app_route_registry.dart';
@@ -70,9 +80,7 @@ class AppSidebar extends StatelessWidget {
       width: collapsed ? 76 : 258,
       decoration: BoxDecoration(
         color: shellColors.surface,
-        border: Border(
-          right: BorderSide(color: shellColors.outlineVariant),
-        ),
+        border: Border(right: BorderSide(color: shellColors.outlineVariant)),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -191,8 +199,45 @@ class AppSidebar extends StatelessWidget {
   }
 
   Widget _buildWorkspace(BuildContext context) {
+    AppBootstrapBloc? bootstrapBloc;
+    try {
+      bootstrapBloc = context.read<AppBootstrapBloc>();
+    } catch (_) {
+      // The sidebar is also used in isolated widget tests without providers.
+    }
+    if (bootstrapBloc == null) return _buildWorkspaceFallback(context);
+
+    return BlocBuilder<AppBootstrapBloc, AppBootstrapState>(
+      builder: (context, state) {
+        if (state.applications.isEmpty && !state.isLoading) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (context.mounted) {
+              context.read<AppBootstrapBloc>().add(
+                const AppBootstrapRequested(),
+              );
+            }
+          });
+        }
+
+        return _buildApplicationWorkspace(context, state);
+      },
+    );
+  }
+
+  Widget _buildApplicationWorkspace(
+    BuildContext context,
+    AppBootstrapState state,
+  ) {
     final theme = Theme.of(context);
     final colors = AppTheme.shellColorScheme(theme.brightness);
+    final selectedId = state.selectedApplicationId;
+    CatalogApplication? selectedApplication;
+    for (final application in state.applications) {
+      if (application.applicationId == selectedId) {
+        selectedApplication = application;
+        break;
+      }
+    }
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -218,33 +263,103 @@ class AppSidebar extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      workspaceName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: colors.onSurface,
+                child: ResponsiveDropdown<String>(
+                  title: 'Select application',
+                  hintText: state.isLoadingApplications
+                      ? 'Loading applications...'
+                      : 'Select application',
+                  subtitle: selectedApplication?.description,
+                  value: selectedId,
+                  showWorkspaceStyle: false,
+                  items: [
+                    for (final application in state.applications)
+                      DropdownMenuItem<String>(
+                        value: application.applicationId,
+                        child: _applicationOption(application, colors),
                       ),
-                    ),
-                    Text(
-                      'Enterprise plan',
-                      style: TextStyle(
-                        fontSize: 10,
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ),
                   ],
+                  onChanged: (id) {
+                    if (id != null) {
+                      context.read<AppBootstrapBloc>().add(
+                        ApplicationSelected(id),
+                      );
+                      // Reset catalog-page state as well. Its lists are
+                      // application-scoped and must not display the previous
+                      // application's categories or modules.
+                      try {
+                        context.read<CatalogBloc>().add(
+                          catalog_events.SelectApplication(id),
+                        );
+                      } catch (_) {
+                        // Some isolated sidebar previews do not provide the
+                        // catalog BLoC; bootstrap still owns the selection.
+                      }
+                    }
+                  },
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  foregroundColor: colors.onSurface,
                 ),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _applicationOption(
+    CatalogApplication application,
+    ColorScheme colors,
+  ) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          application.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: colors.onSurface,
+          ),
+        ),
+        if (application.description != null &&
+            application.description!.trim().isNotEmpty)
+          Text(
+            application.description!,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 10, color: colors.onSurfaceVariant),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildWorkspaceFallback(BuildContext context) {
+    final colors = AppTheme.shellColorScheme(Theme.of(context).brightness);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Material(
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
               Icon(
-                Icons.unfold_more_rounded,
-                size: 18,
+                Icons.business_outlined,
                 color: colors.onSurfaceVariant,
+                size: 20,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(workspaceName, overflow: TextOverflow.ellipsis),
               ),
             ],
           ),
@@ -345,7 +460,9 @@ class AppSidebar extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                      color: selected ? colors.onPrimary : shellColors.onSurface,
+                      color: selected
+                          ? colors.onPrimary
+                          : shellColors.onSurface,
                     ),
                   ),
                 ),
@@ -354,7 +471,7 @@ class AppSidebar extends StatelessWidget {
                     width: 3,
                     height: 22,
                     decoration: BoxDecoration(
-                        color: colors.onPrimary,
+                      color: colors.onPrimary,
                       borderRadius: BorderRadius.circular(5),
                     ),
                   ),
@@ -370,19 +487,13 @@ class AppSidebar extends StatelessWidget {
   Widget _buildEmptyState(BuildContext context, bool compact) {
     if (compact) return const SizedBox.shrink();
 
-    final shellColors = AppTheme.shellColorScheme(Theme.of(context).brightness);
-
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Text(
-          'No navigation items available',
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: shellColors.onSurfaceVariant,
-          ),
-        ),
-      ),
+    return const PageStateView(
+      type: PageStateType.empty,
+      icon: Icons.menu_open_rounded,
+      title: 'No navigation items',
+      message: 'No navigation items are available.',
+      iconSize: 28,
+      showIcon: true,
     );
   }
 

@@ -25,22 +25,10 @@ class MetadataSidebar extends material.StatelessWidget {
       icon: material.Icons.view_list_outlined,
     ),
     _SidebarItem(
-      id: 'field-properties',
-      title: 'Field Properties',
-      subtitle: 'Configure selected field',
-      icon: material.Icons.tune_outlined,
-    ),
-    _SidebarItem(
       id: 'field-validations',
       title: 'Validations',
       subtitle: 'Field validation rules',
       icon: material.Icons.rule_outlined,
-    ),
-    _SidebarItem(
-      id: 'field-permissions',
-      title: 'Permissions',
-      subtitle: 'Field access control',
-      icon: material.Icons.lock_outline,
     ),
     _SidebarItem(
       id: 'reference',
@@ -65,6 +53,12 @@ class MetadataSidebar extends material.StatelessWidget {
       title: 'Detail View',
       subtitle: 'Detail page configuration',
       icon: material.Icons.article_outlined,
+    ),
+    _SidebarItem(
+      id: 'presentation',
+      title: 'Presentation',
+      subtitle: 'Card, list and statistics mappings',
+      icon: material.Icons.dashboard_customize_outlined,
     ),
     _SidebarItem(
       id: 'preview',

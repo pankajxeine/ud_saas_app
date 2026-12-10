@@ -3,33 +3,43 @@
   "title": "SensitiveColumn",
   "table": "audit_sensitive_column",
   "primaryKey": "sensitive_column_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/sensitive_column",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "audit_sensitive_column.operation.list"
     },
-    "create": {
+    {
       "path": "/sensitive_column",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "audit_sensitive_column.operation.create"
     },
-    "detail": {
+    {
       "path": "/sensitive_column/{sensitive_column_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "audit_sensitive_column.operation.detail"
     },
-    "update": {
+    {
       "path": "/sensitive_column/{sensitive_column_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "audit_sensitive_column.operation.update"
     },
-    "delete": {
+    {
       "path": "/sensitive_column/{sensitive_column_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "audit_sensitive_column.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,60 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "SensitiveColumn"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "sensitive_column_id",
-        "label": "Sensitive Column Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "schema_name",
-        "label": "Schema Name",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "table_name",
-        "label": "Table Name",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "column_name",
-        "label": "Column Name",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "category",
-        "label": "Category",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total SensitiveColumns",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "sensitive.column.read",
@@ -108,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -129,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "sensitive_column_id",
       "label": "Sensitive Column Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "sensitive.column.read",
@@ -156,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Sensitive Column Id",
         "placeholder": "Select Sensitive Column Id",
@@ -177,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -188,16 +171,12 @@
     {
       "name": "schema_name",
       "label": "Schema Name",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "sensitive.column.read",
@@ -231,22 +210,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "table_name",
       "label": "Table Name",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "sensitive.column.read",
@@ -280,22 +255,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "column_name",
       "label": "Column Name",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "sensitive.column.read",
@@ -329,22 +300,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "category",
       "label": "Category",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "sensitive.column.read",
@@ -378,7 +345,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 12

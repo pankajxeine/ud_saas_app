@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../app_api_exception.dart';
 import '../config/app_logger.dart';
 import '../config/local_storage.dart';
+import '../utils/security_utils.dart';
 
 typedef JsonMap = Map<String, dynamic>;
 typedef RestDecoder<T> = T Function(dynamic data);
@@ -225,7 +226,11 @@ class RestApi {
         '${error.requestOptions.uri}',
         [error, stack],
       );
-      throw _mapDioException(error);
+      final exception = _mapDioException(error);
+      if (exception is UnauthorizedException) {
+        await SecurityUtils.clearAuthSession();
+      }
+      throw exception;
     }
   }
 
@@ -257,7 +262,11 @@ class RestApi {
         '${error.requestOptions.uri}',
         [error, stack],
       );
-      throw _mapDioException(error);
+      final exception = _mapDioException(error);
+      if (exception is UnauthorizedException) {
+        await SecurityUtils.clearAuthSession();
+      }
+      throw exception;
     }
   }
 

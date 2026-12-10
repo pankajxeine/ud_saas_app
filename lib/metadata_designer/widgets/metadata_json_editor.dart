@@ -35,7 +35,9 @@ class _MetadataJsonEditorState extends State<MetadataJsonEditor> {
   void _loadFromBloc() {
     final metadata = context.read<MetadataBloc>().state.metadata;
 
-    _controller.text = const JsonEncoder.withIndent('  ').convert(metadata);
+    _controller.text = const JsonEncoder.withIndent('  ').convert(
+      metadata?.toJson(),
+    );
   }
 
   void _applyJson() {

@@ -3,33 +3,43 @@
   "title": "PrivilegedAccessRequest",
   "table": "iam_privileged_access_request",
   "primaryKey": "request_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/privileged_access_request",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "iam_privileged_access_request.operation.list"
     },
-    "create": {
+    {
       "path": "/privileged_access_request",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "iam_privileged_access_request.operation.create"
     },
-    "detail": {
+    {
       "path": "/privileged_access_request/{request_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "iam_privileged_access_request.operation.detail"
     },
-    "update": {
+    {
       "path": "/privileged_access_request/{request_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "iam_privileged_access_request.operation.update"
     },
-    "delete": {
+    {
       "path": "/privileged_access_request/{request_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "iam_privileged_access_request.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,108 +53,61 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
-      {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "request_id",
-        "label": "Request Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "app_user_id",
-        "label": "App User Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "role_code",
-        "label": "Role Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "scope_type",
-        "label": "Scope Type",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "scope_id",
-        "label": "Scope Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "justification",
-        "label": "Justification",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "ticket_ref",
-        "label": "Ticket Ref",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "requested_minutes",
-        "label": "Requested Minutes",
-        "tableEnable": true,
-        "viewEnable": true
-      },
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "PrivilegedAccessRequest"
+    },
+    "description": {
+      "fields": [
+        "status"
+      ]
+    },
+    "icon": "category",
+    "status": {
+      "field": "status",
+      "mapping": {
+        "active": "active",
+        "inactive": "inactive",
+        "draft": "draft",
+        "pending": "pending",
+        "archived": "archived"
+      }
+    },
+    "metadata": [
       {
         "field": "status",
         "label": "Status",
-        "tableEnable": true,
-        "viewEnable": true
-      },
+        "icon": "check"
+      }
+    ],
+    "statistics": [
       {
-        "field": "decided_by_user_id",
-        "label": "Decided By User Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "decided_at",
-        "label": "Decided At",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "decision_note",
-        "label": "Decision Note",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "requested_at",
-        "label": "Requested At",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total PrivilegedAccessRequests",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "privileged.access.request.read",
@@ -156,7 +119,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -177,22 +139,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "request_id",
       "label": "Request Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "privileged.access.request.read",
@@ -204,7 +162,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Request Id",
         "placeholder": "Select Request Id",
@@ -225,7 +182,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -236,6 +193,7 @@
     {
       "name": "app_user_id",
       "label": "App User Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -243,6 +201,7 @@
       "reference": {
         "table": "iam_app_user",
         "column": "app_user_id",
+        "responseField": "iam_app_user",
         "lookup": {
           "endpoint": "/iam_app_user",
           "strategy": "remote",
@@ -252,11 +211,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "privileged.access.request.read",
@@ -290,7 +244,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -301,6 +255,7 @@
     {
       "name": "role_code",
       "label": "Role Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "reference",
@@ -308,6 +263,7 @@
       "reference": {
         "table": "iam_role",
         "column": "role_code",
+        "responseField": "iam_role",
         "lookup": {
           "endpoint": "/iam_role",
           "strategy": "remote",
@@ -317,11 +273,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "privileged.access.request.read",
@@ -355,22 +306,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "scope_type",
       "label": "Scope Type",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "privileged.access.request.read",
@@ -403,23 +350,19 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": [],
       "default": "global"
     },
     {
       "name": "scope_id",
       "label": "Scope Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "privileged.access.request.read",
@@ -453,7 +396,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -464,16 +407,12 @@
     {
       "name": "justification",
       "label": "Justification",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "privileged.access.request.read",
@@ -507,22 +446,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "ticket_ref",
       "label": "Ticket Ref",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "privileged.access.request.read",
@@ -556,7 +491,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 40
@@ -567,16 +502,12 @@
     {
       "name": "requested_minutes",
       "label": "Requested Minutes",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "privileged.access.request.read",
@@ -610,7 +541,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "minimum",
           "value": 15
@@ -629,16 +560,12 @@
     {
       "name": "status",
       "label": "Status",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "privileged.access.request.read",
@@ -671,7 +598,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 10
@@ -683,6 +610,7 @@
     {
       "name": "decided_by_user_id",
       "label": "Decided By User Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -690,6 +618,7 @@
       "reference": {
         "table": "iam_app_user",
         "column": "app_user_id",
+        "responseField": "iam_app_user",
         "lookup": {
           "endpoint": "/iam_app_user",
           "strategy": "remote",
@@ -699,11 +628,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "privileged.access.request.read",
@@ -737,7 +661,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -748,16 +672,12 @@
     {
       "name": "decided_at",
       "label": "Decided At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "privileged.access.request.read",
@@ -791,7 +711,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"
@@ -802,16 +722,12 @@
     {
       "name": "decision_note",
       "label": "Decision Note",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "privileged.access.request.read",
@@ -845,22 +761,18 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "requested_at",
       "label": "Requested At",
+      "section": "basic",
       "type": "datetime",
       "format": "date-time",
       "widget": "datetime",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "privileged.access.request.read",
@@ -893,7 +805,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "date-time"

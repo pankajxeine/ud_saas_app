@@ -3,33 +3,43 @@
   "title": "AddonItem",
   "table": "commerce_addon_item",
   "primaryKey": "addon_item_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/addon_item",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "commerce_addon_item.operation.list"
     },
-    "create": {
+    {
       "path": "/addon_item",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "commerce_addon_item.operation.create"
     },
-    "detail": {
+    {
       "path": "/addon_item/{addon_item_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "commerce_addon_item.operation.detail"
     },
-    "update": {
+    {
       "path": "/addon_item/{addon_item_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "commerce_addon_item.operation.update"
     },
-    "delete": {
+    {
       "path": "/addon_item/{addon_item_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "commerce_addon_item.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,60 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "AddonItem"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "addon_item_id",
-        "label": "Addon Item Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "addon_version_id",
-        "label": "Addon Version Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "module_id",
-        "label": "Module Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "feature_id",
-        "label": "Feature Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "value",
-        "label": "Value",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total AddonItems",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "addon.item.read",
@@ -108,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -129,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "addon_item_id",
       "label": "Addon Item Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "addon.item.read",
@@ -156,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Addon Item Id",
         "placeholder": "Select Addon Item Id",
@@ -177,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -188,6 +171,7 @@
     {
       "name": "addon_version_id",
       "label": "Addon Version Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -195,6 +179,7 @@
       "reference": {
         "table": "commerce_addon_version",
         "column": "addon_version_id",
+        "responseField": "commerce_addon_version",
         "lookup": {
           "endpoint": "/commerce_addon_version",
           "strategy": "remote",
@@ -204,11 +189,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "addon.item.read",
@@ -242,7 +222,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -253,6 +233,7 @@
     {
       "name": "module_id",
       "label": "Module Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -260,6 +241,7 @@
       "reference": {
         "table": "catalog_module",
         "column": "module_id",
+        "responseField": "catalog_module",
         "lookup": {
           "endpoint": "/catalog_module",
           "strategy": "remote",
@@ -269,11 +251,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "addon.item.read",
@@ -307,7 +284,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -318,6 +295,7 @@
     {
       "name": "feature_id",
       "label": "Feature Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -325,6 +303,7 @@
       "reference": {
         "table": "catalog_feature",
         "column": "feature_id",
+        "responseField": "catalog_feature",
         "lookup": {
           "endpoint": "/catalog_feature",
           "strategy": "remote",
@@ -334,11 +313,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "addon.item.read",
@@ -372,7 +346,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -383,16 +357,12 @@
     {
       "name": "value",
       "label": "Value",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "addon.item.read",
@@ -426,7 +396,7 @@
         ],
         "readOnly": []
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     }
   ]

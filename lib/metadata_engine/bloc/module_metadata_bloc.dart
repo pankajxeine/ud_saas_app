@@ -17,8 +17,8 @@ class ModuleMetadataState {
   final String? error;
 }
 
-/// Loads one module definition. CRUD records and operation state live in a
-/// separate [ModuleCrudBloc].
+/// Loads metadata once. The repository owns the shared cache, so rebuilding a
+/// route or opening the same entity again does not issue another request.
 class ModuleMetadataBloc extends Cubit<ModuleMetadataState> {
   ModuleMetadataBloc({required this.moduleId, required this.repository})
       : super(const ModuleMetadataState());
@@ -28,16 +28,18 @@ class ModuleMetadataBloc extends Cubit<ModuleMetadataState> {
 
   Future<void> load() async {
     if (state.status == ModuleMetadataStatus.loading ||
-        state.status == ModuleMetadataStatus.success) {
-      return;
-    }
+        state.status == ModuleMetadataStatus.success) return;
+
     emit(const ModuleMetadataState(status: ModuleMetadataStatus.loading));
     try {
+      final metadata = await repository.get(moduleId);
+      if (isClosed) return;
       emit(ModuleMetadataState(
         status: ModuleMetadataStatus.success,
-        metadata: await repository.get(moduleId),
+        metadata: metadata,
       ));
     } catch (error) {
+      if (isClosed) return;
       emit(ModuleMetadataState(
         status: ModuleMetadataStatus.failure,
         error: error.toString(),
@@ -46,6 +48,7 @@ class ModuleMetadataBloc extends Cubit<ModuleMetadataState> {
   }
 
   Future<void> retry() async {
+    if (isClosed) return;
     emit(const ModuleMetadataState());
     await load();
   }

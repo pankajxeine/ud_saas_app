@@ -3,33 +3,43 @@
   "title": "NumberSeries",
   "table": "billing_number_series",
   "primaryKey": "number_series_id",
-  "api": {
-    "list": {
+  "api": [
+    {
       "path": "/number_series",
+      "method": "GET",
+      "operation": "list",
       "enabled": true,
       "permission": "billing_number_series.operation.list"
     },
-    "create": {
+    {
       "path": "/number_series",
+      "method": "POST",
+      "operation": "create",
       "enabled": true,
       "permission": "billing_number_series.operation.create"
     },
-    "detail": {
+    {
       "path": "/number_series/{number_series_id}",
+      "method": "GET",
+      "operation": "detail",
       "enabled": true,
       "permission": "billing_number_series.operation.detail"
     },
-    "update": {
+    {
       "path": "/number_series/{number_series_id}",
+      "method": "PUT",
+      "operation": "update",
       "enabled": true,
       "permission": "billing_number_series.operation.update"
     },
-    "delete": {
+    {
       "path": "/number_series/{number_series_id}",
+      "method": "DELETE",
+      "operation": "delete",
       "enabled": true,
       "permission": "billing_number_series.operation.delete"
     }
-  },
+  ],
   "grid": {
     "pageSize": 20,
     "defaultSort": {
@@ -43,72 +53,39 @@
     ],
     "filters": []
   },
-  "datatable": {
-    "columns": [
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "NumberSeries"
+    },
+    "icon": "category",
+    "statistics": [
       {
-        "field": "record_code",
-        "label": "Record Code",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "number_series_id",
-        "label": "Number Series Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "legal_entity_id",
-        "label": "Legal Entity Id",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "document_type",
-        "label": "Document Type",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "fiscal_year",
-        "label": "Fiscal Year",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "prefix",
-        "label": "Prefix",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "next_number",
-        "label": "Next Number",
-        "tableEnable": true,
-        "viewEnable": true
-      },
-      {
-        "field": "padding",
-        "label": "Padding",
-        "tableEnable": true,
-        "viewEnable": true
+        "label": "Total NumberSeries",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
       }
     ]
   },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
   "fields": [
     {
       "name": "record_code",
       "label": "Record Code",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "number.series.read",
@@ -120,7 +97,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Record Code",
         "placeholder": "Enter Record Code",
@@ -141,22 +117,18 @@
           "edit"
         ]
       },
-      "validation": [],
+      "validationRules": [],
       "rules": []
     },
     {
       "name": "number_series_id",
       "label": "Number Series Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": false,
-        "update": false
-      },
       "security": {
         "permissions": {
           "read": "number.series.read",
@@ -168,7 +140,6 @@
           "strategy": "none"
         }
       },
-      "readOnly": true,
       "ui": {
         "label": "Number Series Id",
         "placeholder": "Select Number Series Id",
@@ -189,7 +160,7 @@
           "edit"
         ]
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -200,6 +171,7 @@
     {
       "name": "legal_entity_id",
       "label": "Legal Entity Id",
+      "section": "basic",
       "type": "uuid",
       "format": "string",
       "widget": "reference",
@@ -207,6 +179,7 @@
       "reference": {
         "table": "org_legal_entity",
         "column": "legal_entity_id",
+        "responseField": "org_legal_entity",
         "lookup": {
           "endpoint": "/org_legal_entity",
           "strategy": "remote",
@@ -216,11 +189,6 @@
       },
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "number.series.read",
@@ -254,7 +222,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "uuid"
@@ -265,16 +233,12 @@
     {
       "name": "document_type",
       "label": "Document Type",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "number.series.read",
@@ -308,7 +272,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 12
@@ -319,16 +283,12 @@
     {
       "name": "fiscal_year",
       "label": "Fiscal Year",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "number.series.read",
@@ -362,7 +322,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"
@@ -373,16 +333,12 @@
     {
       "name": "prefix",
       "label": "Prefix",
+      "section": "basic",
       "type": "string",
       "format": "string",
       "widget": "text",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "number.series.read",
@@ -416,7 +372,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "maxLength",
           "value": 20
@@ -427,16 +383,12 @@
     {
       "name": "next_number",
       "label": "Next Number",
+      "section": "basic",
       "type": "integer",
       "format": "int64",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "number.series.read",
@@ -469,7 +421,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int64"
@@ -481,16 +433,12 @@
     {
       "name": "padding",
       "label": "Padding",
+      "section": "basic",
       "type": "integer",
       "format": "int32",
       "widget": "number",
       "description": null,
       "title": null,
-      "permissions": {
-        "read": true,
-        "create": true,
-        "update": true
-      },
       "security": {
         "permissions": {
           "read": "number.series.read",
@@ -523,7 +471,7 @@
         ],
         "readOnly": []
       },
-      "validation": [
+      "validationRules": [
         {
           "type": "format",
           "value": "int32"

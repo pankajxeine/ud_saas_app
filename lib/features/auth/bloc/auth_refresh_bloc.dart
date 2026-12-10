@@ -1,7 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../service/auth_service.dart';
 import '../../../core/config/app_logger.dart';
+import '../../../core/config/local_storage.dart';
 import '../../../core/models/api_operation_response.dart';
+import '../../../core/utils/security_utils.dart';
+import 'dart:convert';
 import '../model/auth_user.dart';
 import '../model/login_request.dart';
 import '../model/login_response.dart';
@@ -55,12 +58,26 @@ class AuthRefreshBloc extends Bloc<AuthRefreshEvent, AuthRefreshState> {
       final response = await service.authRefresh();
 
       if (response.status) {
+        final loginResponse = response.body;
+        if (loginResponse != null) {
+          final storage = AppLocalStorage();
+          await Future.wait([
+            storage.save(StorageKeys.accessToken.name, loginResponse.accessToken),
+            storage.save(
+              StorageKeys.loggedUser.name,
+              jsonEncode(loginResponse.user.toJson()),
+            ),
+            storage.save(StorageKeys.username.name, loginResponse.user.username),
+          ]);
+        }
         emit(AuthRefreshSuccess(response));
       } else {
+        await SecurityUtils.clearAuthSession();
         emit(AuthRefreshError(response.message));
       }
     } catch (e, stack) {
       log.error('AuthRefresh failed: $e\n$stack');
+      await SecurityUtils.clearAuthSession();
       emit(AuthRefreshError('Exception occurred: $e'));
     }
   }

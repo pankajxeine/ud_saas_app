@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ud_sass_app/core/widgets/components/page_state_view.dart';
 
 class ModuleRecord {
   final String id;
@@ -296,7 +297,11 @@ class _MetadataModulesPageState extends State<MetadataModulesPage> {
           // MODULE ITEMS
           Expanded(
             child: modules.isEmpty
-                ? const Center(child: Text('No modules found'))
+                ? const PageStateView(
+                    type: PageStateType.empty,
+                    title: 'No modules found',
+                    message: 'No modules are available for this workspace.',
+                  )
                 : ListView.separated(
                     padding: const EdgeInsets.all(10),
                     itemCount: modules.length,

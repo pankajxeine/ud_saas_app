@@ -7,8 +7,9 @@ import 'pages/application/application.dart';
 import 'pages/application/application_view.dart';
 
 // import 'pages/modules/catalog_modules_view.dart';
-import 'pages/modules/catalog_module_details.dart';
+//import 'pages/modules/catalog_module_details.dart';
 import 'pages/modules/catalog_modules.dart';
+import 'pages/modules/module_view.dart';
 import 'pages/category/category.dart';
 import 'pages/category/category_view.dart';
 
@@ -64,11 +65,8 @@ class CatalogRoutes {
       builder: (context, state) {
         final modulesId = state.pathParameters['modules_id']!;
         final catalogBloc = context.read<CatalogBloc>();
-        if (catalogBloc.state.modules.isEmpty) {
-          catalogBloc.add(LoadModules());
-        }
         catalogBloc.add(SelectModule(modulesId));
-        return CatalogModulesView(selectedModuleId: modulesId);
+        return ModuleDetailPage(selectedModuleId: modulesId);
       },
       parentName: 'catalog_modules',
       localizationKey: 'catalog_modules_detail',
@@ -98,11 +96,8 @@ class CatalogRoutes {
       builder: (context, state) {
         final categoryId = state.pathParameters['category_id']!;
         final catalogBloc = context.read<CatalogBloc>();
-        if (catalogBloc.state.categories.isEmpty) {
-          catalogBloc.add(LoadCategories());
-        }
         catalogBloc.add(SelectCategory(categoryId));
-        return CatalogCategoriesView(selectedCategoryId: categoryId);
+        return CategoryDetailPage(selectedCategoryId: categoryId);
       },
       parentName: 'catalog_category',
       localizationKey: 'catalog_category_detail',

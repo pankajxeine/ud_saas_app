@@ -81,6 +81,11 @@ class EntityFormLayout extends StatelessWidget {
     int columns,
     _Breakpoint breakpoint,
   ) {
+    // Container fields are sections rather than compact grid controls.
+    // Give them the full row so they start in a fresh line and their nested
+    // fields/array items are not squeezed beside primitive fields.
+    if (field.isContainer) return columns;
+
     // Adapt this to your existing field.layout model.
     //
     // Expected:
