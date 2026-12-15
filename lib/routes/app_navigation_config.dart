@@ -1,21 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:ud_sass_app/auth/core/contracts/interactive_auth_repository.dart';
+import 'package:ud_sass_app/auth/core/contracts/oauth_transaction_store.dart';
 import 'package:ud_sass_app/features/catalog/pages/application/application.dart';
 
+import '../di/injection.dart';
 // Core navigation
 import '../core/navigation/app_route_definition.dart';
 import '../core/navigation/app_route_registry.dart';
 import '../metadata_engine/dynamic_module_page.dart';
-import '../di/injection.dart';
+// import '../di/injection.dart';
 
 // Global BLoCs
 import '../features/catalog/bloc/catalog_bloc.dart';
 import '../features/catalog/bloc/catalog_event.dart';
 
 // Common pages
-import '../features/auth/login_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/products/product_list_page.dart';
+
+// Auth Pages
+import '../auth/login_page.dart';
+import '../auth/module/pages/auth_callback_page.dart';
 
 // Example pages
 import '../features/example/data_grid_page.dart';
@@ -86,8 +92,20 @@ class AppNavigationConfig {
     AppRouteDefinition(
       name: login,
       path: '/login',
-      builder: (context, state) => const LoginPage(),
+      builder: (context, state) =>
+          LoginPage(returnTo: state.uri.queryParameters['from']),
       label: 'Login',
+      requiresAuth: false,
+      showInBreadcrumb: false,
+    ),
+    AppRouteDefinition(
+      name: 'auth-callback',
+      path: '/auth/callback',
+      builder: (context, state) => AuthCallbackPage(
+        repository: sl<InteractiveAuthRepository>(),
+        transactionStore: sl<OAuthTransactionStore>(),
+      ),
+      label: 'Authentication callback',
       requiresAuth: false,
       showInBreadcrumb: false,
     ),

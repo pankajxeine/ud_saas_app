@@ -1,114 +1,163 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
-import 'package:ud_sass_app/core/forms/forms.dart';
-import 'package:ud_sass_app/core/forms/helper/entity_meta_helper.dart';
-import 'package:ud_sass_app/core/forms/models/entity_meta.dart';
-import 'package:ud_sass_app/features/auth/auth.dart';
-import 'package:ud_sass_app/routes/app_routes_constants.dart';
+import 'package:ud_sass_app/di/injection.dart';
+import 'package:ud_sass_app/core/config/environment.dart';
+import '../../auth/module/embedded/embedded_login_client.dart';
+import '../../auth/module/embedded/embedded_login_form.dart';
 
+/// Loads public tenant configuration before starting OIDC Authorization Code + PKCE.
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
+
   @override
   State<LoginPage> createState() => _LoginPageState();
 }
 
 class _LoginPageState extends State<LoginPage> {
-  static const Map<String, dynamic> _schema = {
-    'entityName': 'Sign in',
-    'fields': [
-      {
-        'name': 'email',
-        'label': 'Email',
-        'type': 'email',
-        'placeholder': 'you@example.com',
-        'validationRules': {'required': true, 'email': true},
-      },
-      {
-        'name': 'password',
-        'label': 'Password',
-        'type': 'password',
-        'placeholder': 'Enter your password',
-        'validationRules': {'required': true, 'minLength': 8},
-      },
-    ],
-  };
+  TenantConfig? _tenantConfig;
+  String? _error;
+  bool _loadingConfig = true;
+  bool _startingLogin = false;
 
-  late final EntityMeta _meta = entityMetaFromJson(_schema);
+  // bool get _embeddedLogin => ProfileConstants.authEmbeddedLogin;
+  bool get _embeddedLogin => true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTenantConfig();
+  }
+
+  Future<void> _loadTenantConfig() async {
+    setState(() {
+      _loadingConfig = true;
+      _error = null;
+    });
+    try {
+      final config = await sl<TenantConfigRepository>().load();
+      if (mounted) setState(() => _tenantConfig = config);
+    } catch (error) {
+      if (mounted)
+        setState(
+          () => _error = 'Unable to load workspace configuration: $error',
+        );
+    } finally {
+      if (mounted) setState(() => _loadingConfig = false);
+    }
+  }
+
+  Future<void> _login() async {
+    final config = _tenantConfig;
+    if (config == null) return;
+    setState(() => _startingLogin = true);
+    try {
+      await context.read<AuthLoginBloc>().service.startOidcLogin(config);
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString());
+    } finally {
+      if (mounted) setState(() => _startingLogin = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<AuthLoginBloc, AuthLoginState>(
-      listener: (context, state) {
-        if (state is AuthLoginSuccess) {
-          context.go(ApplicationRoutesConstants.dashboard);
-        }
-      },
-      builder: (context, state) => Scaffold(
-        body: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 440),
-                child: Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(28),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Icon(
-                          Icons.lock_outline,
-                          size: 44,
-                          color: Theme.of(context).colorScheme.primary,
+    print("_embeddedLogin : $_embeddedLogin");
+    final theme = Theme.of(context);
+    final config = _tenantConfig;
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 460),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(32),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Icon(
+                        Icons.lock_outline,
+                        size: 48,
+                        color: theme.colorScheme.primary,
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        'Welcome back',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        _embeddedLogin
+                            ? 'Sign in securely in this application.'
+                            : 'Continue to the secure workspace sign-in page.',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 24),
+                      if (_error != null) ...[
+                        Text(
+                          _error!,
+                          style: TextStyle(color: theme.colorScheme.error),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                      if (config != null) ...[
+                        Text(
+                          config.tenantName,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Application: ${config.clientId}',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodySmall,
                         ),
                         const SizedBox(height: 20),
-                        Text(
-                          'Welcome back',
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.headlineSmall
-                              ?.copyWith(fontWeight: FontWeight.w700),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Sign in to manage your workspace.',
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
-                              ),
-                        ),
-                        const SizedBox(height: 28),
-                        if (state is AuthLoginError) ...[
-                          _LoginError(message: state.message),
-                          const SizedBox(height: 16),
-                        ],
-                        AppReactiveForm(
-                          meta: _meta,
-                          initialData: const {'email': 'admin@cloudsuite.io'},
-                          onSubmit: (data) async {
-                            context.read<AuthLoginBloc>().add(
-                              LoadAuthLoginEvent(
-                                request: LoginRequest(
-                                  email: data['email']?.toString() ?? '',
-                                  password: data['password']?.toString() ?? '',
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                        const SizedBox(height: 8),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: TextButton(
-                            onPressed: () {},
-                            child: const Text('Forgot password'),
+                      ],
+                      if (_loadingConfig)
+                        const Center(child: CircularProgressIndicator())
+                      else if (config == null)
+                        OutlinedButton.icon(
+                          onPressed: _loadTenantConfig,
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('Reload workspace'),
+                        )
+                      else if (_embeddedLogin)
+                        EmbeddedLoginForm(
+                          config: config,
+                          client: EmbeddedLoginClient(
+                            issuer: ProfileConstants.authIssuer,
+                          ),
+                          onAuthorized: (callback) => context
+                              .read<AuthLoginBloc>()
+                              .add(CompleteOidcLoginEvent(callback)),
+                        )
+                      else
+                        FilledButton.icon(
+                          onPressed: _startingLogin ? null : _login,
+                          icon: _startingLogin
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(Icons.login),
+                          label: Text(
+                            _startingLogin
+                                ? 'Opening secure login…'
+                                : 'Continue to login',
                           ),
                         ),
-                      ],
-                    ),
+                    ],
                   ),
                 ),
               ),
@@ -118,35 +167,4 @@ class _LoginPageState extends State<LoginPage> {
       ),
     );
   }
-}
-
-class _LoginError extends StatelessWidget {
-  const _LoginError({required this.message});
-  final String message;
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: Theme.of(context).colorScheme.errorContainer,
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(
-          Icons.error_outline,
-          color: Theme.of(context).colorScheme.onErrorContainer,
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            message,
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onErrorContainer,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
 }

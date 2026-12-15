@@ -2,21 +2,17 @@ import 'dart:convert';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../service/auth_service.dart';
-import '../../../core/config/app_logger.dart';
 import '../../../core/config/local_storage.dart';
 import '../../../core/models/api_operation_response.dart';
 import '../model/auth_user.dart';
-import '../model/login_request.dart';
 import '../model/login_response.dart';
-import '../model/register_request.dart';
 
 // Events
 abstract class AuthLoginEvent {}
 
-class LoadAuthLoginEvent extends AuthLoginEvent {
-  final LoginRequest request;
-
-  LoadAuthLoginEvent({required this.request});
+class CompleteOidcLoginEvent extends AuthLoginEvent {
+  final Uri callbackUri;
+  CompleteOidcLoginEvent(this.callbackUri);
 }
 
 // States
@@ -41,47 +37,27 @@ class AuthLoginError extends AuthLoginState {
 // Bloc
 class AuthLoginBloc extends Bloc<AuthLoginEvent, AuthLoginState> {
   final AuthService service;
-  final log = AppLogger.getLogger('AuthLoginBloc');
 
   AuthLoginBloc(this.service) : super(AuthLoginInitial()) {
-    on<LoadAuthLoginEvent>(_onLoad);
+    on<CompleteOidcLoginEvent>(_onCompleteOidc);
   }
 
-  Future<void> _onLoad(
-    LoadAuthLoginEvent event,
-    Emitter<AuthLoginState> emit,
-  ) async {
-    log.info('Bloc handling AuthLoginEvent');
+  Future<void> _onCompleteOidc(CompleteOidcLoginEvent event, Emitter<AuthLoginState> emit) async {
     emit(AuthLoginLoading());
-
     try {
-      final response = await service.authLogin(event.request);
-
-      final loginResponse = response.body;
-      if (response.status && loginResponse != null) {
-        final storage = AppLocalStorage();
-        final saved = await Future.wait([
-          storage.save(StorageKeys.accessToken.name, loginResponse.accessToken),
-          storage.save(
-            StorageKeys.loggedUser.name,
-            jsonEncode(loginResponse.user.toJson()),
-          ),
-          storage.save(StorageKeys.username.name, loginResponse.user.username),
-          //storage.save(StorageKeys.roles.name, [loginResponse.user.role]),
-        ]);
-
-        if (saved.any((wasSaved) => !wasSaved)) {
-          emit(AuthLoginError('Could not save the login session.'));
-          return;
-        }
-
-        emit(AuthLoginSuccess(response));
-      } else {
-        emit(AuthLoginError(response.message));
-      }
-    } catch (e, stack) {
-      log.error('AuthLogin failed: $e\n$stack');
-      emit(AuthLoginError('Exception occurred: $e'));
+      final response = await service.completeOidcLogin(event.callbackUri);
+      final storage = AppLocalStorage();
+      await Future.wait([
+        storage.save(StorageKeys.accessToken.name, response.accessToken),
+        storage.save(StorageKeys.loggedUser.name, jsonEncode(response.user.toJson())),
+        storage.save(StorageKeys.username.name, response.user.username),
+        if (response.tenantId != null) storage.save(StorageKeys.tenantId.name, response.tenantId!),
+        if (response.applicationId != null) storage.save(StorageKeys.selectedApplicationId.name, response.applicationId!),
+      ]);
+      emit(AuthLoginSuccess(ApiOperationResponse.success(response, message: 'Success')));
+    } catch (error) {
+      emit(AuthLoginError(error.toString().replaceFirst('Bad state: ', '')));
     }
   }
+
 }

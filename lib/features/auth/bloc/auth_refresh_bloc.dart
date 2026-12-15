@@ -68,6 +68,10 @@ class AuthRefreshBloc extends Bloc<AuthRefreshEvent, AuthRefreshState> {
               jsonEncode(loginResponse.user.toJson()),
             ),
             storage.save(StorageKeys.username.name, loginResponse.user.username),
+            if (loginResponse.tenantId != null)
+              storage.save(StorageKeys.tenantId.name, loginResponse.tenantId!),
+            if (loginResponse.applicationId != null)
+              storage.save(StorageKeys.selectedApplicationId.name, loginResponse.applicationId!),
           ]);
         }
         emit(AuthRefreshSuccess(response));

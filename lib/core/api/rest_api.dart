@@ -10,6 +10,7 @@ typedef RestDecoder<T> = T Function(dynamic data);
 
 const String _domainAppStorageKey = 'app.type';
 const String _domainSlugStorageKey = 'app.slug';
+const String _tenantIdStorageKey = 'tenantId';
 const String _defaultDomainApp = 'crm';
 const String _defaultDomainSlug = 'test_cpanel';
 
@@ -83,9 +84,11 @@ class RestApi {
     if (_dio.interceptors.whereType<LogInterceptor>().isEmpty) {
       _dio.interceptors.add(
         LogInterceptor(
-          request: true,
-          requestHeader: true,
-          requestBody: true,
+          // Never log authorization headers or request bodies. Bodies may
+          // contain passwords and the headers may contain bearer tokens.
+          request: false,
+          requestHeader: false,
+          requestBody: false,
           responseHeader: false,
           responseBody: true,
           error: true,
@@ -285,6 +288,10 @@ class RestApi {
         _domainSlugStorageKey,
         _defaultDomainSlug,
       );
+    }
+    if (!_containsHeader(headers, 'x-tenant-id')) {
+      final tenantId = await _readStoredHeaderValue(_tenantIdStorageKey, '');
+      if (tenantId.isNotEmpty) headers['x-tenant-id'] = tenantId;
     }
 
     if (_containsHeader(headers, 'authorization')) {

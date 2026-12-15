@@ -8,7 +8,7 @@ import 'app_route_registry.dart';
 
 import '../layouts/app_layout.dart';
 import '../layouts/layout/app_layout_config.dart';
-import '../utils/security_utils.dart';
+// import '../utils/security_utils.dart';
 
 class AppRouter {
   AppRouter._();
@@ -17,12 +17,13 @@ class AppRouter {
     required List<AppRouteDefinition> routes,
     required String initialLocation,
     required FutureOr<bool> Function() isLoggedIn,
-    required FutureOr<bool> Function() isTokenExpired,
+    // required FutureOr<bool> Function() isTokenExpired,
     Listenable? refreshListenable,
     GlobalKey<NavigatorState>? navigatorKey,
     List<NavigatorObserver> observers = const [],
     String loginPath = '/login',
     String homePath = '/dashboard',
+    String callbackPath = '/auth/callback',
   }) {
     // ------------------------------------------------------------
     // Validate routes
@@ -43,10 +44,38 @@ class AppRouter {
         .toList();
 
     // ------------------------------------------------------------
+    // Validate essential public routes
+    // ------------------------------------------------------------
+    final callbackRouteExists = publicRoutes.any(
+      (route) => route.path == callbackPath,
+    );
+
+    if (!callbackRouteExists) {
+      throw StateError(
+        'OAuth callback route "$callbackPath" must exist '
+        'and requiresAuth must be false.',
+      );
+    }
+
+    final loginRouteExists = publicRoutes.any(
+      (route) => route.path == loginPath,
+    );
+
+    if (!loginRouteExists) {
+      throw StateError(
+        'Login route "$loginPath" must exist '
+        'and requiresAuth must be false.',
+      );
+    }
+
+    // ------------------------------------------------------------
     // Router diagnostics
     // ------------------------------------------------------------
     debugPrint('========== APP ROUTER ==========');
     debugPrint('Initial location: $initialLocation');
+    debugPrint('Login path: $loginPath');
+    debugPrint('Callback path: $callbackPath');
+    debugPrint('Home path: $homePath');
 
     debugPrint('Public routes: ${publicRoutes.map((e) => e.path).toList()}');
 
@@ -60,10 +89,10 @@ class AppRouter {
     // GoRouter route configuration
     // ------------------------------------------------------------
     final goRoutes = <RouteBase>[
-      // Public routes (Login, Forgot Password, etc.)
+      // Public routes: login, callback, forgot password, etc.
       ...AppRouteRegistry.toGoRoutes(publicRoutes),
 
-      // Protected application routes
+      // Protected application routes.
       if (protectedRoutes.isNotEmpty)
         ShellRoute(
           builder: (context, state, child) {
@@ -93,30 +122,42 @@ class AppRouter {
       // ----------------------------------------------------------
       redirect: (context, state) async {
         final currentPath = state.uri.path;
+        final location = state.matchedLocation;
 
-        debugPrint('Router requested URI: ${state.uri}');
-        debugPrint('Router requested path: $currentPath');
+        debugPrint('========== ROUTER REDIRECT ==========');
+        debugPrint('Requested URI: ${state.uri}');
+        debugPrint('Requested path: $currentPath');
+        debugPrint('Matched location: $location');
 
-        final loggedIn = await isLoggedIn();
+        final isCallback =
+            location == callbackPath || currentPath == callbackPath;
 
-        final tokenExpired = loggedIn ? await isTokenExpired() : false;
-
-        if (tokenExpired) {
-          await SecurityUtils.clearAuthSession();
-        }
-
-        final authenticated = loggedIn && !tokenExpired;
-
-        final isLoginPage = currentPath == loginPath;
-
-        final isPublicRoute =
-            isLoginPage ||
-            publicRoutes.any(
-              (route) => AppRouteRegistry.matchesPath(route.path, currentPath),
-            );
+        final isLogin = location == loginPath || currentPath == loginPath;
 
         // --------------------------------------------------------
-        // Not authenticated
+        // 1. OAuth callback must be processed first.
+        //
+        // Do not check token expiration here.
+        // The callback page must receive the authorization code
+        // and dispatch AuthAuthorizationCallbackReceived.
+        // --------------------------------------------------------
+        if (isCallback) {
+          debugPrint('OAuth callback detected. Skipping auth redirect.');
+          return null;
+        }
+
+        final authenticated = await isLoggedIn();
+
+        print("****** authenticated : $authenticated");
+        // --------------------------------------------------------
+        // 4. Identify public routes.
+        // --------------------------------------------------------
+        final isPublicRoute = publicRoutes.any(
+          (route) => AppRouteRegistry.matchesPath(route.path, currentPath),
+        );
+
+        // --------------------------------------------------------
+        // 5. Unauthenticated users.
         // --------------------------------------------------------
         if (!authenticated) {
           if (isPublicRoute) {
@@ -130,17 +171,26 @@ class AppRouter {
         }
 
         // --------------------------------------------------------
-        // Already authenticated - redirect from login
+        // 6. Authenticated users visiting login.
         // --------------------------------------------------------
-        if (isLoginPage) {
+        if (isLogin) {
           final requestedPath = state.uri.queryParameters['from'];
 
-          if (_isSafeInternalPath(requestedPath, loginPath: loginPath)) {
+          if (_isSafeInternalPath(
+            requestedPath,
+            loginPath: loginPath,
+            callbackPath: callbackPath,
+          )) {
             return requestedPath;
           }
 
           return homePath;
         }
+
+        // --------------------------------------------------------
+        // 7. Authenticated user can access protected routes.
+        // --------------------------------------------------------
+        debugPrint('User authenticated. Navigation allowed.');
 
         return null;
       },
@@ -150,8 +200,11 @@ class AppRouter {
   // --------------------------------------------------------------
   // Safe internal redirect validation
   // --------------------------------------------------------------
-
-  static bool _isSafeInternalPath(String? path, {required String loginPath}) {
+  static bool _isSafeInternalPath(
+    String? path, {
+    required String loginPath,
+    required String callbackPath,
+  }) {
     if (path == null || path.isEmpty) {
       return false;
     }
@@ -170,7 +223,7 @@ class AppRouter {
       return false;
     }
 
-    if (uri.path == loginPath) {
+    if (uri.path == loginPath || uri.path == callbackPath) {
       return false;
     }
 

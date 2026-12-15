@@ -6,12 +6,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ud_sass_app/routes/route_repository.dart';
+import 'package:ud_sass_app/auth/core/bloc/auth_bloc.dart';
 
 import 'core/motion/motion_scope.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/bloc/theme_cubit.dart';
 import 'core/theme/bloc/theme_state.dart';
-import 'features/auth/bloc/auth_login_bloc.dart';
+// import 'features/auth/bloc/auth_login_bloc.dart';
 import 'i10n/i10n.dart';
 import 'routes/app_route.dart';
 import 'web_bridge.dart';
@@ -37,7 +38,7 @@ class _AppRootState extends State<AppRoot> {
   void _initializeRouter() {
     _routerFuture = AppRoute.initialize(
       routeRepository: RouteRepository(),
-      authBloc: context.read<AuthLoginBloc>(),
+      authBloc: context.read<AuthBloc>(),
       initialLocation: '/dashboard',
 
       // Enable this when using database-driven routes.

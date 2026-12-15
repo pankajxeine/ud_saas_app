@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ud_sass_app/auth/core/bloc/auth_state.dart';
+import 'package:ud_sass_app/auth/core/bloc/auth_bloc.dart';
 
 import '../core/navigation/app_router.dart';
-
 import '../core/navigation/app_route_definition.dart';
 import '../core/navigation/app_route_registry.dart';
 import '../core/navigation/go_router_refresh_stream.dart';
@@ -11,15 +12,12 @@ import '../../core/utils/security_utils.dart';
 import 'route_repository.dart';
 import 'app_navigation_config.dart';
 
-import '../features/auth/bloc/auth_login_bloc.dart';
-
 class AppRoute {
   AppRoute._();
 
   static GoRouter? _router;
   static GoRouterRefreshStream? _authRefresh;
 
-  /// Returns the initialized router.
   static GoRouter get router {
     final currentRouter = _router;
 
@@ -35,28 +33,18 @@ class AppRoute {
 
   static bool get isInitialized => _router != null;
 
-  /// Initializes the application router.
-  ///
-  /// Static routes always come from AppNavigationConfig.routes.
-  ///
-  /// Dynamic routes are optional:
-  /// - routeRepository == null: static routes only.
-  /// - routeRepository != null: static + dynamic routes.
-  ///
-  /// If fetching dynamic routes fails, the error is propagated.
   static Future<GoRouter> initialize({
-    required AuthLoginBloc authBloc,
+    required AuthBloc authBloc,
     RouteRepository? routeRepository,
     String initialLocation = '/dashboard',
     String loginPath = '/login',
     String homePath = '/dashboard',
+    String callbackPath = '/auth/callback',
     GlobalKey<NavigatorState>? navigatorKey,
     List<NavigatorObserver> observers = const [],
   }) async {
-    // 1. Register locally implemented dynamic page builders.
     AppNavigationConfig.registerPageBuilders();
 
-    // 2. Fetch optional dynamic route definitions.
     final List<Map<String, dynamic>> dynamicJson;
 
     if (routeRepository != null) {
@@ -65,63 +53,48 @@ class AppRoute {
       dynamicJson = const [];
     }
 
-    debugPrint("****dynamicJson**** : $dynamicJson");
-    // 3. Combine static and dynamic routes.
+    debugPrint('****dynamicJson**** : $dynamicJson');
+
     final List<AppRouteDefinition> routes = AppNavigationConfig.buildRoutes(
       dynamicJson: dynamicJson,
     );
 
-    // 4. Validate all route definitions.
     AppRouteRegistry.validate(routes);
 
-    // 5. Validate essential route configuration.
     _validateConfiguration(
       routes: routes,
       loginPath: loginPath,
       homePath: homePath,
+      callbackPath: callbackPath,
       initialLocation: initialLocation,
     );
 
-    // 6. Create authentication stream listener.
     final newAuthRefresh = GoRouterRefreshStream(authBloc.stream);
 
     GoRouter? newRouter;
-    for (final route in routes) {
-      debugPrint(
-        '******************'
-        'ROUTE: ${route.name} | ${route.path} | '
-        'pageType: ${route.pageType} | '
-        'enabled: ${route.enabled} | '
-        'auth: ${route.requiresAuth}'
-        '***************',
-      );
-    }
 
     try {
-      // 7. Create the new router.
+      print("create new route ${authBloc.state.status}");
       newRouter = AppRouter.create(
         routes: routes,
         initialLocation: initialLocation,
         loginPath: loginPath,
         homePath: homePath,
+        callbackPath: callbackPath,
         navigatorKey: navigatorKey,
         observers: observers,
-
-        // Important: automatically refresh auth redirects.
         refreshListenable: newAuthRefresh,
 
-        isLoggedIn: SecurityUtils.isUserLoggedIn,
-        isTokenExpired: SecurityUtils.isTokenExpired,
+        // Use AuthBloc state as the source of truth.
+        isLoggedIn: () => authBloc.state.status == AuthStatus.authenticated,
       );
 
-      // 8. Replace previous router only after successful creation.
       final oldRouter = _router;
       final oldAuthRefresh = _authRefresh;
 
       _router = newRouter;
       _authRefresh = newAuthRefresh;
 
-      // 9. Dispose previous resources.
       oldRouter?.dispose();
       oldAuthRefresh?.dispose();
 
@@ -129,21 +102,19 @@ class AppRoute {
     } catch (_) {
       newRouter?.dispose();
       newAuthRefresh.dispose();
-
       rethrow;
     }
   }
 
-  /// Validates login, home and initial route configuration.
   static void _validateConfiguration({
     required List<AppRouteDefinition> routes,
     required String loginPath,
     required String homePath,
+    required String callbackPath,
     required String initialLocation,
   }) {
     final enabledRoutes = routes.where((route) => route.enabled).toList();
 
-    // Login route must exist and be public.
     final loginRoutes = enabledRoutes
         .where((route) => route.path == loginPath)
         .toList();
@@ -158,7 +129,23 @@ class AppRoute {
       );
     }
 
-    // Home route must match an enabled route.
+    // OAuth callback must exist and be publicly accessible.
+    final callbackRoutes = enabledRoutes
+        .where((route) => route.path == callbackPath)
+        .toList();
+
+    if (callbackRoutes.isEmpty) {
+      throw StateError(
+        'OAuth callback route "$callbackPath" is missing or disabled.',
+      );
+    }
+
+    if (callbackRoutes.any((route) => route.requiresAuth)) {
+      throw StateError(
+        'OAuth callback route "$callbackPath" must have requiresAuth: false.',
+      );
+    }
+
     final homeUri = Uri.parse(homePath);
 
     final hasHomeRoute = enabledRoutes.any(
@@ -171,7 +158,6 @@ class AppRoute {
       );
     }
 
-    // Initial location must match an enabled route.
     final initialUri = Uri.parse(initialLocation);
 
     final hasInitialRoute = enabledRoutes.any(
@@ -186,7 +172,6 @@ class AppRoute {
     }
   }
 
-  /// Disposes router and authentication listener.
   static void dispose() {
     final currentRouter = _router;
     final currentAuthRefresh = _authRefresh;

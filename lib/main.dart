@@ -4,6 +4,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ud_sass_app/auth/core/bloc/auth_bloc.dart';
 
 import 'package:ud_sass_app/core/config/app_logger.dart';
 import 'package:ud_sass_app/core/config/environment.dart';
@@ -16,7 +17,6 @@ import 'package:ud_sass_app/core/theme/bloc/theme_cubit.dart';
 import 'package:ud_sass_app/di/injection.dart';
 
 // Authentication
-import 'features/auth/bloc/auth_login_bloc.dart';
 
 // Catalog
 import 'features/catalog/bloc/catalog_bloc.dart';
@@ -96,14 +96,14 @@ Future<void> main() async {
         ),
 
         // Authentication
-        BlocProvider<AuthLoginBloc>.value(value: sl<AuthLoginBloc>()),
+        BlocProvider<AuthBloc>.value(value: sl<AuthBloc>()),
 
         // Catalog
         BlocProvider<CatalogBloc>.value(value: sl<CatalogBloc>()),
 
         BlocProvider<AppBootstrapBloc>(
-          create: (_) => sl<AppBootstrapBloc>()
-            ..add(const AppBootstrapRequested()),
+          create: (_) =>
+              sl<AppBootstrapBloc>()..add(const AppBootstrapRequested()),
         ),
 
         // Metadata
