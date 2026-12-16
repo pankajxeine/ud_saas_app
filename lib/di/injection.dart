@@ -18,6 +18,7 @@ import 'package:ud_sass_app/auth/core/data/oauth_auth_repository.dart';
 import 'package:ud_sass_app/auth/core/platform/app_links_callback_adapter.dart';
 import 'package:ud_sass_app/auth/core/security/jwks_oidc_token_validator.dart';
 import 'package:ud_sass_app/auth/core/security/oidc_token_validator.dart';
+import 'package:ud_sass_app/auth/core/security/access_token_validator.dart';
 import 'package:ud_sass_app/auth/core/storage/secure_token_storage.dart';
 import 'package:ud_sass_app/auth/core/storage/web_token_storage.dart';
 import 'package:ud_sass_app/auth/core/storage/web_oauth_transaction_store.dart';
@@ -121,12 +122,20 @@ Future<void> configureDependencies() async {
     () => WebSessionOAuthTransactionStore(),
   );
 
+  // ID token validator
   sl.registerLazySingleton<OidcTokenValidator>(
-    () => JwksOidcTokenValidator(jwksUri: sl<AuthConfig>().endpoint('/jwks')),
+    () => JwksOidcTokenValidator(jwksUri: sl<AuthConfig>().jwksUri),
   );
-  // sl.registerLazySingleton<OidcTokenValidator>(
-  //   () => RejectingOidcTokenValidator(),
-  // );
+
+  // Access token validator
+  sl.registerLazySingleton<AccessTokenValidator>(
+    () => AccessTokenValidator(
+      jwksUri: sl<AuthConfig>().jwksUri,
+      issuer: sl<AuthConfig>().issuer,
+      expectedAudience: sl<AuthConfig>().apiAudience,
+      clockSkew: sl<AuthConfig>().clockSkew,
+    ),
+  );
 
   sl.registerLazySingleton<AuthSessionManager>(
     () => AuthSessionManager(
@@ -142,14 +151,11 @@ Future<void> configureDependencies() async {
       browser: sl<BrowserAuthAdapter>(),
       transactions: sl<OAuthTransactionStore>(),
       validator: sl<OidcTokenValidator>(),
+      accessTokenValidator: sl<AccessTokenValidator>(),
       sessionManager: sl<AuthSessionManager>(),
-
-      // Replace these with your actual backend routes.
       interactionStartPath: '/auth/interactions',
       credentialsPathTemplate: '/auth/interactions/{interactionId}/credentials',
       mfaPathTemplate: '/auth/interactions/{interactionId}/mfa',
-
-      ssoProviderParameter: 'provider',
     ),
   );
   // Concrete repository
@@ -206,8 +212,17 @@ Future<void> configureDependencies() async {
   // REPOSITORIES
   // ============================================================
 
+  // sl.registerLazySingleton<RestApi>(
+  //   () => RestApi(baseUrl: ProfileConstants.api.toString()),
+  // );
   sl.registerLazySingleton<RestApi>(
-    () => RestApi(baseUrl: ProfileConstants.api.toString()),
+    () => RestApi(
+      baseUrl: ProfileConstants.api.toString(),
+      accessTokenProvider: () async {
+        final session = await sl<AuthSessionManager>().restoreSession();
+        return session?.accessToken;
+      },
+    ),
   );
 
   sl.registerLazySingleton<MetadataRepository>(
@@ -285,4 +300,14 @@ Future<void> configureDependencies() async {
 
   // Register CatalogBloc only after its actual dependency is registered.
   // See the explanation below.
+
+  RestApi.configureGlobal(
+    baseUrl: ProfileConstants.api.toString(),
+    accessTokenProvider: () async {
+      final sessionManager = sl<AuthSessionManager>();
+      final session = await sessionManager.restoreSession();
+
+      return session?.accessToken;
+    },
+  );
 }

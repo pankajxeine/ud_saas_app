@@ -62,7 +62,7 @@ class EmbeddedLoginClient {
         'clientId': config.clientId,
         'redirectUri': config.redirectUri,
         'tenantId': config.tenantId,
-        'scope': 'openid profile email offline_access',
+        'scope': 'openid profile email api:access',
         'state': state,
         'nonce': nonce,
         'codeChallenge': challenge,

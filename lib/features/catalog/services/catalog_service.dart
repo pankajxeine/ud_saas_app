@@ -23,7 +23,9 @@ class CatalogRepositoryImpl implements CatalogRepository {
     required String baseUrl,
     Map<String, String> headers = const {},
     this.referenceCache,
-  }) : api = RestApi(baseUrl: baseUrl, defaultHeaders: headers);
+  }) : api = RestApi.global() {
+    log.info('CatalogRepositoryImpl initialized using global RestApi');
+  }
 
   String _referenceKey(String resource) =>
       referenceCache?.key(resource: resource) ?? resource;
@@ -33,15 +35,40 @@ class CatalogRepositoryImpl implements CatalogRepository {
     required Future<T> Function() load,
     required Object? Function(T) encode,
     required T Function(Object?) decode,
-  }) {
+  }) async {
     final cache = referenceCache;
-    if (cache == null) return load();
-    return cache.getOrFetch(
-      key: _referenceKey(resource),
-      load: load,
-      encode: encode,
-      decode: decode,
-    );
+
+    if (cache == null) {
+      log.debug('Cache unavailable. Fetching resource: {}', [resource]);
+
+      try {
+        return await load();
+      } catch (error, stack) {
+        log.error('Failed to load resource: $resource', [error, stack]);
+        rethrow;
+      }
+    }
+
+    log.debug('Loading cached resource: {}', [resource]);
+
+    try {
+      final result = await cache.getOrFetch(
+        key: _referenceKey(resource),
+        load: () async {
+          log.debug('Cache miss. Fetching API resource: {}', [resource]);
+          return load();
+        },
+        encode: encode,
+        decode: decode,
+      );
+
+      log.debug('Resource loaded successfully: {}', [resource]);
+
+      return result;
+    } catch (error, stack) {
+      log.error('Failed to load cached resource: $resource', [error, stack]);
+      rethrow;
+    }
   }
 
   List<Map<String, dynamic>> _jsonList<T>(
@@ -137,18 +164,45 @@ class CatalogRepositoryImpl implements CatalogRepository {
 
   @override
   Future<List<CatalogApplication>> applications() async {
-    return _cached(
-      resource: 'applications',
-      load: () async => _parseList(
-        await api.get<dynamic>(CatalogEndpoints.applicationList()),
-        CatalogApplication.fromJson,
-      ),
-      encode: (value) => _jsonList(value, (e) => e.toJson()),
-      decode: (value) => (value as List)
-          .whereType<Map>()
-          .map((e) => CatalogApplication.fromJson(Map<String, dynamic>.from(e)))
-          .toList(),
-    );
+    log.info('Fetching catalog applications');
+
+    try {
+      final result = await _cached<List<CatalogApplication>>(
+        resource: 'applications',
+        load: () async {
+          log.debug('Calling API endpoint: {}', [
+            CatalogEndpoints.applicationList(),
+          ]);
+
+          final response = await api.get<dynamic>(
+            CatalogEndpoints.applicationList(),
+          );
+
+          final applications = _parseList(
+            response,
+            CatalogApplication.fromJson,
+          );
+
+          log.info('Catalog applications fetched successfully. Count: {}', [
+            applications.length,
+          ]);
+
+          return applications;
+        },
+        encode: (value) => _jsonList(value, (e) => e.toJson()),
+        decode: (value) => (value as List)
+            .whereType<Map>()
+            .map(
+              (e) => CatalogApplication.fromJson(Map<String, dynamic>.from(e)),
+            )
+            .toList(),
+      );
+
+      return result;
+    } catch (error, stack) {
+      log.error('Unable to fetch catalog applications', [error, stack]);
+      rethrow;
+    }
   }
 
   @override
@@ -203,7 +257,9 @@ class CatalogRepositoryImpl implements CatalogRepository {
       encode: (value) => _jsonList(value, (e) => e.toJson()),
       decode: (value) => (value as List)
           .whereType<Map>()
-          .map((e) => CatalogModuleCategory.fromJson(Map<String, dynamic>.from(e)))
+          .map(
+            (e) => CatalogModuleCategory.fromJson(Map<String, dynamic>.from(e)),
+          )
           .toList(),
     );
   }

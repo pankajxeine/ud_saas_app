@@ -62,7 +62,7 @@ class _Config {
   static Map<String, dynamic> devConstants = {
     api: const String.fromEnvironment(
       'API_URL',
-      defaultValue: 'http://localhost:3030',
+      defaultValue: 'http://localhost:3001',
     ),
     authIssuer: const String.fromEnvironment(
       'AUTH_ISSUER',
@@ -86,7 +86,7 @@ class _Config {
     ),
     authApiAudience: const String.fromEnvironment(
       'AUTH_API_AUDIENCE',
-      defaultValue: 'crm-api',
+      defaultValue: 'http://localhost:3001',
     ),
   };
 

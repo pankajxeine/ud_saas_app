@@ -29,13 +29,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     try {
-      final user = await _repo.loadCurrentUser();
+      //final user = await _repo.loadCurrentUser();
 
       emit(
         AuthState(
           status: AuthStatus.authenticated,
           session: event.session,
-          user: user,
+          //user: user,
         ),
       );
     } catch (error) {
@@ -279,10 +279,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthSession session,
     Emitter<AuthState> emit,
   ) async {
-    final user = await _repo.loadCurrentUser();
+    //final user = await _repo.loadCurrentUser();
 
     emit(
-      AuthState(status: AuthStatus.authenticated, session: session, user: user),
+      AuthState(
+        status: AuthStatus.authenticated,
+        session: session,
+      ), //user: user),
     );
   }
 

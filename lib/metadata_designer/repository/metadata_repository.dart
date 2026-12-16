@@ -56,7 +56,8 @@ class LocalMetadataRepository implements MetadataRepository {
     Map<String, String> headers = const {},
     MetaModuleVersion? initialMetadata,
     RestApi? restApi,
-  }) : api = restApi ?? RestApi(baseUrl: baseUrl, defaultHeaders: headers) {
+  }) : api = RestApi.global() {
+    log.info('CatalogRepositoryImpl initialized using global RestApi');
     _document = initialMetadata;
   }
 

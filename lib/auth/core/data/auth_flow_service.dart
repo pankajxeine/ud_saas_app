@@ -6,6 +6,7 @@ import '../contracts/oauth_transaction_store.dart';
 import '../models/auth_session.dart';
 import '../models/auth_user.dart';
 import '../security/oidc_token_validator.dart';
+import '../security/access_token_validator.dart';
 import '../security/pkce_service.dart';
 import 'auth_session_manager.dart';
 
@@ -25,6 +26,7 @@ class AuthFlowService {
     required BrowserAuthAdapter browser,
     required OAuthTransactionStore transactions,
     required OidcTokenValidator validator,
+    required AccessTokenValidator accessTokenValidator,
     required AuthSessionManager sessionManager,
     required String interactionStartPath,
     required String credentialsPathTemplate,
@@ -36,6 +38,7 @@ class AuthFlowService {
        _browser = browser,
        _transactions = transactions,
        _validator = validator,
+       _accessTokenValidator = accessTokenValidator,
        _sessionManager = sessionManager,
        _interactionStartPath = interactionStartPath,
        _credentialsPathTemplate = credentialsPathTemplate,
@@ -48,6 +51,7 @@ class AuthFlowService {
   final BrowserAuthAdapter _browser;
   final OAuthTransactionStore _transactions;
   final OidcTokenValidator _validator;
+  final AccessTokenValidator _accessTokenValidator;
   final AuthSessionManager _sessionManager;
   final PkceService _pkce;
 
@@ -254,6 +258,7 @@ class AuthFlowService {
       );
     }
 
+    // 1. Validate ID token.
     final idToken = session.idToken;
 
     if (idToken == null || idToken.isEmpty) {
@@ -267,7 +272,16 @@ class AuthFlowService {
       nonce: nonce,
     );
 
+    // 2. Validate access token.
+    if (session.accessToken.isEmpty) {
+      throw StateError('OIDC response missing access_token.');
+    }
+
+    await _accessTokenValidator.validate(session.accessToken);
+
+    // 3. Save session only after both validations succeed.
     await _sessionManager.saveSession(session);
+
     await _clearTransaction();
 
     return session;
