@@ -1,0 +1,1043 @@
+{
+  "entity": "UserRole",
+  "title": "UserRole",
+  "table": "iam_user_role",
+  "primaryKey": "user_role_id",
+  "api": [
+    {
+      "path": "/user_role",
+      "method": "GET",
+      "operation": "list",
+      "enabled": true,
+      "permission": "iam_user_role.operation.list"
+    },
+    {
+      "path": "/user_role",
+      "method": "POST",
+      "operation": "create",
+      "enabled": true,
+      "permission": "iam_user_role.operation.create"
+    },
+    {
+      "path": "/user_role/{user_role_id}",
+      "method": "GET",
+      "operation": "detail",
+      "enabled": true,
+      "permission": "iam_user_role.operation.detail"
+    },
+    {
+      "path": "/user_role/{user_role_id}",
+      "method": "PUT",
+      "operation": "update",
+      "enabled": true,
+      "permission": "iam_user_role.operation.update"
+    },
+    {
+      "path": "/user_role/{user_role_id}",
+      "method": "DELETE",
+      "operation": "delete",
+      "enabled": true,
+      "permission": "iam_user_role.operation.delete"
+    }
+  ],
+  "grid": {
+    "pageSize": 20,
+    "defaultSort": {
+      "field": "record_code",
+      "direction": "desc"
+    }
+  },
+  "search": {
+    "quickSearch": [
+      "record_code"
+    ],
+    "filters": []
+  },
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "UserRole"
+    },
+    "icon": "person",
+    "statistics": [
+      {
+        "label": "Total UserRoles",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
+  "fields": [
+    {
+      "name": "record_code",
+      "label": "Record Code",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "user.role.read",
+          "create": "user.role.create",
+          "update": "user.role.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Record Code",
+        "placeholder": "Enter Record Code",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "table",
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "user_role_id",
+      "label": "User Role Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "user.role.read",
+          "create": "user.role.create",
+          "update": "user.role.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "User Role Id",
+        "placeholder": "Select User Role Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "table",
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "app_user_id",
+      "label": "App User Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "App User",
+      "reference": {
+        "table": "iam_app_user",
+        "column": "app_user_id",
+        "responseField": "iam_app_user",
+        "lookup": {
+          "endpoint": "/iam_app_user",
+          "strategy": "remote",
+          "valueField": "app_user_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "user.role.read",
+          "create": "user.role.create",
+          "update": "user.role.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "App User Id",
+        "placeholder": "Select App User Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "role_code",
+      "label": "Role Code",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "reference",
+      "group": "Role",
+      "reference": {
+        "table": "iam_role",
+        "column": "role_code",
+        "responseField": "iam_role",
+        "lookup": {
+          "endpoint": "/iam_role",
+          "strategy": "remote",
+          "valueField": "role_code",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "user.role.read",
+          "create": "user.role.create",
+          "update": "user.role.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Role Code",
+        "placeholder": "Select Role Code",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "scope_type",
+      "label": "Scope Type",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "user.role.read",
+          "create": "user.role.create",
+          "update": "user.role.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Scope Type",
+        "placeholder": "Enter Scope Type",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": [],
+      "default": "global"
+    },
+    {
+      "name": "scope_id",
+      "label": "Scope Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "user.role.read",
+          "create": "user.role.create",
+          "update": "user.role.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Scope Id",
+        "placeholder": "Select Scope Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "valid_from",
+      "label": "Valid From",
+      "section": "basic",
+      "type": "datetime",
+      "format": "date-time",
+      "widget": "datetime",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "user.role.read",
+          "create": "user.role.create",
+          "update": "user.role.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Valid From",
+        "placeholder": "Enter Valid From",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date-time"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "valid_to",
+      "label": "Valid To",
+      "section": "basic",
+      "type": "datetime",
+      "format": "date-time",
+      "widget": "datetime",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "user.role.read",
+          "create": "user.role.create",
+          "update": "user.role.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Valid To",
+        "placeholder": "Enter Valid To",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date-time"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "grant_source",
+      "label": "Grant Source",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "user.role.read",
+          "create": "user.role.create",
+          "update": "user.role.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Grant Source",
+        "placeholder": "Enter Grant Source",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "maxLength",
+          "value": 12
+        }
+      ],
+      "rules": [],
+      "default": "manual"
+    },
+    {
+      "name": "source_ref_id",
+      "label": "Source Ref Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "user.role.read",
+          "create": "user.role.create",
+          "update": "user.role.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Source Ref Id",
+        "placeholder": "Select Source Ref Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "granted_by_user_id",
+      "label": "Granted By User Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "App User",
+      "reference": {
+        "table": "iam_app_user",
+        "column": "app_user_id",
+        "responseField": "iam_app_user",
+        "lookup": {
+          "endpoint": "/iam_app_user",
+          "strategy": "remote",
+          "valueField": "app_user_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "user.role.read",
+          "create": "user.role.create",
+          "update": "user.role.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Granted By User Id",
+        "placeholder": "Select Granted By User Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "granted_at",
+      "label": "Granted At",
+      "section": "basic",
+      "type": "datetime",
+      "format": "date-time",
+      "widget": "datetime",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "user.role.read",
+          "create": "user.role.create",
+          "update": "user.role.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Granted At",
+        "placeholder": "Enter Granted At",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date-time"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "revoked_at",
+      "label": "Revoked At",
+      "section": "basic",
+      "type": "datetime",
+      "format": "date-time",
+      "widget": "datetime",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "user.role.read",
+          "create": "user.role.create",
+          "update": "user.role.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Revoked At",
+        "placeholder": "Enter Revoked At",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date-time"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "revoked_by_user_id",
+      "label": "Revoked By User Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "App User",
+      "reference": {
+        "table": "iam_app_user",
+        "column": "app_user_id",
+        "responseField": "iam_app_user",
+        "lookup": {
+          "endpoint": "/iam_app_user",
+          "strategy": "remote",
+          "valueField": "app_user_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "user.role.read",
+          "create": "user.role.create",
+          "update": "user.role.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Revoked By User Id",
+        "placeholder": "Select Revoked By User Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "revoke_reason",
+      "label": "Revoke Reason",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "user.role.read",
+          "create": "user.role.create",
+          "update": "user.role.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Revoke Reason",
+        "placeholder": "Enter Revoke Reason",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "created_at",
+      "label": "Created At",
+      "section": "basic",
+      "type": "datetime",
+      "format": "date-time",
+      "widget": "datetime",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "user.role.read",
+          "create": "user.role.create",
+          "update": "user.role.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Created At",
+        "placeholder": "Enter Created At",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date-time"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "created_by",
+      "label": "Created By",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "user.role.read",
+          "create": "user.role.create",
+          "update": "user.role.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Created By",
+        "placeholder": "Select Created By",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "updated_at",
+      "label": "Updated At",
+      "section": "basic",
+      "type": "datetime",
+      "format": "date-time",
+      "widget": "datetime",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "user.role.read",
+          "create": "user.role.create",
+          "update": "user.role.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Updated At",
+        "placeholder": "Enter Updated At",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date-time"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "updated_by",
+      "label": "Updated By",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "user.role.read",
+          "create": "user.role.create",
+          "update": "user.role.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Updated By",
+        "placeholder": "Select Updated By",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    }
+  ]
+}

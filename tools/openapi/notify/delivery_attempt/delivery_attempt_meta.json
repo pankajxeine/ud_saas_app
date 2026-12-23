@@ -1,0 +1,557 @@
+{
+  "entity": "DeliveryAttempt",
+  "title": "DeliveryAttempt",
+  "table": "notify_delivery_attempt",
+  "primaryKey": "delivery_attempt_id",
+  "api": [
+    {
+      "path": "/delivery_attempt",
+      "method": "GET",
+      "operation": "list",
+      "enabled": true,
+      "permission": "notify_delivery_attempt.operation.list"
+    },
+    {
+      "path": "/delivery_attempt",
+      "method": "POST",
+      "operation": "create",
+      "enabled": true,
+      "permission": "notify_delivery_attempt.operation.create"
+    },
+    {
+      "path": "/delivery_attempt/{delivery_attempt_id}",
+      "method": "GET",
+      "operation": "detail",
+      "enabled": true,
+      "permission": "notify_delivery_attempt.operation.detail"
+    },
+    {
+      "path": "/delivery_attempt/{delivery_attempt_id}",
+      "method": "PUT",
+      "operation": "update",
+      "enabled": true,
+      "permission": "notify_delivery_attempt.operation.update"
+    },
+    {
+      "path": "/delivery_attempt/{delivery_attempt_id}",
+      "method": "DELETE",
+      "operation": "delete",
+      "enabled": true,
+      "permission": "notify_delivery_attempt.operation.delete"
+    }
+  ],
+  "grid": {
+    "pageSize": 20,
+    "defaultSort": {
+      "field": "record_code",
+      "direction": "desc"
+    }
+  },
+  "search": {
+    "quickSearch": [
+      "record_code"
+    ],
+    "filters": []
+  },
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "DeliveryAttempt"
+    },
+    "description": {
+      "fields": [
+        "status"
+      ]
+    },
+    "icon": "category",
+    "status": {
+      "field": "status",
+      "mapping": {
+        "active": "active",
+        "inactive": "inactive",
+        "draft": "draft",
+        "pending": "pending",
+        "archived": "archived"
+      }
+    },
+    "metadata": [
+      {
+        "field": "status",
+        "label": "Status",
+        "icon": "check"
+      }
+    ],
+    "statistics": [
+      {
+        "label": "Total DeliveryAttempts",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
+  "fields": [
+    {
+      "name": "record_code",
+      "label": "Record Code",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "delivery.attempt.read",
+          "create": "delivery.attempt.create",
+          "update": "delivery.attempt.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Record Code",
+        "placeholder": "Enter Record Code",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "table",
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "delivery_attempt_id",
+      "label": "Delivery Attempt Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "delivery.attempt.read",
+          "create": "delivery.attempt.create",
+          "update": "delivery.attempt.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Delivery Attempt Id",
+        "placeholder": "Select Delivery Attempt Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "table",
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "notification_id",
+      "label": "Notification Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "Notification",
+      "reference": {
+        "table": "notify_notification",
+        "column": "notification_id",
+        "responseField": "notify_notification",
+        "lookup": {
+          "endpoint": "/notify_notification",
+          "strategy": "remote",
+          "valueField": "notification_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "delivery.attempt.read",
+          "create": "delivery.attempt.create",
+          "update": "delivery.attempt.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Notification Id",
+        "placeholder": "Select Notification Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "attempt_no",
+      "label": "Attempt No",
+      "section": "basic",
+      "type": "integer",
+      "format": "int32",
+      "widget": "number",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "delivery.attempt.read",
+          "create": "delivery.attempt.create",
+          "update": "delivery.attempt.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Attempt No",
+        "placeholder": "Enter Attempt No",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "int32"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "provider_code",
+      "label": "Provider Code",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "reference",
+      "group": "Channel Provider",
+      "reference": {
+        "table": "notify_channel_provider",
+        "column": "provider_code",
+        "responseField": "notify_channel_provider",
+        "lookup": {
+          "endpoint": "/notify_channel_provider",
+          "strategy": "remote",
+          "valueField": "provider_code",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "delivery.attempt.read",
+          "create": "delivery.attempt.create",
+          "update": "delivery.attempt.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Provider Code",
+        "placeholder": "Select Provider Code",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "provider_message_id",
+      "label": "Provider Message Id",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "delivery.attempt.read",
+          "create": "delivery.attempt.create",
+          "update": "delivery.attempt.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Provider Message Id",
+        "placeholder": "Enter Provider Message Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "maxLength",
+          "value": 120
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "status",
+      "label": "Status",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "delivery.attempt.read",
+          "create": "delivery.attempt.create",
+          "update": "delivery.attempt.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Status",
+        "placeholder": "Enter Status",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "maxLength",
+          "value": 10
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "error",
+      "label": "Error",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "delivery.attempt.read",
+          "create": "delivery.attempt.create",
+          "update": "delivery.attempt.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Error",
+        "placeholder": "Enter Error",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "attempted_at",
+      "label": "Attempted At",
+      "section": "basic",
+      "type": "datetime",
+      "format": "date-time",
+      "widget": "datetime",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "delivery.attempt.read",
+          "create": "delivery.attempt.create",
+          "update": "delivery.attempt.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Attempted At",
+        "placeholder": "Enter Attempted At",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date-time"
+        }
+      ],
+      "rules": []
+    }
+  ]
+}

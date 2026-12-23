@@ -1,0 +1,2110 @@
+{
+  "entity": "OnboardingRequest",
+  "title": "OnboardingRequest",
+  "table": "onboarding_onboarding_request",
+  "primaryKey": "request_id",
+  "api": [
+    {
+      "path": "/onboarding_request",
+      "method": "GET",
+      "operation": "list",
+      "enabled": true,
+      "permission": "onboarding_onboarding_request.operation.list"
+    },
+    {
+      "path": "/onboarding_request",
+      "method": "POST",
+      "operation": "create",
+      "enabled": true,
+      "permission": "onboarding_onboarding_request.operation.create"
+    },
+    {
+      "path": "/onboarding_request/{request_id}",
+      "method": "GET",
+      "operation": "detail",
+      "enabled": true,
+      "permission": "onboarding_onboarding_request.operation.detail"
+    },
+    {
+      "path": "/onboarding_request/{request_id}",
+      "method": "PUT",
+      "operation": "update",
+      "enabled": true,
+      "permission": "onboarding_onboarding_request.operation.update"
+    },
+    {
+      "path": "/onboarding_request/{request_id}",
+      "method": "DELETE",
+      "operation": "delete",
+      "enabled": true,
+      "permission": "onboarding_onboarding_request.operation.delete"
+    }
+  ],
+  "grid": {
+    "pageSize": 20,
+    "defaultSort": {
+      "field": "record_code",
+      "direction": "desc"
+    }
+  },
+  "search": {
+    "quickSearch": [
+      "record_code"
+    ],
+    "filters": []
+  },
+  "presentation": {
+    "title": {
+      "fields": [
+        "display_name",
+        "record_code"
+      ],
+      "fallback": "OnboardingRequest"
+    },
+    "description": {
+      "fields": [
+        "status"
+      ]
+    },
+    "icon": "category",
+    "status": {
+      "field": "status",
+      "mapping": {
+        "active": "active",
+        "inactive": "inactive",
+        "draft": "draft",
+        "pending": "pending",
+        "archived": "archived"
+      }
+    },
+    "metadata": [
+      {
+        "field": "status",
+        "label": "Status",
+        "icon": "check"
+      }
+    ],
+    "statistics": [
+      {
+        "label": "Total OnboardingRequests",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
+  "fields": [
+    {
+      "name": "record_code",
+      "label": "Record Code",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Record Code",
+        "placeholder": "Enter Record Code",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "table",
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "request_id",
+      "label": "Request Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Request Id",
+        "placeholder": "Select Request Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "table",
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "request_number",
+      "label": "Request Number",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Request Number",
+        "placeholder": "Enter Request Number",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "maxLength",
+          "value": 20
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "account_id",
+      "label": "Account Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "Account",
+      "reference": {
+        "table": "crm_account",
+        "column": "account_id",
+        "responseField": "crm_account",
+        "lookup": {
+          "endpoint": "/crm_account",
+          "strategy": "remote",
+          "valueField": "account_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Account Id",
+        "placeholder": "Select Account Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "opportunity_id",
+      "label": "Opportunity Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "Opportunity",
+      "reference": {
+        "table": "crm_opportunity",
+        "column": "opportunity_id",
+        "responseField": "crm_opportunity",
+        "lookup": {
+          "endpoint": "/crm_opportunity",
+          "strategy": "remote",
+          "valueField": "opportunity_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Opportunity Id",
+        "placeholder": "Select Opportunity Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "quote_id",
+      "label": "Quote Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "Quote",
+      "reference": {
+        "table": "crm_quote",
+        "column": "quote_id",
+        "responseField": "crm_quote",
+        "lookup": {
+          "endpoint": "/crm_quote",
+          "strategy": "remote",
+          "valueField": "quote_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Quote Id",
+        "placeholder": "Select Quote Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "application_id",
+      "label": "Application Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "Application",
+      "reference": {
+        "table": "catalog_application",
+        "column": "application_id",
+        "responseField": "catalog_application",
+        "lookup": {
+          "endpoint": "/catalog_application",
+          "strategy": "remote",
+          "valueField": "application_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Application Id",
+        "placeholder": "Select Application Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "plan_version_id",
+      "label": "Plan Version Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "Plan Version",
+      "reference": {
+        "table": "commerce_plan_version",
+        "column": "plan_version_id",
+        "responseField": "commerce_plan_version",
+        "lookup": {
+          "endpoint": "/commerce_plan_version",
+          "strategy": "remote",
+          "valueField": "plan_version_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Plan Version Id",
+        "placeholder": "Select Plan Version Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "plan_price_id",
+      "label": "Plan Price Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "Plan Price",
+      "reference": {
+        "table": "commerce_plan_price",
+        "column": "plan_price_id",
+        "responseField": "commerce_plan_price",
+        "lookup": {
+          "endpoint": "/commerce_plan_price",
+          "strategy": "remote",
+          "valueField": "plan_price_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Plan Price Id",
+        "placeholder": "Select Plan Price Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "quantity",
+      "label": "Quantity",
+      "section": "basic",
+      "type": "integer",
+      "format": "int32",
+      "widget": "number",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Quantity",
+        "placeholder": "Enter Quantity",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "int32"
+        }
+      ],
+      "rules": [],
+      "default": 1
+    },
+    {
+      "name": "coupon_id",
+      "label": "Coupon Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "Coupon",
+      "reference": {
+        "table": "commerce_coupon",
+        "column": "coupon_id",
+        "responseField": "commerce_coupon",
+        "lookup": {
+          "endpoint": "/commerce_coupon",
+          "strategy": "remote",
+          "valueField": "coupon_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Coupon Id",
+        "placeholder": "Select Coupon Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "requested_tenant_code",
+      "label": "Requested Tenant Code",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Requested Tenant Code",
+        "placeholder": "Enter Requested Tenant Code",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "maxLength",
+          "value": 40
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "display_name",
+      "label": "Display Name",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Display Name",
+        "placeholder": "Enter Display Name",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "region_code",
+      "label": "Region Code",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "reference",
+      "group": "Region",
+      "reference": {
+        "table": "platform_region",
+        "column": "region_code",
+        "responseField": "platform_region",
+        "lookup": {
+          "endpoint": "/platform_region",
+          "strategy": "remote",
+          "valueField": "region_code",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Region Code",
+        "placeholder": "Select Region Code",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "data_residency",
+      "label": "Data Residency",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "reference",
+      "group": "Country",
+      "reference": {
+        "table": "platform_country",
+        "column": "country_code",
+        "responseField": "platform_country",
+        "lookup": {
+          "endpoint": "/platform_country",
+          "strategy": "remote",
+          "valueField": "country_code",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Data Residency",
+        "placeholder": "Select Data Residency",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "timezone",
+      "label": "Timezone",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Timezone",
+        "placeholder": "Enter Timezone",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": [],
+      "default": "UTC"
+    },
+    {
+      "name": "default_locale",
+      "label": "Default Locale",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Default Locale",
+        "placeholder": "Enter Default Locale",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": [],
+      "default": "en-US"
+    },
+    {
+      "name": "is_sandbox",
+      "label": "Is Sandbox",
+      "section": "basic",
+      "type": "boolean",
+      "format": "boolean",
+      "widget": "switch",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Is Sandbox",
+        "placeholder": "",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": [],
+      "default": false
+    },
+    {
+      "name": "parent_tenant_id",
+      "label": "Parent Tenant Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "Tenant",
+      "reference": {
+        "table": "tenancy_tenant",
+        "column": "tenant_id",
+        "responseField": "tenancy_tenant",
+        "lookup": {
+          "endpoint": "/tenancy_tenant",
+          "strategy": "remote",
+          "valueField": "tenant_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Parent Tenant Id",
+        "placeholder": "Select Parent Tenant Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "owner_contact_id",
+      "label": "Owner Contact Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "Contact",
+      "reference": {
+        "table": "crm_contact",
+        "column": "contact_id",
+        "responseField": "crm_contact",
+        "lookup": {
+          "endpoint": "/crm_contact",
+          "strategy": "remote",
+          "valueField": "contact_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Owner Contact Id",
+        "placeholder": "Select Owner Contact Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "billing_contact_id",
+      "label": "Billing Contact Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "Contact",
+      "reference": {
+        "table": "crm_contact",
+        "column": "contact_id",
+        "responseField": "crm_contact",
+        "lookup": {
+          "endpoint": "/crm_contact",
+          "strategy": "remote",
+          "valueField": "contact_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Billing Contact Id",
+        "placeholder": "Select Billing Contact Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "owning_branch_id",
+      "label": "Owning Branch Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "Branch",
+      "reference": {
+        "table": "org_branch",
+        "column": "branch_id",
+        "responseField": "org_branch",
+        "lookup": {
+          "endpoint": "/org_branch",
+          "strategy": "remote",
+          "valueField": "branch_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Owning Branch Id",
+        "placeholder": "Select Owning Branch Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "sales_agent_id",
+      "label": "Sales Agent Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "Sales Agent",
+      "reference": {
+        "table": "partner_sales_agent",
+        "column": "sales_agent_id",
+        "responseField": "partner_sales_agent",
+        "lookup": {
+          "endpoint": "/partner_sales_agent",
+          "strategy": "remote",
+          "valueField": "sales_agent_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Sales Agent Id",
+        "placeholder": "Select Sales Agent Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "requires_kyc",
+      "label": "Requires Kyc",
+      "section": "basic",
+      "type": "boolean",
+      "format": "boolean",
+      "widget": "switch",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Requires Kyc",
+        "placeholder": "",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": [],
+      "default": false
+    },
+    {
+      "name": "status",
+      "label": "Status",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Status",
+        "placeholder": "Enter Status",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "maxLength",
+          "value": 16
+        }
+      ],
+      "rules": [],
+      "default": "draft"
+    },
+    {
+      "name": "submitted_at",
+      "label": "Submitted At",
+      "section": "basic",
+      "type": "datetime",
+      "format": "date-time",
+      "widget": "datetime",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Submitted At",
+        "placeholder": "Enter Submitted At",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date-time"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "submitted_by_user_id",
+      "label": "Submitted By User Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "App User",
+      "reference": {
+        "table": "iam_app_user",
+        "column": "app_user_id",
+        "responseField": "iam_app_user",
+        "lookup": {
+          "endpoint": "/iam_app_user",
+          "strategy": "remote",
+          "valueField": "app_user_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Submitted By User Id",
+        "placeholder": "Select Submitted By User Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "approved_at",
+      "label": "Approved At",
+      "section": "basic",
+      "type": "datetime",
+      "format": "date-time",
+      "widget": "datetime",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Approved At",
+        "placeholder": "Enter Approved At",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date-time"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "rejected_reason",
+      "label": "Rejected Reason",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Rejected Reason",
+        "placeholder": "Enter Rejected Reason",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "tenant_id",
+      "label": "Tenant Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "Tenant",
+      "reference": {
+        "table": "tenancy_tenant",
+        "column": "tenant_id",
+        "responseField": "tenancy_tenant",
+        "lookup": {
+          "endpoint": "/tenancy_tenant",
+          "strategy": "remote",
+          "valueField": "tenant_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Tenant Id",
+        "placeholder": "Select Tenant Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "tenant_application_id",
+      "label": "Tenant Application Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "Tenant Application",
+      "reference": {
+        "table": "tenancy_tenant_application",
+        "column": "tenant_application_id",
+        "responseField": "tenancy_tenant_application",
+        "lookup": {
+          "endpoint": "/tenancy_tenant_application",
+          "strategy": "remote",
+          "valueField": "tenant_application_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Tenant Application Id",
+        "placeholder": "Select Tenant Application Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "subscription_id",
+      "label": "Subscription Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "Subscription",
+      "reference": {
+        "table": "subscription_subscription",
+        "column": "subscription_id",
+        "responseField": "subscription_subscription",
+        "lookup": {
+          "endpoint": "/subscription_subscription",
+          "strategy": "remote",
+          "valueField": "subscription_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Subscription Id",
+        "placeholder": "Select Subscription Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "completed_at",
+      "label": "Completed At",
+      "section": "basic",
+      "type": "datetime",
+      "format": "date-time",
+      "widget": "datetime",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Completed At",
+        "placeholder": "Enter Completed At",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date-time"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "created_at",
+      "label": "Created At",
+      "section": "basic",
+      "type": "datetime",
+      "format": "date-time",
+      "widget": "datetime",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Created At",
+        "placeholder": "Enter Created At",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date-time"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "created_by",
+      "label": "Created By",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Created By",
+        "placeholder": "Select Created By",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "updated_at",
+      "label": "Updated At",
+      "section": "basic",
+      "type": "datetime",
+      "format": "date-time",
+      "widget": "datetime",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Updated At",
+        "placeholder": "Enter Updated At",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date-time"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "updated_by",
+      "label": "Updated By",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "onboarding.request.read",
+          "create": "onboarding.request.create",
+          "update": "onboarding.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Updated By",
+        "placeholder": "Select Updated By",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    }
+  ]
+}

@@ -1,0 +1,593 @@
+{
+  "entity": "ProvisioningRuns",
+  "title": "ProvisioningRuns",
+  "table": "provisioning_runs",
+  "primaryKey": "provisioning_run_id",
+  "api": [
+    {
+      "path": "/provisioning_runs",
+      "method": "GET",
+      "operation": "list",
+      "enabled": true,
+      "permission": "provisioning_runs.operation.list"
+    },
+    {
+      "path": "/provisioning_runs",
+      "method": "POST",
+      "operation": "create",
+      "enabled": true,
+      "permission": "provisioning_runs.operation.create"
+    },
+    {
+      "path": "/provisioning_runs/{provisioning_run_id}",
+      "method": "GET",
+      "operation": "detail",
+      "enabled": true,
+      "permission": "provisioning_runs.operation.detail"
+    },
+    {
+      "path": "/provisioning_runs/{provisioning_run_id}",
+      "method": "PUT",
+      "operation": "update",
+      "enabled": true,
+      "permission": "provisioning_runs.operation.update"
+    },
+    {
+      "path": "/provisioning_runs/{provisioning_run_id}",
+      "method": "DELETE",
+      "operation": "delete",
+      "enabled": true,
+      "permission": "provisioning_runs.operation.delete"
+    }
+  ],
+  "grid": {
+    "pageSize": 20,
+    "defaultSort": {
+      "field": "record_code",
+      "direction": "desc"
+    }
+  },
+  "search": {
+    "quickSearch": [
+      "record_code"
+    ],
+    "filters": []
+  },
+  "presentation": {
+    "title": {
+      "fields": [
+        "provisioning_run_id"
+      ],
+      "fallback": "ProvisioningRuns"
+    },
+    "description": {
+      "fields": [
+        "status"
+      ]
+    },
+    "icon": "category",
+    "status": {
+      "field": "status",
+      "mapping": {
+        "active": "active",
+        "inactive": "inactive",
+        "draft": "draft",
+        "pending": "pending",
+        "archived": "archived"
+      }
+    },
+    "metadata": [
+      {
+        "field": "status",
+        "label": "Status",
+        "icon": "check"
+      }
+    ],
+    "statistics": [
+      {
+        "label": "Total ProvisioningRuns",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
+  "fields": [
+    {
+      "name": "provisioning_run_id",
+      "label": "Provisioning Run Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "provisioning.runs.read",
+          "create": "provisioning.runs.create",
+          "update": "provisioning.runs.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Provisioning Run Id",
+        "placeholder": "Select Provisioning Run Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "table",
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "registration_id",
+      "label": "Registration Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "Registrations",
+      "reference": {
+        "table": "tenant_registrations",
+        "column": "registration_id",
+        "responseField": "tenant_registrations",
+        "lookup": {
+          "endpoint": "/tenant_registrations",
+          "strategy": "remote",
+          "valueField": "registration_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "provisioning.runs.read",
+          "create": "provisioning.runs.create",
+          "update": "provisioning.runs.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Registration Id",
+        "placeholder": "Select Registration Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "script_name",
+      "label": "Script Name",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "provisioning.runs.read",
+          "create": "provisioning.runs.create",
+          "update": "provisioning.runs.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Script Name",
+        "placeholder": "Enter Script Name",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "status",
+      "label": "Status",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "select",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "provisioning.runs.read",
+          "create": "provisioning.runs.create",
+          "update": "provisioning.runs.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Status",
+        "placeholder": "Enter Status",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": [],
+      "default": "queued",
+      "enum": [
+        "queued",
+        "running",
+        "succeeded",
+        "failed"
+      ]
+    },
+    {
+      "name": "started_at",
+      "label": "Started At",
+      "section": "basic",
+      "type": "datetime",
+      "format": "date-time",
+      "widget": "datetime",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "provisioning.runs.read",
+          "create": "provisioning.runs.create",
+          "update": "provisioning.runs.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Started At",
+        "placeholder": "Enter Started At",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date-time"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "finished_at",
+      "label": "Finished At",
+      "section": "basic",
+      "type": "datetime",
+      "format": "date-time",
+      "widget": "datetime",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "provisioning.runs.read",
+          "create": "provisioning.runs.create",
+          "update": "provisioning.runs.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Finished At",
+        "placeholder": "Enter Finished At",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date-time"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "output",
+      "label": "Output",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "provisioning.runs.read",
+          "create": "provisioning.runs.create",
+          "update": "provisioning.runs.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Output",
+        "placeholder": "Enter Output",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": [],
+      "default": "{}"
+    },
+    {
+      "name": "error_message",
+      "label": "Error Message",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "provisioning.runs.read",
+          "create": "provisioning.runs.create",
+          "update": "provisioning.runs.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Error Message",
+        "placeholder": "Enter Error Message",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "created_at",
+      "label": "Created At",
+      "section": "basic",
+      "type": "datetime",
+      "format": "date-time",
+      "widget": "datetime",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "provisioning.runs.read",
+          "create": "provisioning.runs.create",
+          "update": "provisioning.runs.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Created At",
+        "placeholder": "Enter Created At",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date-time"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "updated_at",
+      "label": "Updated At",
+      "section": "basic",
+      "type": "datetime",
+      "format": "date-time",
+      "widget": "datetime",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "provisioning.runs.read",
+          "create": "provisioning.runs.create",
+          "update": "provisioning.runs.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Updated At",
+        "placeholder": "Enter Updated At",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date-time"
+        }
+      ],
+      "rules": []
+    }
+  ]
+}

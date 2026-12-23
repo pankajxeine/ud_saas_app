@@ -1,0 +1,491 @@
+{
+  "entity": "AgentPlanAssignment",
+  "title": "AgentPlanAssignment",
+  "table": "commission_agent_plan_assignment",
+  "primaryKey": "agent_plan_assignment_id",
+  "api": [
+    {
+      "path": "/agent_plan_assignment",
+      "method": "GET",
+      "operation": "list",
+      "enabled": true,
+      "permission": "commission_agent_plan_assignment.operation.list"
+    },
+    {
+      "path": "/agent_plan_assignment",
+      "method": "POST",
+      "operation": "create",
+      "enabled": true,
+      "permission": "commission_agent_plan_assignment.operation.create"
+    },
+    {
+      "path": "/agent_plan_assignment/{agent_plan_assignment_id}",
+      "method": "GET",
+      "operation": "detail",
+      "enabled": true,
+      "permission": "commission_agent_plan_assignment.operation.detail"
+    },
+    {
+      "path": "/agent_plan_assignment/{agent_plan_assignment_id}",
+      "method": "PUT",
+      "operation": "update",
+      "enabled": true,
+      "permission": "commission_agent_plan_assignment.operation.update"
+    },
+    {
+      "path": "/agent_plan_assignment/{agent_plan_assignment_id}",
+      "method": "DELETE",
+      "operation": "delete",
+      "enabled": true,
+      "permission": "commission_agent_plan_assignment.operation.delete"
+    }
+  ],
+  "grid": {
+    "pageSize": 20,
+    "defaultSort": {
+      "field": "record_code",
+      "direction": "desc"
+    }
+  },
+  "search": {
+    "quickSearch": [
+      "record_code"
+    ],
+    "filters": []
+  },
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "AgentPlanAssignment"
+    },
+    "icon": "category",
+    "statistics": [
+      {
+        "label": "Total AgentPlanAssignments",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
+  "fields": [
+    {
+      "name": "record_code",
+      "label": "Record Code",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "agent.plan.assignment.read",
+          "create": "agent.plan.assignment.create",
+          "update": "agent.plan.assignment.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Record Code",
+        "placeholder": "Enter Record Code",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "table",
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "agent_plan_assignment_id",
+      "label": "Agent Plan Assignment Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "agent.plan.assignment.read",
+          "create": "agent.plan.assignment.create",
+          "update": "agent.plan.assignment.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Agent Plan Assignment Id",
+        "placeholder": "Select Agent Plan Assignment Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "table",
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "sales_agent_id",
+      "label": "Sales Agent Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "Sales Agent",
+      "reference": {
+        "table": "partner_sales_agent",
+        "column": "sales_agent_id",
+        "responseField": "partner_sales_agent",
+        "lookup": {
+          "endpoint": "/partner_sales_agent",
+          "strategy": "remote",
+          "valueField": "sales_agent_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "agent.plan.assignment.read",
+          "create": "agent.plan.assignment.create",
+          "update": "agent.plan.assignment.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Sales Agent Id",
+        "placeholder": "Select Sales Agent Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "commission_plan_id",
+      "label": "Commission Plan Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "Commission Plan",
+      "reference": {
+        "table": "commission_commission_plan",
+        "column": "commission_plan_id",
+        "responseField": "commission_commission_plan",
+        "lookup": {
+          "endpoint": "/commission_commission_plan",
+          "strategy": "remote",
+          "valueField": "commission_plan_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "agent.plan.assignment.read",
+          "create": "agent.plan.assignment.create",
+          "update": "agent.plan.assignment.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Commission Plan Id",
+        "placeholder": "Select Commission Plan Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "valid_from",
+      "label": "Valid From",
+      "section": "basic",
+      "type": "string",
+      "format": "date",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "agent.plan.assignment.read",
+          "create": "agent.plan.assignment.create",
+          "update": "agent.plan.assignment.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Valid From",
+        "placeholder": "Enter Valid From",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "valid_to",
+      "label": "Valid To",
+      "section": "basic",
+      "type": "string",
+      "format": "date",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "agent.plan.assignment.read",
+          "create": "agent.plan.assignment.create",
+          "update": "agent.plan.assignment.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Valid To",
+        "placeholder": "Enter Valid To",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "created_at",
+      "label": "Created At",
+      "section": "basic",
+      "type": "datetime",
+      "format": "date-time",
+      "widget": "datetime",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "agent.plan.assignment.read",
+          "create": "agent.plan.assignment.create",
+          "update": "agent.plan.assignment.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Created At",
+        "placeholder": "Enter Created At",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date-time"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "created_by",
+      "label": "Created By",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "agent.plan.assignment.read",
+          "create": "agent.plan.assignment.create",
+          "update": "agent.plan.assignment.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Created By",
+        "placeholder": "Select Created By",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    }
+  ]
+}

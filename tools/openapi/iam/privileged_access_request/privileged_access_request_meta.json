@@ -1,0 +1,817 @@
+{
+  "entity": "PrivilegedAccessRequest",
+  "title": "PrivilegedAccessRequest",
+  "table": "iam_privileged_access_request",
+  "primaryKey": "request_id",
+  "api": [
+    {
+      "path": "/privileged_access_request",
+      "method": "GET",
+      "operation": "list",
+      "enabled": true,
+      "permission": "iam_privileged_access_request.operation.list"
+    },
+    {
+      "path": "/privileged_access_request",
+      "method": "POST",
+      "operation": "create",
+      "enabled": true,
+      "permission": "iam_privileged_access_request.operation.create"
+    },
+    {
+      "path": "/privileged_access_request/{request_id}",
+      "method": "GET",
+      "operation": "detail",
+      "enabled": true,
+      "permission": "iam_privileged_access_request.operation.detail"
+    },
+    {
+      "path": "/privileged_access_request/{request_id}",
+      "method": "PUT",
+      "operation": "update",
+      "enabled": true,
+      "permission": "iam_privileged_access_request.operation.update"
+    },
+    {
+      "path": "/privileged_access_request/{request_id}",
+      "method": "DELETE",
+      "operation": "delete",
+      "enabled": true,
+      "permission": "iam_privileged_access_request.operation.delete"
+    }
+  ],
+  "grid": {
+    "pageSize": 20,
+    "defaultSort": {
+      "field": "record_code",
+      "direction": "desc"
+    }
+  },
+  "search": {
+    "quickSearch": [
+      "record_code"
+    ],
+    "filters": []
+  },
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "PrivilegedAccessRequest"
+    },
+    "description": {
+      "fields": [
+        "status"
+      ]
+    },
+    "icon": "category",
+    "status": {
+      "field": "status",
+      "mapping": {
+        "active": "active",
+        "inactive": "inactive",
+        "draft": "draft",
+        "pending": "pending",
+        "archived": "archived"
+      }
+    },
+    "metadata": [
+      {
+        "field": "status",
+        "label": "Status",
+        "icon": "check"
+      }
+    ],
+    "statistics": [
+      {
+        "label": "Total PrivilegedAccessRequests",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
+  "fields": [
+    {
+      "name": "record_code",
+      "label": "Record Code",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "privileged.access.request.read",
+          "create": "privileged.access.request.create",
+          "update": "privileged.access.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Record Code",
+        "placeholder": "Enter Record Code",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "table",
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "request_id",
+      "label": "Request Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "privileged.access.request.read",
+          "create": "privileged.access.request.create",
+          "update": "privileged.access.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Request Id",
+        "placeholder": "Select Request Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "table",
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "app_user_id",
+      "label": "App User Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "App User",
+      "reference": {
+        "table": "iam_app_user",
+        "column": "app_user_id",
+        "responseField": "iam_app_user",
+        "lookup": {
+          "endpoint": "/iam_app_user",
+          "strategy": "remote",
+          "valueField": "app_user_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "privileged.access.request.read",
+          "create": "privileged.access.request.create",
+          "update": "privileged.access.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "App User Id",
+        "placeholder": "Select App User Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "role_code",
+      "label": "Role Code",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "reference",
+      "group": "Role",
+      "reference": {
+        "table": "iam_role",
+        "column": "role_code",
+        "responseField": "iam_role",
+        "lookup": {
+          "endpoint": "/iam_role",
+          "strategy": "remote",
+          "valueField": "role_code",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "privileged.access.request.read",
+          "create": "privileged.access.request.create",
+          "update": "privileged.access.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Role Code",
+        "placeholder": "Select Role Code",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "scope_type",
+      "label": "Scope Type",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "privileged.access.request.read",
+          "create": "privileged.access.request.create",
+          "update": "privileged.access.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Scope Type",
+        "placeholder": "Enter Scope Type",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": [],
+      "default": "global"
+    },
+    {
+      "name": "scope_id",
+      "label": "Scope Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "privileged.access.request.read",
+          "create": "privileged.access.request.create",
+          "update": "privileged.access.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Scope Id",
+        "placeholder": "Select Scope Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "justification",
+      "label": "Justification",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "privileged.access.request.read",
+          "create": "privileged.access.request.create",
+          "update": "privileged.access.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Justification",
+        "placeholder": "Enter Justification",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "ticket_ref",
+      "label": "Ticket Ref",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "privileged.access.request.read",
+          "create": "privileged.access.request.create",
+          "update": "privileged.access.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Ticket Ref",
+        "placeholder": "Enter Ticket Ref",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "maxLength",
+          "value": 40
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "requested_minutes",
+      "label": "Requested Minutes",
+      "section": "basic",
+      "type": "integer",
+      "format": "int32",
+      "widget": "number",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "privileged.access.request.read",
+          "create": "privileged.access.request.create",
+          "update": "privileged.access.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Requested Minutes",
+        "placeholder": "Enter Requested Minutes",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "minimum",
+          "value": 15
+        },
+        {
+          "type": "maximum",
+          "value": 1440
+        },
+        {
+          "type": "format",
+          "value": "int32"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "status",
+      "label": "Status",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "privileged.access.request.read",
+          "create": "privileged.access.request.create",
+          "update": "privileged.access.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Status",
+        "placeholder": "Enter Status",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "maxLength",
+          "value": 10
+        }
+      ],
+      "rules": [],
+      "default": "pending"
+    },
+    {
+      "name": "decided_by_user_id",
+      "label": "Decided By User Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "App User",
+      "reference": {
+        "table": "iam_app_user",
+        "column": "app_user_id",
+        "responseField": "iam_app_user",
+        "lookup": {
+          "endpoint": "/iam_app_user",
+          "strategy": "remote",
+          "valueField": "app_user_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "privileged.access.request.read",
+          "create": "privileged.access.request.create",
+          "update": "privileged.access.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Decided By User Id",
+        "placeholder": "Select Decided By User Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "decided_at",
+      "label": "Decided At",
+      "section": "basic",
+      "type": "datetime",
+      "format": "date-time",
+      "widget": "datetime",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "privileged.access.request.read",
+          "create": "privileged.access.request.create",
+          "update": "privileged.access.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Decided At",
+        "placeholder": "Enter Decided At",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date-time"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "decision_note",
+      "label": "Decision Note",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "privileged.access.request.read",
+          "create": "privileged.access.request.create",
+          "update": "privileged.access.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Decision Note",
+        "placeholder": "Enter Decision Note",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "requested_at",
+      "label": "Requested At",
+      "section": "basic",
+      "type": "datetime",
+      "format": "date-time",
+      "widget": "datetime",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "privileged.access.request.read",
+          "create": "privileged.access.request.create",
+          "update": "privileged.access.request.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Requested At",
+        "placeholder": "Enter Requested At",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date-time"
+        }
+      ],
+      "rules": []
+    }
+  ]
+}

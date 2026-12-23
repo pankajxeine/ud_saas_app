@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ChoiceChipWrapper<T> extends StatefulWidget {
   final List<T> items;
@@ -25,6 +25,14 @@ class _ChoiceChipWrapperState<T> extends State<ChoiceChipWrapper<T>> {
   void initState() {
     super.initState();
     _selectedValue = widget.initialValue;
+  }
+
+  @override
+  void didUpdateWidget(covariant ChoiceChipWrapper<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialValue != widget.initialValue) {
+      _selectedValue = widget.initialValue;
+    }
   }
 
   @override

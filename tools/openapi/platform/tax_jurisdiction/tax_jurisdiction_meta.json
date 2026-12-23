@@ -1,0 +1,526 @@
+{
+  "entity": "TaxJurisdiction",
+  "title": "TaxJurisdiction",
+  "table": "platform_tax_jurisdiction",
+  "primaryKey": "tax_jurisdiction_id",
+  "api": [
+    {
+      "path": "/tax_jurisdiction",
+      "method": "GET",
+      "operation": "list",
+      "enabled": true,
+      "permission": "platform_tax_jurisdiction.operation.list"
+    },
+    {
+      "path": "/tax_jurisdiction",
+      "method": "POST",
+      "operation": "create",
+      "enabled": true,
+      "permission": "platform_tax_jurisdiction.operation.create"
+    },
+    {
+      "path": "/tax_jurisdiction/{tax_jurisdiction_id}",
+      "method": "GET",
+      "operation": "detail",
+      "enabled": true,
+      "permission": "platform_tax_jurisdiction.operation.detail"
+    },
+    {
+      "path": "/tax_jurisdiction/{tax_jurisdiction_id}",
+      "method": "PUT",
+      "operation": "update",
+      "enabled": true,
+      "permission": "platform_tax_jurisdiction.operation.update"
+    },
+    {
+      "path": "/tax_jurisdiction/{tax_jurisdiction_id}",
+      "method": "DELETE",
+      "operation": "delete",
+      "enabled": true,
+      "permission": "platform_tax_jurisdiction.operation.delete"
+    }
+  ],
+  "grid": {
+    "pageSize": 20,
+    "defaultSort": {
+      "field": "record_code",
+      "direction": "desc"
+    }
+  },
+  "search": {
+    "quickSearch": [
+      "record_code"
+    ],
+    "filters": []
+  },
+  "presentation": {
+    "title": {
+      "fields": [
+        "name",
+        "record_code"
+      ],
+      "fallback": "TaxJurisdiction"
+    },
+    "description": {
+      "fields": [
+        "country_code"
+      ]
+    },
+    "icon": "category",
+    "metadata": [
+      {
+        "field": "country_code",
+        "label": "Country Code",
+        "icon": "public"
+      }
+    ],
+    "statistics": [
+      {
+        "label": "Total TaxJurisdictions",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
+  "fields": [
+    {
+      "name": "record_code",
+      "label": "Record Code",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "tax.jurisdiction.read",
+          "create": "tax.jurisdiction.create",
+          "update": "tax.jurisdiction.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Record Code",
+        "placeholder": "Enter Record Code",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "table",
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "tax_jurisdiction_id",
+      "label": "Tax Jurisdiction Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "tax.jurisdiction.read",
+          "create": "tax.jurisdiction.create",
+          "update": "tax.jurisdiction.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Tax Jurisdiction Id",
+        "placeholder": "Select Tax Jurisdiction Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "table",
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "jurisdiction_code",
+      "label": "Jurisdiction Code",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "tax.jurisdiction.read",
+          "create": "tax.jurisdiction.create",
+          "update": "tax.jurisdiction.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Jurisdiction Code",
+        "placeholder": "Enter Jurisdiction Code",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "country_code",
+      "label": "Country Code",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "reference",
+      "group": "Country",
+      "reference": {
+        "table": "platform_country",
+        "column": "country_code",
+        "responseField": "platform_country",
+        "lookup": {
+          "endpoint": "/platform_country",
+          "strategy": "remote",
+          "valueField": "country_code",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "tax.jurisdiction.read",
+          "create": "tax.jurisdiction.create",
+          "update": "tax.jurisdiction.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Country Code",
+        "placeholder": "Select Country Code",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "subdivision_code",
+      "label": "Subdivision Code",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "tax.jurisdiction.read",
+          "create": "tax.jurisdiction.create",
+          "update": "tax.jurisdiction.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Subdivision Code",
+        "placeholder": "Enter Subdivision Code",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "maxLength",
+          "value": 6
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "name",
+      "label": "Name",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "tax.jurisdiction.read",
+          "create": "tax.jurisdiction.create",
+          "update": "tax.jurisdiction.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Name",
+        "placeholder": "Enter Name",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "tax_system",
+      "label": "Tax System",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "tax.jurisdiction.read",
+          "create": "tax.jurisdiction.create",
+          "update": "tax.jurisdiction.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Tax System",
+        "placeholder": "Enter Tax System",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "maxLength",
+          "value": 12
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "created_at",
+      "label": "Created At",
+      "section": "basic",
+      "type": "datetime",
+      "format": "date-time",
+      "widget": "datetime",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "tax.jurisdiction.read",
+          "create": "tax.jurisdiction.create",
+          "update": "tax.jurisdiction.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Created At",
+        "placeholder": "Enter Created At",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date-time"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "updated_at",
+      "label": "Updated At",
+      "section": "basic",
+      "type": "datetime",
+      "format": "date-time",
+      "widget": "datetime",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "tax.jurisdiction.read",
+          "create": "tax.jurisdiction.create",
+          "update": "tax.jurisdiction.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Updated At",
+        "placeholder": "Enter Updated At",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date-time"
+        }
+      ],
+      "rules": []
+    }
+  ]
+}

@@ -1,8 +1,9 @@
-import 'package:ud_sass_app/ui/shadcn/shared/theme/theme.dart';
+import 'package:material_ui/material_ui.dart';
 
-const Map<String, String> themeModes = {
-  'Light': 'light',
-  'Dark': 'dark',
+const Map<String, ThemeMode> themeModes = {
+  'Light': ThemeMode.light,
+  'Dark': ThemeMode.dark,
+  'System': ThemeMode.system,
 };
 
 const Map<String, double> radiusOptions = {
@@ -19,13 +20,6 @@ const Map<String, double> scalingOptions = {
   'Large': 1.15,
 };
 
-const Map<String, Density> densityOptions = {
-  'Compact': Density.compactDensity,
-  'Reduced': Density.reducedDensity,
-  'Default': Density.defaultDensity,
-  'Spacious': Density.spaciousDensity,
-};
-
 const Map<String, double> surfaceOpacityOptions = {
   'Solid': 1.0,
   'Frosted': 0.94,
@@ -39,5 +33,3 @@ const Map<String, double> surfaceBlurOptions = {
   'Medium': 8.0,
   'Strong': 12.0,
 };
-
-// List<ThemePreset> get _presetOptions => DocsThemeController.presets;

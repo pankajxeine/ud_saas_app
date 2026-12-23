@@ -2,7 +2,7 @@
 // Example: Create / Edit Form Page with confirmation dialog
 // Uses: Card, TextField, TextArea, Select, Button, Alert, Dialog, Text extensions
 
-import 'package:flutter/material.dart' hide Card, TextField;
+import 'package:material_ui/material_ui.dart' hide Card, TextField;
 import 'package:ud_sass_app/ui/shadcn/components/control/button/button.dart';
 import 'package:ud_sass_app/ui/shadcn/components/layout/card/card.dart';
 import 'package:ud_sass_app/ui/shadcn/components/display/text/text.dart';

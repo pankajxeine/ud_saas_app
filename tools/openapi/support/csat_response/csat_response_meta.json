@@ -1,0 +1,73 @@
+{
+  "entity": "Csat",
+  "title": "Csat",
+  "table": "support_csat_response",
+  "primaryKey": "id",
+  "api": [
+    {
+      "path": "/csat_response",
+      "method": "GET",
+      "operation": "list",
+      "enabled": true,
+      "permission": "support_csat_response.operation.list"
+    },
+    {
+      "path": "/csat_response",
+      "method": "POST",
+      "operation": "create",
+      "enabled": true,
+      "permission": "support_csat_response.operation.create"
+    },
+    {
+      "path": "/csat_response/{csat_response_id}",
+      "method": "GET",
+      "operation": "detail",
+      "enabled": true,
+      "permission": "support_csat_response.operation.detail"
+    },
+    {
+      "path": "/csat_response/{csat_response_id}",
+      "method": "PUT",
+      "operation": "update",
+      "enabled": true,
+      "permission": "support_csat_response.operation.update"
+    },
+    {
+      "path": "/csat_response/{csat_response_id}",
+      "method": "DELETE",
+      "operation": "delete",
+      "enabled": true,
+      "permission": "support_csat_response.operation.delete"
+    }
+  ],
+  "grid": {
+    "pageSize": 20,
+    "defaultSort": {
+      "field": "record_code",
+      "direction": "desc"
+    }
+  },
+  "search": {
+    "quickSearch": [
+      "record_code"
+    ],
+    "filters": []
+  },
+  "presentation": {
+    "title": {
+      "fields": [],
+      "fallback": "Csat"
+    },
+    "icon": "category",
+    "statistics": [
+      {
+        "label": "Total Csats",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
+      }
+    ]
+  },
+  "sections": [],
+  "fields": []
+}

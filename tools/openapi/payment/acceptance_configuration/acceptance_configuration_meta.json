@@ -1,0 +1,1132 @@
+{
+  "entity": "AcceptanceConfiguration",
+  "title": "AcceptanceConfiguration",
+  "table": "payment_acceptance_configuration",
+  "primaryKey": "acceptance_configuration_id",
+  "api": [
+    {
+      "path": "/acceptance_configuration",
+      "method": "GET",
+      "operation": "list",
+      "enabled": true,
+      "permission": "payment_acceptance_configuration.operation.list"
+    },
+    {
+      "path": "/acceptance_configuration",
+      "method": "POST",
+      "operation": "create",
+      "enabled": true,
+      "permission": "payment_acceptance_configuration.operation.create"
+    },
+    {
+      "path": "/acceptance_configuration/{acceptance_configuration_id}",
+      "method": "GET",
+      "operation": "detail",
+      "enabled": true,
+      "permission": "payment_acceptance_configuration.operation.detail"
+    },
+    {
+      "path": "/acceptance_configuration/{acceptance_configuration_id}",
+      "method": "PUT",
+      "operation": "update",
+      "enabled": true,
+      "permission": "payment_acceptance_configuration.operation.update"
+    },
+    {
+      "path": "/acceptance_configuration/{acceptance_configuration_id}",
+      "method": "DELETE",
+      "operation": "delete",
+      "enabled": true,
+      "permission": "payment_acceptance_configuration.operation.delete"
+    }
+  ],
+  "grid": {
+    "pageSize": 20,
+    "defaultSort": {
+      "field": "record_code",
+      "direction": "desc"
+    }
+  },
+  "search": {
+    "quickSearch": [
+      "record_code"
+    ],
+    "filters": []
+  },
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "AcceptanceConfiguration"
+    },
+    "icon": "category",
+    "statistics": [
+      {
+        "label": "Total AcceptanceConfigurations",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
+  "fields": [
+    {
+      "name": "record_code",
+      "label": "Record Code",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "acceptance.configuration.read",
+          "create": "acceptance.configuration.create",
+          "update": "acceptance.configuration.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Record Code",
+        "placeholder": "Enter Record Code",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "table",
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "acceptance_configuration_id",
+      "label": "Acceptance Configuration Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "acceptance.configuration.read",
+          "create": "acceptance.configuration.create",
+          "update": "acceptance.configuration.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Acceptance Configuration Id",
+        "placeholder": "Select Acceptance Configuration Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "table",
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "tenant_application_id",
+      "label": "Tenant Application Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "Pos Terminal",
+      "reference": {
+        "table": "payment_pos_terminal",
+        "column": "tenant_application_id",
+        "responseField": "payment_pos_terminal",
+        "lookup": {
+          "endpoint": "/payment_pos_terminal",
+          "strategy": "remote",
+          "valueField": "tenant_application_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "acceptance.configuration.read",
+          "create": "acceptance.configuration.create",
+          "update": "acceptance.configuration.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Tenant Application Id",
+        "placeholder": "Select Tenant Application Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "outlet_id",
+      "label": "Outlet Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "Pos Terminal",
+      "reference": {
+        "table": "payment_pos_terminal",
+        "column": "outlet_id",
+        "responseField": "payment_pos_terminal",
+        "lookup": {
+          "endpoint": "/payment_pos_terminal",
+          "strategy": "remote",
+          "valueField": "outlet_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "acceptance.configuration.read",
+          "create": "acceptance.configuration.create",
+          "update": "acceptance.configuration.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Outlet Id",
+        "placeholder": "Select Outlet Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "mode_code",
+      "label": "Mode Code",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "reference",
+      "group": "Acceptance Mode",
+      "reference": {
+        "table": "payment_acceptance_mode",
+        "column": "mode_code",
+        "responseField": "payment_acceptance_mode",
+        "lookup": {
+          "endpoint": "/payment_acceptance_mode",
+          "strategy": "remote",
+          "valueField": "mode_code",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "acceptance.configuration.read",
+          "create": "acceptance.configuration.create",
+          "update": "acceptance.configuration.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Mode Code",
+        "placeholder": "Select Mode Code",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "merchant_account_id",
+      "label": "Merchant Account Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "Pos Terminal",
+      "reference": {
+        "table": "payment_pos_terminal",
+        "column": "merchant_account_id",
+        "responseField": "payment_pos_terminal",
+        "lookup": {
+          "endpoint": "/payment_pos_terminal",
+          "strategy": "remote",
+          "valueField": "merchant_account_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "acceptance.configuration.read",
+          "create": "acceptance.configuration.create",
+          "update": "acceptance.configuration.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Merchant Account Id",
+        "placeholder": "Select Merchant Account Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "pos_terminal_id",
+      "label": "Pos Terminal Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "Pos Terminal",
+      "reference": {
+        "table": "payment_pos_terminal",
+        "column": "pos_terminal_id",
+        "responseField": "payment_pos_terminal",
+        "lookup": {
+          "endpoint": "/payment_pos_terminal",
+          "strategy": "remote",
+          "valueField": "pos_terminal_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "acceptance.configuration.read",
+          "create": "acceptance.configuration.create",
+          "update": "acceptance.configuration.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Pos Terminal Id",
+        "placeholder": "Select Pos Terminal Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "channel",
+      "label": "Channel",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "select",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "acceptance.configuration.read",
+          "create": "acceptance.configuration.create",
+          "update": "acceptance.configuration.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Channel",
+        "placeholder": "Enter Channel",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "maxLength",
+          "value": 10
+        }
+      ],
+      "rules": [],
+      "enum": [
+        "pos",
+        "web",
+        "mobile",
+        "backoffice"
+      ]
+    },
+    {
+      "name": "currency_code",
+      "label": "Currency Code",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "reference",
+      "group": "Currency",
+      "reference": {
+        "table": "platform_currency",
+        "column": "currency_code",
+        "responseField": "platform_currency",
+        "lookup": {
+          "endpoint": "/platform_currency",
+          "strategy": "remote",
+          "valueField": "currency_code",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "acceptance.configuration.read",
+          "create": "acceptance.configuration.create",
+          "update": "acceptance.configuration.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Currency Code",
+        "placeholder": "Select Currency Code",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "upi_flow",
+      "label": "Upi Flow",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "select",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "acceptance.configuration.read",
+          "create": "acceptance.configuration.create",
+          "update": "acceptance.configuration.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Upi Flow",
+        "placeholder": "Enter Upi Flow",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "maxLength",
+          "value": 10
+        }
+      ],
+      "rules": [],
+      "enum": [
+        "intent",
+        "dynamic_qr",
+        "static_qr"
+      ]
+    },
+    {
+      "name": "upi_vpa",
+      "label": "Upi Vpa",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "acceptance.configuration.read",
+          "create": "acceptance.configuration.create",
+          "update": "acceptance.configuration.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Upi Vpa",
+        "placeholder": "Enter Upi Vpa",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "upi_verified_at",
+      "label": "Upi Verified At",
+      "section": "basic",
+      "type": "datetime",
+      "format": "date-time",
+      "widget": "datetime",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "acceptance.configuration.read",
+          "create": "acceptance.configuration.create",
+          "update": "acceptance.configuration.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Upi Verified At",
+        "placeholder": "Enter Upi Verified At",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date-time"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "minimum_amount",
+      "label": "Minimum Amount",
+      "section": "basic",
+      "type": "number",
+      "format": "double",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "acceptance.configuration.read",
+          "create": "acceptance.configuration.create",
+          "update": "acceptance.configuration.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Minimum Amount",
+        "placeholder": "Enter Minimum Amount",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "double"
+        }
+      ],
+      "rules": [],
+      "default": 0
+    },
+    {
+      "name": "maximum_amount",
+      "label": "Maximum Amount",
+      "section": "basic",
+      "type": "number",
+      "format": "double",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "acceptance.configuration.read",
+          "create": "acceptance.configuration.create",
+          "update": "acceptance.configuration.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Maximum Amount",
+        "placeholder": "Enter Maximum Amount",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "double"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "capture_mode",
+      "label": "Capture Mode",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "select",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "acceptance.configuration.read",
+          "create": "acceptance.configuration.create",
+          "update": "acceptance.configuration.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Capture Mode",
+        "placeholder": "Enter Capture Mode",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "maxLength",
+          "value": 9
+        }
+      ],
+      "rules": [],
+      "default": "automatic",
+      "enum": [
+        "automatic",
+        "manual"
+      ]
+    },
+    {
+      "name": "is_enabled",
+      "label": "Is Enabled",
+      "section": "basic",
+      "type": "boolean",
+      "format": "boolean",
+      "widget": "switch",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "acceptance.configuration.read",
+          "create": "acceptance.configuration.create",
+          "update": "acceptance.configuration.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Is Enabled",
+        "placeholder": "",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [],
+      "rules": [],
+      "default": false
+    },
+    {
+      "name": "valid_from",
+      "label": "Valid From",
+      "section": "basic",
+      "type": "datetime",
+      "format": "date-time",
+      "widget": "datetime",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "acceptance.configuration.read",
+          "create": "acceptance.configuration.create",
+          "update": "acceptance.configuration.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Valid From",
+        "placeholder": "Enter Valid From",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date-time"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "valid_to",
+      "label": "Valid To",
+      "section": "basic",
+      "type": "datetime",
+      "format": "date-time",
+      "widget": "datetime",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "acceptance.configuration.read",
+          "create": "acceptance.configuration.create",
+          "update": "acceptance.configuration.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "nullable": true,
+      "ui": {
+        "label": "Valid To",
+        "placeholder": "Enter Valid To",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date-time"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "created_at",
+      "label": "Created At",
+      "section": "basic",
+      "type": "datetime",
+      "format": "date-time",
+      "widget": "datetime",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "acceptance.configuration.read",
+          "create": "acceptance.configuration.create",
+          "update": "acceptance.configuration.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Created At",
+        "placeholder": "Enter Created At",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date-time"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "updated_at",
+      "label": "Updated At",
+      "section": "basic",
+      "type": "datetime",
+      "format": "date-time",
+      "widget": "datetime",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "acceptance.configuration.read",
+          "create": "acceptance.configuration.create",
+          "update": "acceptance.configuration.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Updated At",
+        "placeholder": "Enter Updated At",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date-time"
+        }
+      ],
+      "rules": []
+    }
+  ]
+}

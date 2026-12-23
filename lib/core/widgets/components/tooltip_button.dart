@@ -1,29 +1,34 @@
-import 'package:ud_sass_app/ui/shadcn/components/control/button/button.dart';
-import 'package:ud_sass_app/ui/shadcn/components/layout/flex/flex.dart';
-import 'package:ud_sass_app/ui/shadcn/components/overlay/tooltip/tooltip.dart';
+import 'package:material_ui/material_ui.dart';
 
 class TooltipButton extends StatelessWidget {
-  final String tooltip;
+  final String label;
   final VoidCallback? onPressed;
-  final Widget icon;
+  final Widget child;
+  final ButtonStyle? style;
+  /// Retained as untyped compatibility parameters for older call sites.
+  /// Material styling is controlled through [style].
+  final Object? variant;
+  final Object? size;
 
   const TooltipButton({
     super.key,
-    required this.tooltip,
+    required this.label,
     this.onPressed,
-    required this.icon,
+    required this.child,
+    this.style,
+    this.variant,
+    this.size,
   });
 
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      tooltip: TooltipContainer(
-        child: Text(tooltip),
-      ),
+      message: label,
       waitDuration: const Duration(milliseconds: 300),
-      child: IconButton.outline(
+      child: FilledButton(
         onPressed: onPressed,
-        icon: icon,
+        style: style,
+        child: child,
       ),
     );
   }

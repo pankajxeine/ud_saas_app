@@ -1,0 +1,345 @@
+{
+  "entity": "TicketEscalation",
+  "title": "TicketEscalation",
+  "table": "support_ticket_escalation",
+  "primaryKey": "ticket_escalation_id",
+  "api": [
+    {
+      "path": "/ticket_escalation",
+      "method": "GET",
+      "operation": "list",
+      "enabled": true,
+      "permission": "support_ticket_escalation.operation.list"
+    },
+    {
+      "path": "/ticket_escalation",
+      "method": "POST",
+      "operation": "create",
+      "enabled": true,
+      "permission": "support_ticket_escalation.operation.create"
+    },
+    {
+      "path": "/ticket_escalation/{ticket_escalation_id}",
+      "method": "GET",
+      "operation": "detail",
+      "enabled": true,
+      "permission": "support_ticket_escalation.operation.detail"
+    },
+    {
+      "path": "/ticket_escalation/{ticket_escalation_id}",
+      "method": "PUT",
+      "operation": "update",
+      "enabled": true,
+      "permission": "support_ticket_escalation.operation.update"
+    },
+    {
+      "path": "/ticket_escalation/{ticket_escalation_id}",
+      "method": "DELETE",
+      "operation": "delete",
+      "enabled": true,
+      "permission": "support_ticket_escalation.operation.delete"
+    }
+  ],
+  "grid": {
+    "pageSize": 20,
+    "defaultSort": {
+      "field": "record_code",
+      "direction": "desc"
+    }
+  },
+  "search": {
+    "quickSearch": [
+      "record_code"
+    ],
+    "filters": []
+  },
+  "presentation": {
+    "title": {
+      "fields": [
+        "record_code"
+      ],
+      "fallback": "TicketEscalation"
+    },
+    "icon": "category",
+    "statistics": [
+      {
+        "label": "Total TicketEscalations",
+        "source": "pagination.total",
+        "icon": "analytics",
+        "color": "primary"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "basic",
+      "title": "Basic"
+    }
+  ],
+  "fields": [
+    {
+      "name": "record_code",
+      "label": "Record Code",
+      "section": "basic",
+      "type": "string",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "ticket.escalation.read",
+          "create": "ticket.escalation.create",
+          "update": "ticket.escalation.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Record Code",
+        "placeholder": "Enter Record Code",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "table",
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [],
+      "rules": []
+    },
+    {
+      "name": "ticket_escalation_id",
+      "label": "Ticket Escalation Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "text",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "ticket.escalation.read",
+          "create": "ticket.escalation.create",
+          "update": "ticket.escalation.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Ticket Escalation Id",
+        "placeholder": "Select Ticket Escalation Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "table",
+          "detail"
+        ],
+        "required": [],
+        "readOnly": [
+          "create",
+          "edit"
+        ]
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "ticket_id",
+      "label": "Ticket Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "Ticket",
+      "reference": {
+        "table": "support_ticket",
+        "column": "ticket_id",
+        "responseField": "support_ticket",
+        "lookup": {
+          "endpoint": "/support_ticket",
+          "strategy": "remote",
+          "valueField": "ticket_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "ticket.escalation.read",
+          "create": "ticket.escalation.create",
+          "update": "ticket.escalation.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Ticket Id",
+        "placeholder": "Select Ticket Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "escalation_rule_id",
+      "label": "Escalation Rule Id",
+      "section": "basic",
+      "type": "uuid",
+      "format": "string",
+      "widget": "reference",
+      "group": "Escalation Rule",
+      "reference": {
+        "table": "support_escalation_rule",
+        "column": "escalation_rule_id",
+        "responseField": "support_escalation_rule",
+        "lookup": {
+          "endpoint": "/support_escalation_rule",
+          "strategy": "remote",
+          "valueField": "escalation_rule_id",
+          "displayField": "name"
+        }
+      },
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "ticket.escalation.read",
+          "create": "ticket.escalation.create",
+          "update": "ticket.escalation.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Escalation Rule Id",
+        "placeholder": "Select Escalation Rule Id",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "create",
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "uuid"
+        }
+      ],
+      "rules": []
+    },
+    {
+      "name": "escalated_at",
+      "label": "Escalated At",
+      "section": "basic",
+      "type": "datetime",
+      "format": "date-time",
+      "widget": "datetime",
+      "description": null,
+      "title": null,
+      "security": {
+        "permissions": {
+          "read": "ticket.escalation.read",
+          "create": "ticket.escalation.create",
+          "update": "ticket.escalation.update"
+        },
+        "masking": {
+          "enabled": false,
+          "strategy": "none"
+        }
+      },
+      "ui": {
+        "label": "Escalated At",
+        "placeholder": "Enter Escalated At",
+        "hint": null,
+        "tooltip": null,
+        "helperText": null,
+        "icon": null,
+        "hidden": false
+      },
+      "visibility": {
+        "show": [
+          "create",
+          "edit",
+          "table",
+          "detail"
+        ],
+        "required": [
+          "edit"
+        ],
+        "readOnly": []
+      },
+      "validationRules": [
+        {
+          "type": "format",
+          "value": "date-time"
+        }
+      ],
+      "rules": []
+    }
+  ]
+}

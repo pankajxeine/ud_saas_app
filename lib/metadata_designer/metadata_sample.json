@@ -1,0 +1,981 @@
+{
+    "api": [
+        {
+            "path": "/contact/{contact_id}",
+            "method": "PUT",
+            "enabled": true,
+            "operation": "update",
+            "permission": "crm_contact.operation.update"
+        },
+        {
+            "path": "/contact",
+            "method": "GET",
+            "enabled": true,
+            "operation": "list",
+            "permission": "crm_contact.operation.list"
+        },
+        {
+            "path": "/contact",
+            "method": "POST",
+            "enabled": true,
+            "operation": "create",
+            "permission": "crm_contact.operation.create"
+        },
+        {
+            "path": "/contact/{contact_id}",
+            "method": "DELETE",
+            "enabled": true,
+            "operation": "delete",
+            "permission": "crm_contact.operation.delete"
+        },
+        {
+            "path": "/contact/{contact_id}",
+            "method": "GET",
+            "enabled": true,
+            "operation": "detail",
+            "permission": "crm_contact.operation.detail"
+        }
+    ],
+    "grid": {
+        "pageSize": 20,
+        "selection": {
+            "enabled": true,
+            "multiple": true
+        },
+        "defaultSort": {
+            "field": "record_code",
+            "direction": "desc"
+        }
+    },
+    "table": "crm_contact",
+    "title": "Contact",
+    "entity": "Contact",
+    "fields": [
+        {
+            "ui": {
+                "hint": null,
+                "icon": null,
+                "label": "Record Code",
+                "hidden": false,
+                "tooltip": null,
+                "helperText": null,
+                "placeholder": "Enter Record Code"
+            },
+            "name": "record_code",
+            "type": "string",
+            "label": "Record Code",
+            "rules": [],
+            "title": null,
+            "format": "string",
+            "widget": "text",
+            "readOnly": true,
+            "security": {
+                "masking": {
+                    "enabled": false,
+                    "strategy": "none"
+                },
+                "permissions": {
+                    "read": "contact.read",
+                    "create": "contact.create",
+                    "update": "contact.update"
+                }
+            },
+            "validation": [],
+            "visibility": {
+                "show": [
+                    "table",
+                    "detail"
+                ],
+                "readOnly": [
+                    "create",
+                    "edit"
+                ],
+                "required": []
+            },
+            "description": null,
+            "permissions": {
+                "read": true,
+                "create": false,
+                "update": false
+            }
+        },
+        {
+            "ui": {
+                "hint": null,
+                "icon": null,
+                "label": "Contact Id",
+                "hidden": false,
+                "tooltip": null,
+                "helperText": null,
+                "placeholder": "Select Contact Id"
+            },
+            "name": "contact_id",
+            "type": "uuid",
+            "label": "Contact Id",
+            "rules": [],
+            "title": null,
+            "format": "string",
+            "widget": "text",
+            "readOnly": true,
+            "security": {
+                "masking": {
+                    "enabled": false,
+                    "strategy": "none"
+                },
+                "permissions": {
+                    "read": "contact.read",
+                    "create": "contact.create",
+                    "update": "contact.update"
+                }
+            },
+            "validation": [
+                {
+                    "type": "format",
+                    "value": "uuid"
+                }
+            ],
+            "visibility": {
+                "show": [
+                    "table",
+                    "detail"
+                ],
+                "readOnly": [
+                    "create",
+                    "edit"
+                ],
+                "required": []
+            },
+            "description": null,
+            "permissions": {
+                "read": true,
+                "create": false,
+                "update": false
+            }
+        },
+        {
+            "ui": {
+                "hint": null,
+                "icon": null,
+                "label": "Account Id",
+                "hidden": false,
+                "tooltip": null,
+                "helperText": null,
+                "placeholder": "Select Account Id"
+            },
+            "name": "account_id",
+            "type": "uuid",
+            "group": "Account",
+            "label": "Account Id",
+            "rules": [],
+            "title": null,
+            "format": "string",
+            "widget": "reference",
+            "security": {
+                "masking": {
+                    "enabled": false,
+                    "strategy": "none"
+                },
+                "permissions": {
+                    "read": "contact.read",
+                    "create": "contact.create",
+                    "update": "contact.update"
+                }
+            },
+            "reference": {
+                "table": "crm_account",
+                "column": "account_id",
+                "lookup": {
+                    "endpoint": "/crm_account",
+                    "strategy": "remote",
+                    "valueField": "account_id",
+                    "displayField": "name"
+                }
+            },
+            "validation": [
+                {
+                    "type": "format",
+                    "value": "uuid"
+                }
+            ],
+            "visibility": {
+                "show": [
+                    "create",
+                    "edit",
+                    "table",
+                    "detail"
+                ],
+                "readOnly": [],
+                "required": [
+                    "create",
+                    "edit"
+                ]
+            },
+            "description": null,
+            "permissions": {
+                "read": true,
+                "create": true,
+                "update": true
+            }
+        },
+        {
+            "ui": {
+                "hint": null,
+                "icon": null,
+                "label": "First Name",
+                "hidden": false,
+                "tooltip": null,
+                "helperText": null,
+                "placeholder": "Enter First Name"
+            },
+            "name": "first_name",
+            "type": "string",
+            "label": "First Name",
+            "rules": [],
+            "title": null,
+            "format": "string",
+            "widget": "text",
+            "security": {
+                "masking": {
+                    "enabled": false,
+                    "strategy": "none"
+                },
+                "permissions": {
+                    "read": "contact.read",
+                    "create": "contact.create",
+                    "update": "contact.update"
+                }
+            },
+            "validation": [],
+            "visibility": {
+                "show": [
+                    "create",
+                    "edit",
+                    "table",
+                    "detail"
+                ],
+                "readOnly": [],
+                "required": [
+                    "create",
+                    "edit"
+                ]
+            },
+            "description": null,
+            "permissions": {
+                "read": true,
+                "create": true,
+                "update": true
+            }
+        },
+        {
+            "ui": {
+                "hint": null,
+                "icon": null,
+                "label": "Last Name",
+                "hidden": false,
+                "tooltip": null,
+                "helperText": null,
+                "placeholder": "Enter Last Name"
+            },
+            "name": "last_name",
+            "type": "string",
+            "label": "Last Name",
+            "rules": [],
+            "title": null,
+            "format": "string",
+            "widget": "text",
+            "security": {
+                "masking": {
+                    "enabled": false,
+                    "strategy": "none"
+                },
+                "permissions": {
+                    "read": "contact.read",
+                    "create": "contact.create",
+                    "update": "contact.update"
+                }
+            },
+            "validation": [],
+            "visibility": {
+                "show": [
+                    "create",
+                    "edit",
+                    "table",
+                    "detail"
+                ],
+                "readOnly": [],
+                "required": [
+                    "create",
+                    "edit"
+                ]
+            },
+            "description": null,
+            "permissions": {
+                "read": true,
+                "create": true,
+                "update": true
+            }
+        },
+        {
+            "ui": {
+                "hint": null,
+                "icon": null,
+                "label": "Email",
+                "hidden": false,
+                "tooltip": null,
+                "helperText": null,
+                "placeholder": "Enter Email"
+            },
+            "name": "email",
+            "type": "string",
+            "label": "Email",
+            "rules": [],
+            "title": null,
+            "format": "string",
+            "widget": "text",
+            "security": {
+                "masking": {
+                    "enabled": false,
+                    "strategy": "none"
+                },
+                "permissions": {
+                    "read": "contact.read",
+                    "create": "contact.create",
+                    "update": "contact.update"
+                }
+            },
+            "validation": [],
+            "visibility": {
+                "show": [
+                    "create",
+                    "edit",
+                    "table",
+                    "detail"
+                ],
+                "readOnly": [],
+                "required": [
+                    "create",
+                    "edit"
+                ]
+            },
+            "description": null,
+            "permissions": {
+                "read": true,
+                "create": true,
+                "update": true
+            }
+        },
+        {
+            "ui": {
+                "hint": null,
+                "icon": null,
+                "label": "Phone",
+                "hidden": false,
+                "tooltip": null,
+                "helperText": null,
+                "placeholder": "Enter Phone"
+            },
+            "name": "phone",
+            "type": "string",
+            "label": "Phone",
+            "rules": [],
+            "title": null,
+            "format": "string",
+            "widget": "text",
+            "nullable": true,
+            "security": {
+                "masking": {
+                    "enabled": false,
+                    "strategy": "none"
+                },
+                "permissions": {
+                    "read": "contact.read",
+                    "create": "contact.create",
+                    "update": "contact.update"
+                }
+            },
+            "validation": [],
+            "visibility": {
+                "show": [
+                    "create",
+                    "edit",
+                    "table",
+                    "detail"
+                ],
+                "readOnly": [],
+                "required": [
+                    "edit"
+                ]
+            },
+            "description": null,
+            "permissions": {
+                "read": true,
+                "create": true,
+                "update": true
+            }
+        },
+        {
+            "ui": {
+                "hint": null,
+                "icon": null,
+                "label": "Job Title",
+                "hidden": false,
+                "tooltip": null,
+                "helperText": null,
+                "placeholder": "Enter Job Title"
+            },
+            "name": "job_title",
+            "type": "string",
+            "label": "Job Title",
+            "rules": [],
+            "title": null,
+            "format": "string",
+            "widget": "text",
+            "nullable": true,
+            "security": {
+                "masking": {
+                    "enabled": false,
+                    "strategy": "none"
+                },
+                "permissions": {
+                    "read": "contact.read",
+                    "create": "contact.create",
+                    "update": "contact.update"
+                }
+            },
+            "validation": [],
+            "visibility": {
+                "show": [
+                    "create",
+                    "edit",
+                    "table",
+                    "detail"
+                ],
+                "readOnly": [],
+                "required": [
+                    "edit"
+                ]
+            },
+            "description": null,
+            "permissions": {
+                "read": true,
+                "create": true,
+                "update": true
+            }
+        },
+        {
+            "ui": {
+                "hint": null,
+                "icon": null,
+                "label": "Is Primary",
+                "hidden": false,
+                "tooltip": null,
+                "helperText": null,
+                "placeholder": ""
+            },
+            "name": "is_primary",
+            "type": "boolean",
+            "label": "Is Primary",
+            "rules": [],
+            "title": null,
+            "format": "boolean",
+            "widget": "switch",
+            "default": false,
+            "security": {
+                "masking": {
+                    "enabled": false,
+                    "strategy": "none"
+                },
+                "permissions": {
+                    "read": "contact.read",
+                    "create": "contact.create",
+                    "update": "contact.update"
+                }
+            },
+            "validation": [],
+            "visibility": {
+                "show": [
+                    "create",
+                    "edit",
+                    "table",
+                    "detail"
+                ],
+                "readOnly": [],
+                "required": [
+                    "edit"
+                ]
+            },
+            "description": null,
+            "permissions": {
+                "read": true,
+                "create": true,
+                "update": true
+            }
+        },
+        {
+            "ui": {
+                "hint": null,
+                "icon": null,
+                "label": "Is Billing",
+                "hidden": false,
+                "tooltip": null,
+                "helperText": null,
+                "placeholder": ""
+            },
+            "name": "is_billing",
+            "type": "boolean",
+            "label": "Is Billing",
+            "rules": [],
+            "title": null,
+            "format": "boolean",
+            "widget": "switch",
+            "default": false,
+            "security": {
+                "masking": {
+                    "enabled": false,
+                    "strategy": "none"
+                },
+                "permissions": {
+                    "read": "contact.read",
+                    "create": "contact.create",
+                    "update": "contact.update"
+                }
+            },
+            "validation": [],
+            "visibility": {
+                "show": [
+                    "create",
+                    "edit",
+                    "table",
+                    "detail"
+                ],
+                "readOnly": [],
+                "required": [
+                    "edit"
+                ]
+            },
+            "description": null,
+            "permissions": {
+                "read": true,
+                "create": true,
+                "update": true
+            }
+        },
+        {
+            "ui": {
+                "hint": null,
+                "icon": null,
+                "label": "Is Technical",
+                "hidden": false,
+                "tooltip": null,
+                "helperText": null,
+                "placeholder": ""
+            },
+            "name": "is_technical",
+            "type": "boolean",
+            "label": "Is Technical",
+            "rules": [],
+            "title": null,
+            "format": "boolean",
+            "widget": "switch",
+            "default": false,
+            "security": {
+                "masking": {
+                    "enabled": false,
+                    "strategy": "none"
+                },
+                "permissions": {
+                    "read": "contact.read",
+                    "create": "contact.create",
+                    "update": "contact.update"
+                }
+            },
+            "validation": [],
+            "visibility": {
+                "show": [
+                    "create",
+                    "edit",
+                    "table",
+                    "detail"
+                ],
+                "readOnly": [],
+                "required": [
+                    "edit"
+                ]
+            },
+            "description": null,
+            "permissions": {
+                "read": true,
+                "create": true,
+                "update": true
+            }
+        },
+        {
+            "ui": {
+                "hint": null,
+                "icon": null,
+                "label": "Marketing Consent",
+                "hidden": false,
+                "tooltip": null,
+                "helperText": null,
+                "placeholder": ""
+            },
+            "name": "marketing_consent",
+            "type": "boolean",
+            "label": "Marketing Consent",
+            "rules": [],
+            "title": null,
+            "format": "boolean",
+            "widget": "switch",
+            "default": false,
+            "security": {
+                "masking": {
+                    "enabled": false,
+                    "strategy": "none"
+                },
+                "permissions": {
+                    "read": "contact.read",
+                    "create": "contact.create",
+                    "update": "contact.update"
+                }
+            },
+            "validation": [],
+            "visibility": {
+                "show": [
+                    "create",
+                    "edit",
+                    "table",
+                    "detail"
+                ],
+                "readOnly": [],
+                "required": [
+                    "edit"
+                ]
+            },
+            "description": null,
+            "permissions": {
+                "read": true,
+                "create": true,
+                "update": true
+            }
+        },
+        {
+            "ui": {
+                "hint": null,
+                "icon": null,
+                "label": "Preferred Locale",
+                "hidden": false,
+                "tooltip": null,
+                "helperText": null,
+                "placeholder": "Enter Preferred Locale"
+            },
+            "name": "preferred_locale",
+            "type": "string",
+            "label": "Preferred Locale",
+            "rules": [],
+            "title": null,
+            "format": "string",
+            "widget": "text",
+            "default": "en-US",
+            "security": {
+                "masking": {
+                    "enabled": false,
+                    "strategy": "none"
+                },
+                "permissions": {
+                    "read": "contact.read",
+                    "create": "contact.create",
+                    "update": "contact.update"
+                }
+            },
+            "validation": [],
+            "visibility": {
+                "show": [
+                    "create",
+                    "edit",
+                    "table",
+                    "detail"
+                ],
+                "readOnly": [],
+                "required": [
+                    "edit"
+                ]
+            },
+            "description": null,
+            "permissions": {
+                "read": true,
+                "create": true,
+                "update": true
+            }
+        },
+        {
+            "ui": {
+                "hint": null,
+                "icon": null,
+                "label": "Created At",
+                "hidden": false,
+                "tooltip": null,
+                "helperText": null,
+                "placeholder": "Enter Created At"
+            },
+            "name": "created_at",
+            "type": "datetime",
+            "label": "Created At",
+            "rules": [],
+            "title": null,
+            "format": "date-time",
+            "widget": "datetime",
+            "readOnly": true,
+            "security": {
+                "masking": {
+                    "enabled": false,
+                    "strategy": "none"
+                },
+                "permissions": {
+                    "read": "contact.read",
+                    "create": "contact.create",
+                    "update": "contact.update"
+                }
+            },
+            "validation": [
+                {
+                    "type": "format",
+                    "value": "date-time"
+                }
+            ],
+            "visibility": {
+                "show": [
+                    "detail"
+                ],
+                "readOnly": [
+                    "create",
+                    "edit"
+                ],
+                "required": []
+            },
+            "description": null,
+            "permissions": {
+                "read": true,
+                "create": false,
+                "update": false
+            }
+        },
+        {
+            "ui": {
+                "hint": null,
+                "icon": null,
+                "label": "Created By",
+                "hidden": false,
+                "tooltip": null,
+                "helperText": null,
+                "placeholder": "Select Created By"
+            },
+            "name": "created_by",
+            "type": "uuid",
+            "label": "Created By",
+            "rules": [],
+            "title": null,
+            "format": "string",
+            "widget": "text",
+            "nullable": true,
+            "readOnly": true,
+            "security": {
+                "masking": {
+                    "enabled": false,
+                    "strategy": "none"
+                },
+                "permissions": {
+                    "read": "contact.read",
+                    "create": "contact.create",
+                    "update": "contact.update"
+                }
+            },
+            "validation": [
+                {
+                    "type": "format",
+                    "value": "uuid"
+                }
+            ],
+            "visibility": {
+                "show": [
+                    "detail"
+                ],
+                "readOnly": [
+                    "create",
+                    "edit"
+                ],
+                "required": []
+            },
+            "description": null,
+            "permissions": {
+                "read": true,
+                "create": false,
+                "update": false
+            }
+        },
+        {
+            "ui": {
+                "hint": null,
+                "icon": null,
+                "label": "Updated At",
+                "hidden": false,
+                "tooltip": null,
+                "helperText": null,
+                "placeholder": "Enter Updated At"
+            },
+            "name": "updated_at",
+            "type": "datetime",
+            "label": "Updated At",
+            "rules": [],
+            "title": null,
+            "format": "date-time",
+            "widget": "datetime",
+            "readOnly": true,
+            "security": {
+                "masking": {
+                    "enabled": false,
+                    "strategy": "none"
+                },
+                "permissions": {
+                    "read": "contact.read",
+                    "create": "contact.create",
+                    "update": "contact.update"
+                }
+            },
+            "validation": [
+                {
+                    "type": "format",
+                    "value": "date-time"
+                }
+            ],
+            "visibility": {
+                "show": [
+                    "detail"
+                ],
+                "readOnly": [
+                    "create",
+                    "edit"
+                ],
+                "required": []
+            },
+            "description": null,
+            "permissions": {
+                "read": true,
+                "create": false,
+                "update": false
+            }
+        },
+        {
+            "ui": {
+                "hint": null,
+                "icon": null,
+                "label": "Updated By",
+                "hidden": false,
+                "tooltip": null,
+                "helperText": null,
+                "placeholder": "Select Updated By"
+            },
+            "name": "updated_by",
+            "type": "uuid",
+            "label": "Updated By",
+            "rules": [],
+            "title": null,
+            "format": "string",
+            "widget": "text",
+            "nullable": true,
+            "readOnly": true,
+            "security": {
+                "masking": {
+                    "enabled": false,
+                    "strategy": "none"
+                },
+                "permissions": {
+                    "read": "contact.read",
+                    "create": "contact.create",
+                    "update": "contact.update"
+                }
+            },
+            "validation": [
+                {
+                    "type": "format",
+                    "value": "uuid"
+                }
+            ],
+            "visibility": {
+                "show": [
+                    "detail"
+                ],
+                "readOnly": [
+                    "create",
+                    "edit"
+                ],
+                "required": []
+            },
+            "description": null,
+            "permissions": {
+                "read": true,
+                "create": false,
+                "update": false
+            }
+        },
+        {
+            "ui": {
+                "hint": null,
+                "icon": null,
+                "label": "Deleted At",
+                "hidden": false,
+                "tooltip": null,
+                "helperText": null,
+                "placeholder": "Enter Deleted At"
+            },
+            "name": "deleted_at",
+            "type": "datetime",
+            "label": "Deleted At",
+            "rules": [],
+            "title": null,
+            "format": "date-time",
+            "widget": "datetime",
+            "nullable": true,
+            "readOnly": true,
+            "security": {
+                "masking": {
+                    "enabled": false,
+                    "strategy": "none"
+                },
+                "permissions": {
+                    "read": "contact.read",
+                    "create": "contact.create",
+                    "update": "contact.update"
+                }
+            },
+            "validation": [
+                {
+                    "type": "format",
+                    "value": "date-time"
+                }
+            ],
+            "visibility": {
+                "show": [
+                    "detail"
+                ],
+                "readOnly": [
+                    "create",
+                    "edit"
+                ],
+                "required": []
+            },
+            "description": null,
+            "permissions": {
+                "read": true,
+                "create": false,
+                "update": false
+            }
+        }
+    ],
+    "search": {
+        "filters": [],
+        "quickSearch": [
+            "record_code"
+        ]
+    },
+    "primaryKey": "contact_id"
+}

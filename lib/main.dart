@@ -1,22 +1,30 @@
-import 'dart:convert';
-
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:ud_sass_app/auth/core/bloc/auth_bloc.dart';
+import 'package:ud_sass_app/auth/core/data/auth_session_manager.dart';
+import 'package:ud_sass_app/core/api/rest_api.dart';
+
+// Import your actual AuthSessionManager file.
+
 import 'package:ud_sass_app/core/config/app_logger.dart';
 import 'package:ud_sass_app/core/config/environment.dart';
 import 'package:ud_sass_app/core/config/local_storage.dart';
-import 'package:ud_sass_app/core/theme/theme_cubit.dart';
-import 'package:ud_sass_app/core/theme/theme_state.dart';
-import 'package:yaml/yaml.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:ud_sass_app/core/layouts/bloc/layout/layout_cubit.dart';
+import 'package:ud_sass_app/core/layouts/bloc/navigation/navigation_cubit.dart';
+import 'package:ud_sass_app/core/theme/bloc/theme_cubit.dart';
 import 'package:ud_sass_app/di/injection.dart';
 
-import 'web_bridge.dart';
+import 'features/catalog/bloc/catalog_bloc.dart';
+import 'bootstrap/bloc/bootstrap_bloc.dart';
+import 'bootstrap/bloc/bootstrap_event.dart';
+import 'metadata_designer/bloc/metadata_bloc.dart';
+
 import 'app.dart';
 import 'core/theme/theme_utils.dart';
 
@@ -26,47 +34,128 @@ const bool enableWebSemantics = bool.fromEnvironment(
 );
 
 Future<void> main() async {
-  AppLogger.configure(isProduction: false);
-  final log = AppLogger.getLogger("main_local.dart");
-
-  ProfileConstants.setEnvironment(Environment.dev);
-  final apiBaseUrl = ProfileConstants.api.toString();
-  // if (apiBaseUrl != 'mock') {
-  //   RestApi.configureGlobal(baseUrl: apiBaseUrl);
-  // }
-
-  log.info("Starting App with env: {}", [Environment.dev.name]);
   WidgetsFlutterBinding.ensureInitialized();
+
+  // ------------------------------------------------------------
+  // Logger
+  // ------------------------------------------------------------
+  AppLogger.configure(isProduction: false);
+
+  final log = AppLogger.getLogger('main_local.dart');
+
+  log.info('Application startup started');
+
+  // ------------------------------------------------------------
+  // Environment
+  // ------------------------------------------------------------
+  ProfileConstants.setEnvironment(Environment.dev);
+
+  log.info('Environment configured: {}', [Environment.dev.name]);
+
+  // ------------------------------------------------------------
+  // Web Semantics
+  // ------------------------------------------------------------
   if (kIsWeb && enableWebSemantics) {
     SemanticsBinding.instance.ensureSemantics();
+    log.debug('Web semantics enabled');
   }
+
+  // ------------------------------------------------------------
+  // Dependency Injection
+  // ------------------------------------------------------------
   await configureDependencies();
-  const defaultLanguage = "en";
+
+  log.info('Dependency injection initialized');
+
+  // ------------------------------------------------------------
+  // Local Storage
+  // ------------------------------------------------------------
   AppLocalStorage().setStorage(StorageType.sharedPreferences);
+
+  log.info('Local storage initialized');
+
+  const defaultLanguage = 'en';
+
   await AppLocalStorage().save(StorageKeys.language.name, defaultLanguage);
 
-  final appConfig = await _loadAppConfig();
-  final prefs = await SharedPreferences.getInstance();
+  // ------------------------------------------------------------
+  // CRM Resource API
+  // ------------------------------------------------------------
+  // AuthSessionManager must already be registered in GetIt.
+  // This provider is called before every RestApi request.
+  RestApi.configureGlobal(
+    baseUrl: ProfileConstants.api.toString(),
+    accessTokenProvider: () async {
+      try {
+        final sessionManager = sl<AuthSessionManager>();
+
+        final session = await sessionManager.restoreSession();
+        final token = session?.accessToken;
+
+        log.debug(
+          'CRM access token provider: session available={}, token available={}',
+          [session != null, token != null && token.trim().isNotEmpty],
+        );
+
+        return token;
+      } catch (error, stack) {
+        log.error(
+          'Failed to retrieve CRM access token from AuthSessionManager',
+          [error, stack],
+        );
+
+        return null;
+      }
+    },
+  );
+
+  log.info('CRM RestApi configured: {}', [ProfileConstants.api.toString()]);
+
+  // ------------------------------------------------------------
+  // Theme Settings
+  // ------------------------------------------------------------
+  final SharedPreferences prefs = sl<SharedPreferences>();
+
   final settings = await loadSettings(prefs);
 
-  // runApp(AppRoot(
-  //   appConfig: appConfig,
-  //   settings: settings,
-  //   prefs: prefs,
-  // ));
-  runApp(MultiBlocProvider(
+  log.info('Theme settings loaded');
+
+  // ------------------------------------------------------------
+  // Global BLoC Providers
+  // ------------------------------------------------------------
+  runApp(
+    MultiBlocProvider(
       providers: [
-        BlocProvider<AppThemeCubit>.value(value: sl<AppThemeCubit>()),
+        BlocProvider<ThemeCubit>(
+          create: (_) =>
+              ThemeCubit(initialSettings: settings, preferences: prefs),
+        ),
+
+        BlocProvider<AuthBloc>.value(value: sl<AuthBloc>()),
+
+        BlocProvider<CatalogBloc>.value(value: sl<CatalogBloc>()),
+
+        BlocProvider<AppBootstrapBloc>(
+          create: (_) =>
+              sl<AppBootstrapBloc>()..add(const AppBootstrapRequested()),
+        ),
+
+        BlocProvider<MetadataBloc>.value(value: sl<MetadataBloc>()),
+
+        BlocProvider<NavigationCubit>.value(value: sl<NavigationCubit>()),
+
+        BlocProvider<LayoutCubit>.value(value: sl<LayoutCubit>()),
       ],
-      child: BlocBuilder<AppThemeCubit, AppThemeState>(
-          builder: (context, themeState) {
-        return _DeferredFirstFrameApp(
-          child:
-              AppRoot(appConfig: appConfig, settings: settings, prefs: prefs),
-        );
-      })));
-  _notifyWebAppReady();
+      child: const _DeferredFirstFrameApp(child: AppRoot()),
+    ),
+  );
+
+  log.info('Application runApp completed');
 }
+
+// --------------------------------------------------------------
+// Deferred First Frame
+// --------------------------------------------------------------
 
 class _DeferredFirstFrameApp extends StatefulWidget {
   const _DeferredFirstFrameApp({required this.child});
@@ -83,8 +172,10 @@ class _DeferredFirstFrameAppState extends State<_DeferredFirstFrameApp> {
   @override
   void initState() {
     super.initState();
+
     SchedulerBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+
       setState(() {
         _ready = true;
       });
@@ -97,39 +188,4 @@ class _DeferredFirstFrameAppState extends State<_DeferredFirstFrameApp> {
   }
 }
 
-Future<Map<String, Object?>> _loadAppConfig() async {
-  try {
-    final raw = await rootBundle.loadString('docs.json');
-    return jsonDecode(raw) as Map<String, Object?>;
-  } catch (_) {
-    return {'flavor': 'local'};
-  }
-}
-
-void _notifyWebAppReady() {
-  if (!kIsWeb) return;
-  SchedulerBinding.instance.addPostFrameCallback((_) {
-    dispatchWebAppReady();
-  });
-}
-
-String getReleaseTagName() {
-  return 'Release';
-}
-
-String? loadPackageVersion(String rawLock) {
-  final lock = loadYaml(rawLock);
-  if (lock is! YamlMap) {
-    return null;
-  }
-  final packages = lock['packages'];
-  if (packages is! YamlMap) {
-    return null;
-  }
-  final dep = packages['shadcn_flutter'];
-  if (dep is! YamlMap) {
-    return null;
-  }
-  final version = dep['version'];
-  return version is String ? version : null;
-}
+String getReleaseTagName() => 'Release';

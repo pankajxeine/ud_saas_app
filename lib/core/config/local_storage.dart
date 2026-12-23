@@ -3,7 +3,7 @@
 // It uses shared preferences and get storage to store data locally.
 // It also contains the implementation of the cache for the application.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import './app_logger.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -24,21 +24,45 @@ class AppLocalStorageCached {
   static late List<String>? roles;
   static late String? language;
   static late String? username;
+  static late String? selectedApplicationId;
   static late String? theme;
   static late String? brightness;
+  static late String? refreshToken;
+  static late String? accessTokenExpiresAtValue;
+
+  static DateTime? get accessTokenExpiry {
+    final value = accessTokenExpiresAtValue;
+    if (value == null || value.isEmpty) return null;
+
+    return DateTime.tryParse(value)?.toUtc();
+  }
 
   static Future<void> loadCache() async {
     _log.trace("Loading cache");
+
     accessToken = await AppLocalStorage().read(StorageKeys.accessToken.name);
+
+    refreshToken = await AppLocalStorage().read(StorageKeys.refreshToken.name);
+
+    accessTokenExpiresAtValue = await AppLocalStorage().read(
+      StorageKeys.accessTokenExpiresAt.name,
+    );
+
     roles = await AppLocalStorage().read(StorageKeys.roles.name);
     language = await AppLocalStorage().read(StorageKeys.language.name) ?? "en";
     username = await AppLocalStorage().read(StorageKeys.username.name);
+
+    selectedApplicationId = await AppLocalStorage().read(
+      StorageKeys.selectedApplicationId.name,
+    );
+
     theme = await AppLocalStorage().read(StorageKeys.theme.name) ?? "classic";
     brightness =
         await AppLocalStorage().read(StorageKeys.brightness.name) ?? "light";
+
     _log.trace(
-      "Loaded cache with username:{}, roles:{}, language:{}, jwtToken:{}, theme:{}, brightness:{}",
-      [username, roles, language, accessToken, theme, brightness],
+      "Loaded cache with username:{}, roles:{}, language:{}, theme:{}, brightness:{}",
+      [username, roles, language, theme, brightness],
     );
   }
 }
@@ -46,12 +70,16 @@ class AppLocalStorageCached {
 /// LocalStorage predefined keys
 enum StorageKeys {
   accessToken,
+  refreshToken,
+  accessTokenExpiresAt,
   loggedUser,
   roles,
   language,
   username,
+  selectedApplicationId,
+  tenantId,
   theme,
-  brightness
+  brightness,
 }
 
 /// Application Local Storage
@@ -96,7 +124,7 @@ class SharedPreferencesStrategy implements StorageStrategy {
   /// throws Exception if value type is not supported
   @override
   Future<bool> save(String key, dynamic value) async {
-    _log.trace("Saving data to local storage {} {}", [key, value]);
+    _log.trace("Saving data to local storage {}", [key]);
     final prefs = await _prefs;
     try {
       if (value is String) {
@@ -114,7 +142,7 @@ class SharedPreferencesStrategy implements StorageStrategy {
       }
 
       await AppLocalStorageCached.loadCache();
-      _log.trace("Saved data to local storage {} {}", [key, value]);
+      _log.trace("Saved data to local storage {}", [key]);
       return true;
     } catch (e) {
       _log.error("Error saving data to local storage: {}, {}", [key, e]);
@@ -198,12 +226,12 @@ class GetStorageStrategy implements StorageStrategy {
   /// Save data to local storage <br>
   @override
   Future<bool> save(String key, dynamic value) async {
-    _log.trace("Saving data to local storage {} {}", [key, value]);
+    _log.trace("Saving data to local storage {}", [key]);
     final prefs = await _prefs;
     try {
       prefs.write(key, value);
       await AppLocalStorageCached.loadCache();
-      _log.trace("Saved data to local storage {} {}", [key, value]);
+      _log.trace("Saved data to local storage {}", [key]);
       return true;
     } catch (e) {
       _log.error("Error saving data to local storage: {}, {}", [key, e]);

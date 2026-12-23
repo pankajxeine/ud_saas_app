@@ -1,112 +1,126 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:ud_sass_app/ui/shadcn/shared/theme/color_scheme.dart'
-    as shadcn_colors;
-import 'package:ud_sass_app/ui/shadcn/shared/theme/theme.dart' as shadcn_theme;
-import 'package:ud_sass_app/ui/shadcn/shared/theme/preset_themes.dart';
-
 import 'package:ud_sass_app/data/layout_setting.dart';
+import 'package:ud_sass_app/core/layouts/layout/app_layout_config.dart';
+import 'package:ud_sass_app/state/app_storage.dart';
 
-import 'theme_state.dart';
+import 'app_theme.dart';
+import 'app_theme_palette.dart';
+import 'theme_app.dart';
+import 'theme_app_edits.dart';
 
-const String kPrefsThemePresetId = 'themePresetId';
-const String kPrefsThemeMode = 'themeMode';
-const String kPrefsCustomScheme = 'colorScheme';
-const String kPrefsCustomSchemeLight = 'colorSchemeLight';
-const String kPrefsCustomSchemeDark = 'colorSchemeDark';
-const String kPrefsRadius = 'radius';
-const String kPrefsScaling = 'scaling';
-const String kPrefsSurfaceOpacity = 'surfaceOpacity';
-const String kPrefsSurfaceBlur = 'surfaceBlur';
-const String kPrefsDensityBaseContainerPadding = 'densityBaseContainerPadding';
-const String kPrefsDensityBaseGap = 'densityBaseGap';
-const String kPrefsDensityBaseContentPadding = 'densityBaseContentPadding';
-const double kMinReadableSurfaceOpacity = 0.78;
+const kPrefsThemeMode = 'themeMode';
+const kPrefsThemePresetId = 'themePresetId';
+const kPrefsSeedColor = 'seedColor';
+const kPrefsRadius = 'radius';
+const kPrefsScaling = 'scaling';
+const kPrefsSurfaceOpacity = 'surfaceOpacity';
+const kPrefsSurfaceBlur = 'surfaceBlur';
+const kPrefsDensityBaseContainerPadding = 'density.baseContainerPadding';
+const kPrefsDensityBaseGap = 'density.baseGap';
+const kPrefsDensityBaseContentPadding = 'density.baseContentPadding';
+const kPrefsLayoutShowAppBar = 'layout.showAppBar';
+const kPrefsLayoutShowSidebar = 'layout.showSidebar';
+const kPrefsLayoutShowNavigationRail = 'layout.showNavigationRail';
+const kPrefsLayoutShowBottomNavigation = 'layout.showBottomNavigation';
+const kPrefsLayoutBackgroundGradient = 'layout.backgroundGradient';
+const kPrefsLayoutSurfaceGradient = 'layout.surfaceGradient';
 
-double normalizeDocsSurfaceOpacity(double opacity) {
-  return opacity.clamp(kMinReadableSurfaceOpacity, 1.0);
-}
-
-String toHexColor(Color color) {
-  final value = color.toARGB32().toRadixString(16).padLeft(8, '0');
-  return '#${value.substring(2)}';
-}
-
-shadcn_colors.ColorScheme _schemeForPreset(
-  String presetId,
-  Brightness brightness,
-) {
-  final preset = colorPresets.firstWhere(
-    (preset) => preset.id == presetId,
-    orElse: () => colorPresets.first,
-  );
-  return brightness == Brightness.dark ? preset.dark : preset.light;
-}
-
-RegistryThemePresetTokens tokensForPreset(
-  String presetId,
-  Brightness brightness,
-) {
-  final preset = colorPresets.firstWhere(
-    (preset) => preset.id == presetId,
-    orElse: () => colorPresets.first,
-  );
-  return brightness == Brightness.dark ? preset.darkTokens : preset.lightTokens;
-}
-
-shadcn_theme.Density? densityFromPrefs(SharedPreferences prefs) {
-  final container = prefs.getDouble(kPrefsDensityBaseContainerPadding);
-  final gap = prefs.getDouble(kPrefsDensityBaseGap);
-  final content = prefs.getDouble(kPrefsDensityBaseContentPadding);
-  if (container == null || gap == null || content == null) {
-    return null;
+Future<LayoutSettings> loadSettings(SharedPreferences preferences) async {
+  ThemeApp document;
+  final savedDocument = preferences.getString(kAppThemeDocumentKey);
+  if (savedDocument != null) {
+    try {
+      final decoded = jsonDecode(savedDocument);
+      if (decoded is! Map)
+        throw const FormatException('Invalid theme document');
+      document = ThemeApp.fromJson(Map<String, Object?>.from(decoded));
+    } catch (_) {
+      document = ThemeApp.fromPreset('neutral');
+    }
+  } else {
+    final preset = preferences.getString(kPrefsThemePresetId) ?? 'neutral';
+    try {
+      document = ThemeApp.fromPreset(preset == 'zinc' ? 'neutral' : preset);
+    } catch (_) {
+      document = ThemeApp.fromPreset('neutral');
+    }
+    final legacyDark = preferences.getString('colorSchemeDark');
+    if (legacyDark != null) {
+      try {
+        final value = jsonDecode(legacyDark);
+        if (value is Map && value['primary'] is String) {
+          document = document.withDarkColor(
+            'primary',
+            value['primary'] as String,
+          );
+        }
+      } catch (_) {}
+    }
   }
-  return shadcn_theme.Density(
+
+  final mode = switch ((preferences.getString(kPrefsThemeMode) ?? 'system')
+      .toLowerCase()) {
+    'light' => ThemeMode.light,
+    'dark' => ThemeMode.dark,
+    _ => ThemeMode.system,
+  };
+  final radius = preferences.getDouble(kPrefsRadius);
+  if (radius != null && radius.isFinite && radius >= 0) {
+    document = document.withRadiusPx(radius * 16);
+  }
+  final density = _density(preferences);
+  final savedSeedColor = preferences.getInt(kPrefsSeedColor);
+  return LayoutSettings(
+    themeDocument: document,
+    themeMode: mode,
+    initialPath: preferences.getString('initialPath') ?? '/login',
+    scaling: preferences.getDouble(kPrefsScaling) ?? 1,
+    density: density,
+    seedColor: savedSeedColor == null
+        ? AppThemePalette.defaultColor
+        : Color(savedSeedColor),
+    layoutConfig: _layoutConfig(preferences),
+  );
+}
+
+AppLayoutConfig? _layoutConfig(SharedPreferences preferences) {
+  final hasSavedLayout =
+      preferences.containsKey(kPrefsLayoutShowAppBar) ||
+      preferences.containsKey(kPrefsLayoutShowSidebar) ||
+      preferences.containsKey(kPrefsLayoutShowNavigationRail) ||
+      preferences.containsKey(kPrefsLayoutShowBottomNavigation) ||
+      preferences.containsKey(kPrefsLayoutBackgroundGradient) ||
+      preferences.containsKey(kPrefsLayoutSurfaceGradient);
+
+  if (!hasSavedLayout) return null;
+
+  return AppLayoutConfig(
+    showAppBar: preferences.getBool(kPrefsLayoutShowAppBar) ?? true,
+    showSidebar: preferences.getBool(kPrefsLayoutShowSidebar) ?? true,
+    showNavigationRail:
+        preferences.getBool(kPrefsLayoutShowNavigationRail) ?? true,
+    showBottomNavigation:
+        preferences.getBool(kPrefsLayoutShowBottomNavigation) ?? true,
+    useBackgroundGradient:
+        preferences.getBool(kPrefsLayoutBackgroundGradient) ?? true,
+    useSurfaceGradient:
+        preferences.getBool(kPrefsLayoutSurfaceGradient) ?? true,
+  );
+}
+
+AppDensity _density(SharedPreferences preferences) {
+  final container = preferences.getDouble(kPrefsDensityBaseContainerPadding);
+  final gap = preferences.getDouble(kPrefsDensityBaseGap);
+  final content = preferences.getDouble(kPrefsDensityBaseContentPadding);
+  if (container == null || gap == null || content == null)
+    return AppDensity.standard;
+  return AppDensity(
     baseContainerPadding: container,
     baseGap: gap,
     baseContentPadding: content,
-  );
-}
-
-Future<LayoutSettings> loadSettings(SharedPreferences prefs) async {
-  final presetId = prefs.getString(kPrefsThemePresetId) ?? 'zinc';
-  final themeMode = prefs.getString(kPrefsThemeMode) ?? 'dark';
-  final brightness = themeMode == 'dark' ? Brightness.dark : Brightness.light;
-  shadcn_colors.ColorScheme scheme;
-  final customRaw = prefs.getString(
-        brightness == Brightness.dark
-            ? kPrefsCustomSchemeDark
-            : kPrefsCustomSchemeLight,
-      ) ??
-      prefs.getString(kPrefsCustomScheme);
-  if (presetId == 'custom' && customRaw != null) {
-    scheme = shadcn_colors.ColorScheme.fromMap(
-      jsonDecode(customRaw) as Map<String, dynamic>,
-    );
-  } else {
-    scheme = _schemeForPreset(presetId, brightness);
-  }
-  final hasRadiusPref = prefs.containsKey(kPrefsRadius);
-  final presetTokens = tokensForPreset(presetId, brightness);
-  final resolvedRadius = hasRadiusPref
-      ? (prefs.getDouble(kPrefsRadius) ?? presetTokens.radius)
-      : (presetId == 'custom' ? 0.1 : presetTokens.radius);
-  final resolvedDensity = densityFromPrefs(prefs) ?? presetTokens.density;
-  final storedPath = prefs.getString('initialPath');
-  return LayoutSettings(
-    colorScheme: scheme,
-    radius: resolvedRadius,
-    scaling: prefs.getDouble(kPrefsScaling) ?? 1.0,
-    surfaceOpacity: normalizeDocsSurfaceOpacity(
-      prefs.getDouble(kPrefsSurfaceOpacity) ?? 1.0,
-    ),
-    surfaceBlur: prefs.getDouble(kPrefsSurfaceBlur) ?? 0.0,
-    density: resolvedDensity,
-    initialPath: storedPath ?? '/',
-    presetId: presetId,
-    brightness: brightness,
   );
 }

@@ -9,9 +9,6 @@ List<String> allowedPaths = [
   '/login-otp-verify',
   '/authenticate/send-otp',
   '/authenticate/verify-otp',
-  '/emails',
-  '/home',
-  '/dashbaord'
 ];
 
 List<String> authPaths = [
@@ -19,6 +16,4 @@ List<String> authPaths = [
   '/authenticate',
   '/login-otp',
   '/login-otp-verify',
-  '/dashbaord',
-  '/settings'
 ];

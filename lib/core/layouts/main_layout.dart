@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' hide Theme;
+import 'package:material_ui/material_ui.dart' hide Theme;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'bloc/layout/layout_cubit.dart';

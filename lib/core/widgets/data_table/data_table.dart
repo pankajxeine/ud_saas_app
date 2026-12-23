@@ -1,8 +1,5 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:trina_grid/trina_grid.dart';
-import 'package:ud_sass_app/ui/shadcn/components/control/button/button.dart';
-import 'package:ud_sass_app/ui/shadcn/components/layout/flex/flex.dart';
-import 'package:ud_sass_app/ui/shadcn/shared/icons/bootstrap_icons.dart';
-import 'package:ud_sass_app/ui/shadcn/shared/theme/theme.dart';
 
 export 'package:trina_grid/trina_grid.dart'
     show
@@ -12,7 +9,11 @@ export 'package:trina_grid/trina_grid.dart'
         TrinaRow,
         TrinaCell,
         TrinaGridStateManager;
+export 'data_table_header.dart' show DataTableHeader;
+export 'mobile_data_table.dart' show MobileDataTableView, MobileDataTableFooter;
 
+import 'data_table_header.dart';
+import 'mobile_data_table.dart';
 import 'pagination_footer.dart';
 
 abstract final class AppRadius {
@@ -27,74 +28,231 @@ abstract final class AppRadius {
 
 /// The themed data grid.
 ///
-/// Spike B found that `trina_grid` does **not** inherit the shadcn theme even
-/// though it depends on `shadcn_ui`: it ships its own hamburger column
+/// The wrapper centralizes Material styling for the Trina grid and responsive
 /// affordances, a bright-blue pagination footer that clashes with the slate
 /// palette, and columns that leave a dead zone rather than filling the width.
 ///
 /// This widget is where that is fixed, once, for every screen. It is also the
 /// clearest argument for the wrapper layer existing at all — the theming has to
 /// live somewhere, and this keeps it out of twenty-two feature files.
-class DataTable extends StatelessWidget {
-  const DataTable({
+class AppDataTable extends StatefulWidget {
+  const AppDataTable({
     super.key,
     required this.columns,
     required this.rows,
+    this.title,
+    this.subtitle,
+    this.headerActionsBuilder,
     this.onLoaded,
     this.onRowTap,
-    this.rowActionIcon = BootstrapIcons.arrowsMove,
+    this.onRowEdit,
+    this.rowActionIcon = Icons.visibility_outlined,
     this.rowActionTooltip = 'Open',
     this.pageSize = 25,
     this.paginate = true,
+    this.mobilePageSize = 10,
+    this.mobilePageSizes = const <int>[5, 10, 20, 50],
+    this.mobileRowKey,
+    this.onMobileSelectionChanged,
+    this.mobileBreakpoint = 640,
+    this.customHeader,
   });
 
   final List<TrinaColumn> columns;
   final List<TrinaRow<dynamic>> rows;
+  final String? title;
+  final String? subtitle;
+  final Widget? headerActionsBuilder;
   final void Function(TrinaGridStateManager)? onLoaded;
+  final Widget? customHeader;
 
   /// Opens the row. Rendered as an explicit trailing action column, because
   /// double-tap is undiscoverable and, on desktop, trina_grid detects it with
   /// a manual timing window that is easy to miss. Double-tap still works as a
   /// shortcut for anyone who tries it.
   final void Function(int rowIdx)? onRowTap;
+  final void Function(int rowIdx)? onRowEdit;
 
   final IconData rowActionIcon;
   final String rowActionTooltip;
   final int pageSize;
   final bool paginate;
+  final int mobilePageSize;
+  final List<int> mobilePageSizes;
+  final String Function(TrinaRow<dynamic> row)? mobileRowKey;
+  final ValueChanged<Set<String>>? onMobileSelectionChanged;
+  final double mobileBreakpoint;
 
-  void handleOnRowChecked(TrinaGridOnRowCheckedEvent event) {
-    if (event.isRow) {
-      // or event.isAll
-      print('Toggled A Row.');
-      print(event.row?.cells['column1']?.value);
-    } else {
-      print('Toggled All Rows.');
-      // print(stateManager.checkedRows.length);
+  @override
+  State<AppDataTable> createState() => _DataTableState();
+}
+
+class _DataTableState extends State<AppDataTable> {
+  static const EdgeInsets _contentPadding = EdgeInsets.all(16);
+
+  int _mobilePage = 1;
+  late int _mobilePageSize = widget.mobilePageSize;
+  final Set<String> _selectedMobileRows = <String>{};
+
+  @override
+  void didUpdateWidget(covariant AppDataTable oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.mobilePageSize != oldWidget.mobilePageSize) {
+      _mobilePageSize = widget.mobilePageSize;
+      _mobilePage = 1;
     }
+    _mobilePage = _mobilePage.clamp(1, _mobilePageCount).toInt();
   }
 
   @override
   Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
-    final t = Theme.of(context).typography;
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final bool compact = constraints.maxWidth < widget.mobileBreakpoint;
+        final bool hasHeader =
+            widget.customHeader != null ||
+            widget.title != null ||
+            widget.subtitle != null;
+        return Padding(
+          padding: _contentPadding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              if (!compact && hasHeader) ...<Widget>[
+                _header(context, constraints, includeActions: false),
+                const SizedBox(height: 8),
+              ],
+              if (widget.headerActionsBuilder != null) ...<Widget>[
+                widget.headerActionsBuilder!,
+                const SizedBox(height: 8),
+              ],
 
+              Expanded(
+                child: compact
+                    ? _buildMobileView(
+                        _header(context, constraints, includeActions: false),
+                      )
+                    : _buildDesktopGrid(context),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  int get _mobilePageCount =>
+      widget.rows.isEmpty ? 1 : (widget.rows.length / _mobilePageSize).ceil();
+
+  List<TrinaRow<dynamic>> get _mobileRows {
+    final int page = _mobilePage.clamp(1, _mobilePageCount).toInt();
+    final int start = (page - 1) * _mobilePageSize;
+    return widget.rows.skip(start).take(_mobilePageSize).toList();
+  }
+
+  String _rowKey(TrinaRow<dynamic> row) {
+    final String Function(TrinaRow<dynamic>)? keyBuilder = widget.mobileRowKey;
+    if (keyBuilder != null) {
+      return keyBuilder(row);
+    }
+    if (widget.columns.isNotEmpty) {
+      final Object? value = row.cells[widget.columns.first.field]?.value;
+      if (value != null) {
+        return value.toString();
+      }
+    }
+    return identityHashCode(row).toString();
+  }
+
+  void _toggleRowSelection(String key) {
+    setState(() {
+      if (!_selectedMobileRows.add(key)) {
+        _selectedMobileRows.remove(key);
+      }
+    });
+    widget.onMobileSelectionChanged?.call(
+      Set<String>.unmodifiable(_selectedMobileRows),
+    );
+  }
+
+  void _toggleVisibleSelection() {
+    final List<String> visibleKeys = _mobileRows.map(_rowKey).toList();
+    final bool allSelected =
+        visibleKeys.isNotEmpty &&
+        visibleKeys.every(_selectedMobileRows.contains);
+    setState(() {
+      if (allSelected) {
+        _selectedMobileRows.removeAll(visibleKeys);
+      } else {
+        _selectedMobileRows.addAll(visibleKeys);
+      }
+    });
+    widget.onMobileSelectionChanged?.call(
+      Set<String>.unmodifiable(_selectedMobileRows),
+    );
+  }
+
+  Widget _buildMobileView(Widget header) => MobileDataTableView(
+    columns: widget.columns,
+    rows: _mobileRows,
+    header: header,
+    selectedRowKeys: _selectedMobileRows,
+    rowKey: _rowKey,
+    onSelectionChanged: _toggleRowSelection,
+    onSelectVisible: _toggleVisibleSelection,
+    page: _mobilePage.clamp(1, _mobilePageCount).toInt(),
+    pageCount: _mobilePageCount,
+    pageSize: _mobilePageSize,
+    pageSizes: <int>{
+      ...widget.mobilePageSizes.where((int size) => size > 0),
+      _mobilePageSize,
+    }.toList()..sort(),
+    totalRows: widget.rows.length,
+    onPreviousPage: _mobilePage > 1
+        ? () => setState(() => _mobilePage--)
+        : null,
+    onNextPage: _mobilePage < _mobilePageCount
+        ? () => setState(() => _mobilePage++)
+        : null,
+    onPageSizeChanged: (int value) {
+      setState(() {
+        _mobilePageSize = value;
+        _mobilePage = 1;
+      });
+    },
+    onRowTap: widget.onRowTap,
+    rowIndexOffset: (_mobilePage - 1) * _mobilePageSize,
+  );
+
+  Widget _buildDesktopGrid(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    final bool hasFilterableColumns = widget.columns.any(
+      (TrinaColumn column) =>
+          !column.hide && column.filterWidgetDelegate != null,
+    );
     return ClipRRect(
       borderRadius: AppRadius.allMd,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          border: Border.all(color: c.border),
+          color: c.surface,
+          border: Border.all(color: c.outline),
           borderRadius: AppRadius.allMd,
         ),
+
         child: TrinaGrid(
           columns: [
-            ...columns,
-            if (onRowTap != null)
+            ...widget.columns,
+            if (widget.onRowTap != null || widget.onRowEdit != null)
               TrinaColumn(
                 title: '',
                 field: '_actions',
-                width: 64,
-                minWidth: 64,
+                width: widget.onRowTap != null && widget.onRowEdit != null
+                    ? 104
+                    : 64,
+                minWidth: widget.onRowTap != null && widget.onRowEdit != null
+                    ? 104
+                    : 64,
                 readOnly: true,
                 enableSorting: false,
                 enableColumnDrag: false,
@@ -102,21 +260,34 @@ class DataTable extends StatelessWidget {
                 enableDropToResize: false,
                 textAlign: TrinaColumnTextAlign.center,
                 type: TrinaColumnType.text(),
-                renderer: (ctx) => Center(
-                  child: IconButton.outline(
-                    icon: Icon(rowActionIcon, size: 16),
-                    // tooltip: rowActionTooltip,
-                    // color: c.mutedForeground,
-                    // splashRadius: 16,
-                    // visualDensity: VisualDensity.compact,
-                    onPressed: () => onRowTap!(ctx.rowIdx),
-                  ),
+                renderer: (ctx) => Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (widget.onRowTap != null)
+                      Tooltip(
+                        message: widget.rowActionTooltip,
+                        child: IconButton(
+                          tooltip: widget.rowActionTooltip,
+                          onPressed: () => widget.onRowTap!(ctx.rowIdx),
+                          icon: Icon(widget.rowActionIcon, size: 16),
+                        ),
+                      ),
+                    if (widget.onRowEdit != null)
+                      Tooltip(
+                        message: 'Edit',
+                        child: IconButton(
+                          tooltip: 'Edit',
+                          onPressed: () => widget.onRowEdit!(ctx.rowIdx),
+                          icon: const Icon(Icons.edit_outlined, size: 16),
+                        ),
+                      ),
+                  ],
                 ),
               ),
           ],
           rows: [
-            for (final row in rows)
-              if (onRowTap == null)
+            for (final row in widget.rows)
+              if (widget.onRowTap == null && widget.onRowEdit == null)
                 row
               else
                 TrinaRow(
@@ -127,12 +298,44 @@ class DataTable extends StatelessWidget {
                 ),
           ],
           onLoaded: (TrinaGridOnLoadedEvent e) {
-            if (paginate) e.stateManager.setPageSize(pageSize, notify: false);
-            onLoaded?.call(e.stateManager);
+            if (widget.paginate) {
+              e.stateManager.setPageSize(widget.pageSize, notify: false);
+            }
+            widget.onLoaded?.call(e.stateManager);
           },
-          onRowChecked: handleOnRowChecked,
-          createFooter: paginate
+          createFooter: widget.paginate
               ? (TrinaGridStateManager sm) => PaginationFooter(stateManager: sm)
+              : null,
+          createHeader: hasFilterableColumns
+              ? (TrinaGridStateManager stateManager) => SizedBox(
+                  height: 52,
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          if (hasFilterableColumns)
+                            Tooltip(
+                              message: 'Toggle filters',
+                              child: IconButton(
+                                tooltip: 'Toggle filters',
+                                onPressed: () =>
+                                    stateManager.setShowColumnFilter(
+                                      !stateManager.showColumnFilter,
+                                    ),
+                                icon: const Icon(
+                                  Icons.filter_alt_outlined,
+                                  size: 16,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                )
               : null,
           configuration: TrinaGridConfiguration(
             columnSize: const TrinaGridColumnSizeConfig(
@@ -142,43 +345,46 @@ class DataTable extends StatelessWidget {
             style: TrinaGridStyleConfig(
               enableRowColorAnimation: true,
               // Surfaces
-              gridBackgroundColor: c.card,
-              rowColor: c.card,
-              menuBackgroundColor: c.card,
-              cellColorInEditState: c.card,
-              cellColorInReadOnlyState: c.muted,
+              gridBackgroundColor: c.surface,
+              rowColor: c.surface,
+              menuBackgroundColor: c.surface,
+              cellColorInEditState: c.surface,
+              cellColorInReadOnlyState: c.surfaceContainerHighest,
 
               // Borders — the grid draws its own frame, so suppress the outer
               // one and let the DecoratedBox above own the rounded edge.
               gridBorderColor: const Color.fromRGBO(0, 0, 0, 0),
-              borderColor: c.border,
+              borderColor: c.outline,
               activatedBorderColor: c.primary,
-              inactivatedBorderColor: c.border,
+              inactivatedBorderColor: c.outline,
               gridBorderRadius: AppRadius.allMd,
               gridPopupBorderRadius: AppRadius.allMd,
               enableGridBorderShadow: false,
               enableCellBorderVertical: false,
 
               // Selection and hover in the accent, not lightBlue.
-              activatedColor: c.accent,
-              rowHoveredColor: c.muted,
+              activatedColor: c.primaryContainer,
+              rowHoveredColor: c.surfaceContainerHighest,
               enableRowHoverColor: true,
               columnActiveColor: c.primary,
               cellActiveColor: c.primary,
 
               // Iconography: `dehaze` is the hamburger Spike B flagged.
-              iconColor: c.mutedForeground,
-              disabledIconColor: c.border,
-              columnContextIcon: BootstrapIcons.threeDots,
+              iconColor: c.onSurfaceVariant,
+              disabledIconColor: c.outline,
+              columnContextIcon: Icons.more_horiz,
               iconSize: 16,
 
-              // Type comes from the shadcn text theme so the grid matches the
-              // rest of the page rather than defaulting to black Roboto.
-              columnTextStyle: t.small.copyWith(
-                color: c.mutedForeground,
+              // Use the application Material text theme so the grid matches
+              // the rest of the page rather than defaulting to black Roboto.
+              columnTextStyle: (t.bodySmall ?? const TextStyle()).copyWith(
+                color: c.onSurfaceVariant,
                 fontWeight: FontWeight.w600,
               ),
-              cellTextStyle: t.p.copyWith(color: c.foreground, fontSize: 14),
+              cellTextStyle: (t.bodyMedium ?? const TextStyle()).copyWith(
+                color: c.onSurface,
+                fontSize: 14,
+              ),
 
               rowHeight: 46,
               columnHeight: 44,
@@ -186,6 +392,24 @@ class DataTable extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _header(
+    BuildContext context,
+    BoxConstraints constraints, {
+    bool includeActions = true,
+  }) {
+    if (widget.customHeader != null) {
+      return widget.customHeader!;
+    }
+
+    final bool compact = constraints.maxWidth < widget.mobileBreakpoint;
+    return DataTableHeader(
+      title: widget.title ?? '',
+      subtitle: widget.subtitle,
+      actions: includeActions ? widget.headerActionsBuilder! : null,
+      compact: compact,
     );
   }
 }

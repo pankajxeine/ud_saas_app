@@ -1,167 +1,221 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ud_sass_app/routes/route_repository.dart';
+import 'package:ud_sass_app/auth/core/bloc/auth_bloc.dart';
 
-import 'package:ud_sass_app/core/theme/theme_cubit.dart';
-import 'package:ud_sass_app/core/theme/theme_state.dart';
-import 'package:ud_sass_app/data/layout_setting.dart';
-import 'package:ud_sass_app/ui/shadcn/components/layout/app/app.dart';
-import 'package:ud_sass_app/ui/shadcn/components/display/keyboard_shortcut/keyboard_shortcut.dart';
-import 'package:ud_sass_app/ui/shadcn/components/form/history/history.dart';
-import 'package:ud_sass_app/ui/shadcn/components/overlay/drawer/drawer.dart';
-import 'package:ud_sass_app/ui/shadcn/components/overlay/eye_dropper/eye_dropper.dart';
-import 'package:ud_sass_app/ui/shadcn/components/utility/error_system/error_system.dart';
-import 'package:ud_sass_app/ui/shadcn/components/utility/shadcn_localizations/shadcn_localizations.dart';
-import 'package:ud_sass_app/ui/shadcn/shared/theme/color_scheme.dart'
-    as shadcn_colors;
-import 'i10n/i10n.dart';
-import 'web_bridge.dart';
+import 'core/motion/motion_scope.dart';
 import 'core/theme/app_theme.dart';
-import 'core/theme/theme_utils.dart';
-
-import 'routes/app_router.dart';
+import 'core/theme/bloc/theme_cubit.dart';
+import 'core/theme/bloc/theme_state.dart';
+// import 'features/auth/bloc/auth_login_bloc.dart';
+import 'i10n/i10n.dart';
+import 'routes/app_route.dart';
+import 'web_bridge.dart';
 
 class AppRoot extends StatefulWidget {
-  final Map<String, Object?> appConfig;
-  final LayoutSettings settings;
-  final SharedPreferences prefs;
-
-  const AppRoot(
-      {super.key,
-      required this.appConfig,
-      required this.settings,
-      required this.prefs,
-      ss});
+  const AppRoot({super.key});
 
   @override
   State<AppRoot> createState() => _AppRootState();
 }
 
 class _AppRootState extends State<AppRoot> {
-  late final AppThemeCubit themeCubit;
-  late GoRouter router;
-  late final HubAppScope _appErrorScope = HubAppScope('docs.app');
-  Brightness? _lastBrightness;
-  shadcn_colors.ColorScheme? _lastScheme;
+  late Future<GoRouter> _routerFuture;
 
-  AppThemeData _themeDataFromState(AppThemeState state) {
-    return AppThemeData(
-      colorScheme: state.brightness == Brightness.dark
-          ? state.preset.dark
-          : state.preset.light,
-      radius: state.radius ?? 0.25,
-      scaling: state.scaling,
-      surfaceOpacity: state.surfaceOpacity,
-      surfaceBlur: state.surfaceBlur,
-      fontSize: state.fontSize,
-      density: state.density.spacingMultiplier,
-      spacing: state.spacing,
-      tracking: state.tracking,
-      shadows: state.shadows,
-    );
-  }
+  bool _webReadyNotified = false;
 
   @override
   void initState() {
     super.initState();
-    themeCubit = AppThemeCubit(widget.prefs);
-    router = AppGoRouterConfig.testRouter;
+    _initializeRouter();
+  }
+
+  void _initializeRouter() {
+    _routerFuture = AppRoute.initialize(
+      routeRepository: RouteRepository(),
+      authBloc: context.read<AuthBloc>(),
+      initialLocation: '/dashboard',
+
+      // Enable this when using database-driven routes.
+      // routeRepository: RouteRepository(),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<AppThemeCubit>.value(
-      value: themeCubit,
-      child: BlocBuilder<AppThemeCubit, AppThemeState>(
-        builder: (context, state) {
-          final data = _themeDataFromState(state);
-          _notifyWebThemeChanged(data);
-          return AppThemeScope(
-            data: data,
-            child: ShadcnApp.router(
-              debugShowCheckedModeBanner: false,
-              title: 'shadcn/ui Registry Flutter Widget',
-              theme: data.toShadcnTheme(),
-              routeInformationProvider: router.routeInformationProvider,
-              routeInformationParser: router.routeInformationParser,
-              routerDelegate: router.routerDelegate,
-              backButtonDispatcher: router.backButtonDispatcher,
-              localizationsDelegates: const [
-                S.delegate,
-                ShadcnLocalizations.delegate,
-                GlobalMaterialLocalizations.delegate,
-                GlobalWidgetsLocalizations.delegate,
-                GlobalCupertinoLocalizations.delegate,
-              ],
-              locale: const Locale("en"),
-              supportedLocales: S.supportedLocales,
-              builder: (context, child) => KeyboardShortcutDisplayMapper(
-                child: AppErrorGate.scope(
-                  scope: _appErrorScope,
-                  child: Stack(
-                    children: [
-                      DrawerOverlay(
-                        child: RecentColorsScope(
-                          child: EyeDropperLayer(
-                            child: Material(
-                              type: MaterialType.transparency,
-                              child: child ?? const SizedBox.shrink(),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const Positioned(
-                        top: 0,
-                        left: 0,
-                        right: 0,
-                        child: SafeArea(
-                          bottom: false,
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 24,
-                              vertical: 12,
-                            ),
-                            child: AppErrorBanner(
-                              watchScopes: ['docs.app.banner'],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          );
+    return BlocBuilder<ThemeCubit, ThemeState>(
+      builder: (context, state) {
+        return FutureBuilder<GoRouter>(
+          future: _routerFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return _buildLoadingApp(state);
+            }
+
+            if (snapshot.hasError) {
+              return _buildErrorApp(state, snapshot.error);
+            }
+
+            final router = snapshot.data!;
+
+            _notifyWebReadyOnce();
+
+            return _buildApplication(state: state, router: router);
+          },
+        );
+      },
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Application
+  // ---------------------------------------------------------------------------
+
+  Widget _buildApplication({
+    required ThemeState state,
+    required GoRouter router,
+  }) {
+    final settings = state.settings;
+
+    final isCupertino = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
+    if (isCupertino) {
+      return CupertinoApp.router(
+        debugShowCheckedModeBanner: false,
+        title: 'UD SaaS',
+        theme: settings.cupertinoTheme(AppTheme.brightness(settings.themeMode)),
+        routerConfig: router,
+        localizationsDelegates: const [
+          S.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        locale: const Locale('en'),
+        supportedLocales: S.supportedLocales,
+        builder: (context, child) {
+          return MotionScope(child: child ?? const SizedBox.shrink());
         },
+      );
+    }
+
+    final activeTheme = settings.lightTheme;
+
+    _notifyWebThemeChanged(activeTheme);
+
+    debugPrint("settings.themeMode : $settings.themeMode");
+    return MaterialApp.router(
+      debugShowCheckedModeBanner: false,
+      title: 'UD SaaS',
+      theme: settings.lightTheme,
+      darkTheme: settings.darkTheme,
+      themeMode: AppTheme.materialMode(settings.themeMode),
+      routerConfig: router,
+      localizationsDelegates: const [
+        S.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      locale: const Locale('en'),
+      supportedLocales: S.supportedLocales,
+      builder: (context, child) {
+        return MotionScope(child: child ?? const SizedBox.shrink());
+      },
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Loading
+  // ---------------------------------------------------------------------------
+
+  Widget _buildLoadingApp(ThemeState state) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: state.settings.lightTheme,
+      darkTheme: state.settings.darkTheme,
+      themeMode: AppTheme.materialMode(state.settings.themeMode),
+      home: const Scaffold(body: Center(child: CircularProgressIndicator())),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Error
+  // ---------------------------------------------------------------------------
+
+  Widget _buildErrorApp(ThemeState state, Object? error) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: state.settings.lightTheme,
+      darkTheme: state.settings.darkTheme,
+      themeMode: AppTheme.materialMode(state.settings.themeMode),
+      home: Scaffold(
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.error_outline, size: 48),
+                const SizedBox(height: 16),
+                const Text(
+                  'Unable to initialize application',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  error?.toString() ?? 'Unknown error',
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 24),
+                FilledButton.icon(
+                  onPressed: () {
+                    setState(_initializeRouter);
+                  },
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Retry'),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
 
-  void _notifyWebThemeChanged(AppThemeData data) {
+  // ---------------------------------------------------------------------------
+  // Web bridge
+  // ---------------------------------------------------------------------------
+
+  void _notifyWebThemeChanged(ThemeData theme) {
     if (!kIsWeb) return;
-    final brightness = data.colorScheme.brightness;
-    if (_lastBrightness == brightness && _lastScheme == data.colorScheme) {
-      return;
-    }
-    _lastBrightness = brightness;
-    _lastScheme = data.colorScheme;
+
+    final colors = theme.colorScheme;
+
     SchedulerBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _dispatchWebThemeEvent(data);
+
+      dispatchWebThemeChanged({
+        'background': AppTheme.colorHex(colors.surface),
+        'foreground': AppTheme.colorHex(colors.onSurface),
+        'primary': AppTheme.colorHex(colors.primary),
+      });
     });
   }
 
-  void _dispatchWebThemeEvent(AppThemeData data) {
-    if (!kIsWeb) return;
-    dispatchWebThemeChanged({
-      'background': toHexColor(data.colorScheme.background),
-      'foreground': toHexColor(data.colorScheme.foreground),
-      'primary': toHexColor(data.colorScheme.primary),
+  void _notifyWebReadyOnce() {
+    if (!kIsWeb || _webReadyNotified) return;
+
+    _webReadyNotified = true;
+
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      dispatchWebAppReady();
     });
   }
 }

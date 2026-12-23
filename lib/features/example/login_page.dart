@@ -2,7 +2,7 @@
 // Example: Login / Sign-in Page
 // Uses: Button, Card, TextField, Text extensions, Divider
 
-import 'package:flutter/material.dart' hide Card, TextField, Divider;
+import 'package:material_ui/material_ui.dart' hide Card, TextField, Divider;
 import 'package:ud_sass_app/ui/shadcn/components/control/button/button.dart';
 import 'package:ud_sass_app/ui/shadcn/components/layout/card/card.dart';
 import 'package:ud_sass_app/ui/shadcn/components/display/text/text.dart';

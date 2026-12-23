@@ -1,5 +1,3 @@
-//import 'dart:convert';
-
 import '/core/config/allowed_paths.dart';
 import '/core/config/app_logger.dart';
 import '/core/config/local_storage.dart';
@@ -9,75 +7,73 @@ class SecurityUtils {
 
   static bool isUserLoggedIn() {
     _log.trace("BEGIN:isUserLoggedIn");
-    final result = AppLocalStorageCached.accessToken != null;
+
+    final token = AppLocalStorageCached.accessToken;
+    final result = token?.trim().isNotEmpty == true && !isTokenExpired();
+
     _log.trace("END:isUserLoggedIn", [result]);
     return result;
   }
 
   static bool isCurrentUserAdmin() {
     _log.trace("BEGIN:isCurrentUserAdmin");
+
     final roles = AppLocalStorageCached.roles;
-    if (roles != null) {
-      var result = roles.contains("ROLE_ADMIN");
-      _log.trace("END:isCurrentUserAdmin - {}", [result]);
-      return result;
-    } else {
-      _log.trace("END:isCurrentUserAdmin - roles null");
-      return false;
-    }
+    final result = roles?.contains("ROLE_ADMIN") ?? false;
+
+    _log.trace("END:isCurrentUserAdmin - {}", [result]);
+    return result;
   }
 
+  /// Checks expiry using the expiry timestamp saved when
+  /// the OAuth token response was received.
+  ///
+  /// This works with opaque access tokens as well as JWTs.
   static bool isTokenExpired() {
     _log.trace("BEGIN:isTokenExpired");
 
-    //TODO activate your token expiration check
-    return false;
-    /*
-    final token = AppLocalStorageCached.jwtToken;
-    if (token != null) {
-      try {
-        final jwt = token.split(".");
-        if (jwt.length == 3) {
-          final payload = jwt[1];
+    final token = AppLocalStorageCached.accessToken;
 
-          var normalizedPayload = payload;
-          if (payload.length % 4 != 0) {
-            final padLength = 4 - payload.length % 4;
-            normalizedPayload += '=' * padLength;
-          }
-          final base64Decode = base64Url.decode(normalizedPayload);
-          final decoded = String.fromCharCodes(base64Decode);
-          final payloadMap = json.decode(decoded);
-
-          if (payloadMap == null) throw Exception("Invalid payload(null)");
-          if (payloadMap["exp"] == null) throw Exception("Invalid payload exp(null)");
-
-          final exp = payloadMap["exp"];
-          _log.trace("exp: {}", [exp]);
-          final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-          _log.trace("now: {}", [now]);
-
-          var result = now >= exp;
-          _log.trace("END:isTokenExpired - {}", [result]);
-          return result;
-        }
-      } catch (e) {
-        _log.error("END:isTokenExpired - Error parsing token", [e]);
-        return true;
-      }
+    if (token == null || token.trim().isEmpty) {
+      return true;
     }
-    _log.trace("END:isTokenExpired - token null");
-    return true;
 
- */
+    final expiresAt = AppLocalStorageCached.accessTokenExpiry;
+
+    if (expiresAt == null) {
+      _log.trace("END:isTokenExpired - expiry missing");
+      return true;
+    }
+
+    final expired = !DateTime.now().toUtc().isBefore(
+      expiresAt.subtract(const Duration(seconds: 30)),
+    );
+
+    _log.trace("END:isTokenExpired - {}", [expired]);
+
+    return expired;
   }
 
-  /// Check if the path is allowed
-  ///
-  /// Some paths are allowed to be accessed without JWT token like login, register, forgot-password, etc.
+  static Future<void> clearAuthSession() async {
+    final storage = AppLocalStorage();
+
+    await Future.wait([
+      storage.remove(StorageKeys.accessToken.name),
+      storage.remove(StorageKeys.loggedUser.name),
+      storage.remove(StorageKeys.username.name),
+      storage.remove(StorageKeys.roles.name),
+      storage.remove('access_token_expires_at'),
+      storage.remove('refresh_token'),
+    ]);
+
+    await AppLocalStorageCached.loadCache();
+  }
+
   static bool isAllowedPath(String path) {
     _log.trace("BEGIN:isAllowedPath", [path]);
+
     final result = allowedPaths.contains(path);
+
     _log.trace("END:isAllowedPath", [result]);
     return result;
   }

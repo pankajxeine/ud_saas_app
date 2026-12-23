@@ -2,7 +2,7 @@
 // Example: Dashboard Overview Page
 // Uses: Card, Badge, Button, Text extensions, LinearProgressIndicator
 
-import 'package:flutter/material.dart' hide Card;
+import 'package:material_ui/material_ui.dart' hide Card;
 import 'package:ud_sass_app/ui/shadcn/components/layout/card/card.dart';
 import 'package:ud_sass_app/ui/shadcn/components/display/text/text.dart';
 import 'package:ud_sass_app/ui/shadcn/components/display/badge/badge.dart';
